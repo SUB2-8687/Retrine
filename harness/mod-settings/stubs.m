@@ -16,9 +16,6 @@ BOOL SGArtistLogosUsage(NSUInteger *count, uint64_t *bytes, NSError **error) { *
 SGArtistLogoClearResult SGArtistLogosRemoveAll(NSError **error) { return SGArtistLogoClearComplete; }
 void SGAlbumCoverUsage(void (^done)(NSUInteger, uint64_t, NSError *)) { done(2, 4000, nil); }
 BOOL SGAlbumCoverRemoveAll(NSError **error) { return YES; }
-#import "Shared/AnimatedArtwork/SGArtistLogos.h"
-BOOL SGArtistLogosUsage(NSUInteger *count, uint64_t *bytes, NSError **error) { *count = 0; *bytes = 0; return YES; }
-SGArtistLogoClearResult SGArtistLogosRemoveAll(NSError **error) { return SGArtistLogoClearComplete; }
 
 // The page previews' cards read the player and the artwork the redesign publishes; with no player here, they are
 // never told anything, and the preview draws its placeholder instead.
