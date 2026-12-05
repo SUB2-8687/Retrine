@@ -156,7 +156,9 @@ void SGFitNote(UITableView *table, UIView *wrapper, CGFloat top, CGFloat bottom)
 
 static const void *kBarsMemoryKey = &kBarsMemoryKey;
 
-static Class tabBarClass, nowPlayingClass;
+static BOOL isBarClassName(const char *name) {
+    return strstr(name, "NowPlaying_BarPageImpl") || strcmp(name, "_TtC23NavigationUI_TabBarImpl10TabBarView") == 0;
+}
 
 // Counts the times a bar was put into a window or taken out of one, anywhere. UIKit calls
 // -didMoveToWindow on the main thread, where the layouts that read this run too.
@@ -165,37 +167,31 @@ static NSUInteger barGeneration;
 // The bar classes tell the count when one of their views changes window, which is the one signal a table has
 // that a bar came or went. The classes are the ones the walk below recognizes, and each is given its own
 // -didMoveToWindow that counts and then runs the one it had; no other class and no UIView method is touched.
-static void hookBarMoves(Class cls) {
-    SEL moved = @selector(didMoveToWindow);
-    Method method = class_getInstanceMethod(cls, moved);
-    IMP original = method_getImplementation(method);
-    class_replaceMethod(cls, moved, imp_implementationWithBlock(^(UIView *view) {
-        barGeneration++;
-        ((void (*)(UIView *, SEL))original)(view, moved);
-    }), method_getTypeEncoding(method));
-    // Instances may already have moved into a cached window before this hook.
-    barGeneration++;
-}
-
 static void countBarMoves(void) {
-    if (tabBarClass && nowPlayingClass) return;
-    static int lastClassCount;
-    int count = objc_getClassList(NULL, 0);
-    if (count == lastClassCount) return;
-    lastClassCount = count;
-    if (!tabBarClass) {
-        Class tab = objc_lookUpClass("_TtC23NavigationUI_TabBarImpl10TabBarView");
-        for (Class ancestor = tab; ancestor; ancestor = class_getSuperclass(ancestor)) {
-            if (ancestor != UIView.class) continue;
-            tabBarClass = tab;
-            hookBarMoves(tab);
-            break;
-        }
+    static unsigned int scannedCount;
+    if ((unsigned int)objc_getClassList(NULL, 0) == scannedCount) return;
+    static NSHashTable<Class> *hooked;
+    if (!hooked) hooked = [NSHashTable hashTableWithOptions:NSPointerFunctionsOpaqueMemory | NSPointerFunctionsOpaquePersonality];
+    SEL moved = @selector(didMoveToWindow);
+    unsigned int count = 0;
+    Class *classes = objc_copyClassList(&count);
+    scannedCount = count;
+    for (unsigned int i = 0; i < count; i++) {
+        Class cls = classes[i];
+        if (!isBarClassName(class_getName(cls))) continue;
+        Class ancestor = cls;
+        while (ancestor && ancestor != UIView.class) ancestor = class_getSuperclass(ancestor);
+        if (!ancestor || [hooked containsObject:cls]) continue;
+        [hooked addObject:cls];
+        // Instances may already have moved into a cached window before this hook.
+        barGeneration++;
+        IMP original = class_getMethodImplementation(cls, moved);
+        class_replaceMethod(cls, moved, imp_implementationWithBlock(^(UIView *view) {
+            barGeneration++;
+            ((void (*)(UIView *, SEL))original)(view, moved);
+        }), "v16@0:8");
     }
-    if (!nowPlayingClass) {
-        nowPlayingClass = SGFileprivateViewClass("_TtC22NowPlaying_BarPageImplP33_CCC0D2EEA6D4725EECD8965E8C38C86D20TouchPassthroughView", UIView.class);
-        if (nowPlayingClass) hookBarMoves(nowPlayingClass);
-    }
+    free(classes);
 }
 
 // All pages in this window share its walk until a bar comes or goes.
@@ -206,7 +202,7 @@ static NSArray<UIView *> *barsIn(UIWindow *window, UITableView *table) {
     if (memory && memory.generation == barGeneration) return memory.bars.allObjects;
     NSMutableArray<UIView *> *found = [NSMutableArray array];
     SGForEachView(window, ^(UIView *v) {
-        if ((tabBarClass && [v isKindOfClass:tabBarClass]) || (nowPlayingClass && [v isKindOfClass:nowPlayingClass])) [found addObject:v];
+        if (isBarClassName(class_getName(v.class))) [found addObject:v];
     });
     if (!memory) {
         memory = [SGBarsMemory new];
@@ -353,11 +349,14 @@ UIView *SGSectionHeader(UITableView *table, NSString *title) {
 static const CGFloat kFooterTop = 8, kFooterBottom = 4;
 
 static CGFloat footerTextHeight(UITableView *table, NSString *text) {
-    // An inset grouped table narrows its footers by its side margins, and the label wraps at that width.
-    CGFloat inset = table.style == UITableViewStyleInsetGrouped ? table.layoutMargins.left + table.layoutMargins.right : 0;
-    CGFloat width = MAX(table.bounds.size.width - inset - 32, 100);
+    // An inset grouped table narrows its footers by its side margins, and the label wraps at that width. A footer is
+    // measured when the table is first loaded, before it has laid out and set those margins (they read 0 then), so the
+    // margin is taken as at least the widest an iPhone uses (20pt): measured at a width wider than the one it is drawn
+    // at, a long footer comes out a line or two too short and loses its last lines to "...".
+    CGFloat margin = table.style == UITableViewStyleInsetGrouped ? MAX(MAX(table.layoutMargins.left, table.layoutMargins.right), 20) : 0;
+    CGFloat width = MAX(table.bounds.size.width - 2 * margin - 32, 100);
     return ceil([text boundingRectWithSize:CGSizeMake(width, CGFLOAT_MAX)
-                                   options:NSStringDrawingUsesLineFragmentOrigin
+                                   options:NSStringDrawingUsesLineFragmentOrigin | NSStringDrawingUsesFontLeading
                                 attributes:@{NSFontAttributeName: SGSubtitleFont()}
                                    context:nil].size.height);
 }

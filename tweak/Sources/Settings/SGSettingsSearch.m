@@ -238,6 +238,7 @@ static char kSearchKey;
     UINavigationController *nav = owner.navigationController;
     if (!hit || search.active || (nav ? nav.topViewController != owner : !owner.viewIfLoaded.window)) return;
     UIViewController *page = hit.open ? hit.open() : nil;
+    if (page && hit.open) SGSetPageRebuild(page, hit.open);
     if (!page) {
         [owner revealRowTitled:hit.title];
         return;
