@@ -404,10 +404,10 @@ static void verifyRelocated(DJScene s, BOOL rtl, NSString *label) {
     for (UIView *el in vo) {
         if ([el.accessibilityLabel isEqualToString:@"DJ"]) { djVOCount++; djVOEl = el; }
     }
-    CGRect slotScreen = UIAccessibilityConvertFrameToScreenCoordinates(slotInRow, s.row);
-    CGRect djScreen = UIAccessibilityConvertFrameToScreenCoordinates(s.djButton.bounds, s.djButton);
-    CGRect voFrame = djVOEl.accessibilityFrame;
-    if (CGRectIsEmpty(voFrame)) voFrame = djScreen;
+    // accessibilityFrame and screen conversion only work once UIKit's accessibility runtime is loaded, which a harness
+    // process can't count on; the element's frame in the window is what VoiceOver's frame derives from.
+    CGRect slotScreen = [s.row convertRect:slotInRow toView:nil];
+    CGRect voFrame = djVOEl ? [djVOEl convertRect:djVOEl.bounds toView:nil] : CGRectNull;
     CGPoint slotScreenMid = CGPointMake(CGRectGetMidX(slotScreen), CGRectGetMidY(slotScreen));
     CGPoint voFrameMid = CGPointMake(CGRectGetMidX(voFrame), CGRectGetMidY(voFrame));
     check(djVOCount == 1 && djVOEl == s.djButton && !bridge.isAccessibilityElement && bridge.accessibilityElementsHidden

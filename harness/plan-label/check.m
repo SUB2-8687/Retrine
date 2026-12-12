@@ -19,6 +19,11 @@ static void expect(BOOL ok, NSString *label) {
     if (!ok) HARNESS_FAIL(@"%@", label);
 }
 
+// UILabel falls back to its text only once UIKit's accessibility runtime is loaded, which a harness process can't count on.
+static NSString *spokenLabel(UILabel *label) {
+    return label.accessibilityLabel ?: label.text;
+}
+
 static BOOL sameRGB(UIColor *color, NSInteger expectedRGB) {
     if (!color) return NO;
     CGColorSpaceRef srgb = CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
@@ -846,18 +851,18 @@ static void checkAccessibilityRestore(UIWindow *window) {
 
     SGPlanLabelSetMode(SGPlanLabelModeCustom);
     SGPlanLabelSetCustomText(@"VIP");
-    expect([implicitLabel.accessibilityLabel isEqualToString:@"VIP"], @"B3: implicit label speaks custom text while Custom");
-    expect([explicitSameLabel.accessibilityLabel isEqualToString:@"VIP"], @"B3: explicit-same label speaks custom text while Custom");
+    expect([spokenLabel(implicitLabel) isEqualToString:@"VIP"], @"B3: implicit label speaks custom text while Custom");
+    expect([spokenLabel(explicitSameLabel) isEqualToString:@"VIP"], @"B3: explicit-same label speaks custom text while Custom");
 
     SGPlanLabelSetMode(SGPlanLabelModeDefault);
-    expect([implicitLabel.accessibilityLabel isEqualToString:@"Spotify Free"], @"B3: implicit label speaks restored text");
-    expect([explicitSameLabel.accessibilityLabel isEqualToString:@"Spotify Free"], @"B3: explicit-same label speaks restored text");
+    expect([spokenLabel(implicitLabel) isEqualToString:@"Spotify Free"], @"B3: implicit label speaks restored text");
+    expect([spokenLabel(explicitSameLabel) isEqualToString:@"Spotify Free"], @"B3: explicit-same label speaks restored text");
 
     implicitLabel.text = @"Spotify Duo";
     explicitSameLabel.text = @"Spotify Duo";
-    expect([implicitLabel.accessibilityLabel isEqualToString:@"Spotify Duo"],
+    expect([spokenLabel(implicitLabel) isEqualToString:@"Spotify Duo"],
            @"B3 (i): implicit accessibilityLabel still tracks subsequent setText: after Default revert");
-    expect([explicitSameLabel.accessibilityLabel isEqualToString:@"Spotify Free"],
+    expect([spokenLabel(explicitSameLabel) isEqualToString:@"Spotify Free"],
            @"B3 (ii): explicit accessibilityLabel equal to originalText stays fixed across subsequent setText: after Default revert");
 
     // Also confirm Hidden -> Default preserves explicit accessibilityLabel equal to visible text.
@@ -865,7 +870,7 @@ static void checkAccessibilityRestore(UIWindow *window) {
     SGPlanLabelSetMode(SGPlanLabelModeHidden);
     SGPlanLabelSetMode(SGPlanLabelModeDefault);
     explicitSameLabel.text = @"Spotify Family";
-    expect([explicitSameLabel.accessibilityLabel isEqualToString:@"Spotify Free"],
+    expect([spokenLabel(explicitSameLabel) isEqualToString:@"Spotify Free"],
            @"B3: explicit accessibilityLabel stays fixed after Hidden -> Default revert");
 
     [root removeFromSuperview];

@@ -24,6 +24,16 @@ __attribute__((objc_runtime_name("_TtC7Fixture4Peer")))
 
 static void check(BOOL ok, NSString *message) { if (!ok) HARNESS_FAIL(@"%@", message); }
 
+// UIKit adds a label's text and a button's trait only once its accessibility runtime is loaded, which a harness
+// process can't count on.
+static NSString *spokenLabel(UIView *view) {
+    return view.accessibilityLabel ?: ([view isKindOfClass:UILabel.class] ? ((UILabel *)view).text : nil);
+}
+
+static UIAccessibilityTraits spokenTraits(UIView *view) {
+    return view.accessibilityTraits | ([view isKindOfClass:UIButton.class] ? UIAccessibilityTraitButton : 0);
+}
+
 static NSHashTable *activeLinks;
 static void watchDisplayLinks(void) {
     activeLinks = [NSHashTable weakObjectsHashTable];
@@ -429,7 +439,7 @@ void runLegacyCheck(UIWindow *window) {
         if (i == 0) {
             __block BOOL header = NO;
             SGForEachView(window, ^(UIView *view) {
-                if ((view.accessibilityTraits & UIAccessibilityTraitHeader) && [view.accessibilityLabel isEqual:@"타이밍"]) header = YES;
+                if ((view.accessibilityTraits & UIAccessibilityTraitHeader) && [spokenLabel(view) isEqual:@"타이밍"]) header = YES;
             });
             check(header, @"localized inline section title missing");
             checkOpening(window, anchor, row(window, @"음악"));
@@ -452,7 +462,7 @@ void runLegacyCheck(UIWindow *window) {
             testDeferredCommand(window, anchor);
         }), @"could not reopen menu");
         UIButton *pick = row(window, @"음악");
-        check(pick.enabled && (pick.accessibilityTraits & UIAccessibilityTraitButton), @"rendered row not accessible");
+        check(pick.enabled && (spokenTraits(pick) & UIAccessibilityTraitButton), @"rendered row not accessible");
         [pick sendActionsForControlEvents:UIControlEventTouchUpInside];
     }), @"outside-tap menu didn't open");
     during();
