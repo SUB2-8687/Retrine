@@ -79,6 +79,14 @@ def layout_headers(profile):
             raise ValueError(f"layout{i} guard must contain exactly 12 bytes")
         layout += (f"static const uintptr_t SAPExportLayoutOffset{i}=0x{address-profile.preferred:x};\n"
                    f"static const uint8_t SAPExportLayoutCode{i}[]={{{values(code)}}};\n")
+    for key, label in (("layout_helper", "Helper"), ("layout_entry", "Entry")):
+        layout += f"#define SAP_EXPORT_LAYOUT_HAS_{label.upper()} {int(key in windows)}\n"
+        if key in windows:
+            address, code = windows[key]
+            if not 0 < len(code) <= 40:
+                raise ValueError(f"{key} guard must contain 1 to 40 bytes")
+            layout += (f"static const uintptr_t SAPExportLayout{label}Offset=0x{address-profile.preferred:x};\n"
+                       f"static const uint8_t SAPExportLayout{label}Code[]={{{values(code)}}};\n")
     owner, owner_code = windows["cache_storage_owner"]
     cache = prefix + constant("SAPCacheStorageOwner", owner, owner_code)
     share = prefix + f"static const uint8_t SAPShareCreationUUID[]={{{values(profile.main_uuid)}}};\n"
@@ -88,7 +96,19 @@ def layout_headers(profile):
                   f"#define {name}FrameOffset UINT64_C(0x{address-profile.preferred+len(code):x})\n"
                   f"static const uint8_t {name}Guard[]={{{values(code)}}};\n")
     word = lambda code, i: struct.unpack_from("<I", code, i*4)[0]
-    owner_load = word(windows["layout1"][1], 1)
+    layout1_address, layout1 = windows["layout1"]
+    owner_load = word(layout1, 1)
+    if owner_load & 0xfc000000 == 0x94000000:
+        # Spotify 9.2.6 loads the descriptor in an outlined helper called from this window.
+        if "layout_helper" not in windows:
+            raise ValueError("Outlined owner descriptor load needs a layout_helper window")
+        displacement = owner_load & 0x3ffffff
+        if displacement & 0x2000000:
+            displacement -= 0x4000000
+        helper_address, helper = windows["layout_helper"]
+        if helper_address != layout1_address + 4 + displacement * 4:
+            raise ValueError("layout_helper is not the helper called by layout1")
+        owner_load = word(helper, 1)
     if owner_load & 0xffc003ff != 0xf9400268:
         raise ValueError("Unexpected owner descriptor load")
     descriptor = ((owner_load >> 10) & 4095)*8

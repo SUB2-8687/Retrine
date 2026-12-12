@@ -123,7 +123,9 @@ def load_target(path):
 V9190 = load_target(ROOT / "targets/spotify-9.1.90.json")
 V9200 = load_target(ROOT / "targets/spotify-9.2.0.json")
 V9202 = load_target(ROOT / "targets/spotify-9.2.2.json")
-TARGETS = (V9190, V9200, V9202)
+V9204 = load_target(ROOT / "targets/spotify-9.2.4.json")
+V9206 = load_target(ROOT / "targets/spotify-9.2.6.json")
+TARGETS = (V9190, V9200, V9202, V9204, V9206)
 # Only admitted layouts are available to header generation and binary validation.
 PROFILES = tuple(target for target in TARGETS if target.enabled)
 

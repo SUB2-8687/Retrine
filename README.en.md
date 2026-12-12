@@ -121,7 +121,7 @@ Imported lyrics, Spicy Lyrics, BiniLyrics, LyricsPlus, Musixmatch, Unison, Deeze
 
 | Component | Supported versions |
 |---|---|
-| Spotify | Retrine supports decrypted IPAs of **9.1.90**, **9.2.0**, **9.2.2** (release base and primary Pixie target), and **9.2.4**. **9.2.6** likely works but is not supported. Build 9.2.4 or 9.2.6 with `PIXIE=0 WIREGUARD=0`: neither has an exact Pixie profile or WireGuard support. For versions outside both lists, Retrine warns without blocking launch. |
+| Spotify | Retrine supports decrypted IPAs of **9.1.90**, **9.2.0**, **9.2.2** (release base and primary Pixie target), and **9.2.4**. **9.2.6** likely works but is not supported. 9.2.4 and 9.2.6 have Pixie profiles but no WireGuard support, so build them with `WIREGUARD=0`. For versions outside both lists, Retrine warns without blocking launch. |
 | Redesign | **iOS 26+** |
 | Spotify's own look | iOS 16.1+ |
 | Live Activity | iOS 17+ |
@@ -154,7 +154,7 @@ Build the IPA instead.
 | Where to put the result | `artifacts` | `artifacts`, `filebin` or `both`. With filebin, the run summary gets a filebin.net link that is deleted after a few days of inactivity. |
 | Remove every app extension (PlugIns/) | Off | Removes every app extension from the IPA. See [Signing](#signing-and-bundle-id). |
 | Include app-local WireGuard / proxy | On | See [WireGuard](#wireguard--proxy) for routing requirements. |
-| Include Pixie native downloads | On | Requires the exact supported 9.2.0, 9.2.2 or 9.1.90 build. |
+| Include Pixie native downloads | On | Requires the exact supported 9.2.0, 9.2.2, 9.2.4, 9.2.6 or 9.1.90 build. |
 | Bundle ID | `app.retrine.player` | Must match your signing App ID; extension IDs follow it. Type `com.spotify.client` to keep Spotify's ID. See [Signing](#signing-and-bundle-id). |
 | macOS runner | `macos-latest` | Both `macos-latest` (Apple Silicon) and `macos-26-intel` (Intel) use Xcode 26.6. If the build is still queued after 30 seconds, it retries the same commit on the other runner. After five switches it waits for the last runner. |
 
@@ -248,8 +248,9 @@ Full coverage and limitations: [docs/wireguard.md](docs/wireguard.md)
 ## Pixie native downloads (experimental)
 
 IPA builds include Pixie's native download manager by default. Only the exact supported Spotify
-9.2.0, 9.2.2 and 9.1.90 builds are accepted. To build without it, use `PIXIE=0` (`--no-pixie` with the pipeline).
+9.2.0, 9.2.2, 9.2.4, 9.2.6 and 9.1.90 builds are accepted. To build without it, use `PIXIE=0` (`--no-pixie` with the pipeline).
 On 9.2.0 and 9.2.2, downloads, persistence across a restart and deletion were verified on a real device; on 9.2.2 also album downloads, offline playback and M4A/Ogg export.
+On 9.2.4 and 9.2.6 a track download was verified on a real device, and on 9.2.6 also an export.
 Long-term offline licence renewal remains unverified.
 See [docs/pixie.md](docs/pixie.md) for supported builds and limitations.
 

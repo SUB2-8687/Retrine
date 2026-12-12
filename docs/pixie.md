@@ -21,7 +21,8 @@ The direct pipeline includes Pixie unless given `--no-pixie` or `PIXIE=0`.
 ## Supported targets
 
 Packaging accepts the exact decrypted Spotify **9.2.0** (`920002054`), **9.2.2**
-(`920202587`) and **9.1.90** (`919002269`) profiles. Main and SpotifyShared UUIDs are
+(`920202587`), **9.2.4** (`920402656`), **9.2.6** (`920602785`) and **9.1.90**
+(`919002269`) profiles. Main and SpotifyShared UUIDs are
 recorded in `NativeDownloads/targets/spotify-<version>.json`.
 Version, build, both UUIDs, instruction windows, import bindings and unused executable
 padding are checked before the base build; requested Pixie mismatches fail closed.
@@ -38,6 +39,14 @@ patch site is beyond branch range of the header padding, so all trampolines live
 zero padding after the last `__TEXT` section. On a real device (iOS 27.2.1) a single track
 and a 16-track album downloaded, stayed across a restart, played in Spotify's offline mode,
 exported as M4A and Ogg, and deleted cleanly.
+
+**9.2.4 and 9.2.6 profiles come from upstream Vitrine's target discovery** (`f4cb858`, #372),
+run on the clean executables, with Retrine's own caves. Their manager fields sit 0x8 and
+0x10 further than 9.2.2's (shift 144 and 152, again proven by the setter's loads). Spotify
+9.2.6 moves the offline success callback's descriptor load into an outlined helper, so its
+profile adds `layout_entry` and `layout_helper` windows: the header generator reads the
+descriptor offset through the helper, and the key observer checks both windows at runtime.
+On a phone, a single track downloaded on both builds, and on 9.2.6 it also exported.
 
 The queue flags (online, sync level and the like) keep the unshifted base on every target.
 They read `online=0` or invalid on the phone under 9.1.90, 9.2.0 and 9.2.2 alike. Downloads

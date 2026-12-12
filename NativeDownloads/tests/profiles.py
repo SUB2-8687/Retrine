@@ -13,7 +13,7 @@ from zipfile import ZipFile
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"tools"))
-from pixie_target import V9190,V9200,V9202,select_profile,artifact_name
+from pixie_target import V9190,V9200,V9202,V9204,V9206,select_profile,artifact_name
 from build_retrine_9190 import prepare_native,read_input,input_profile,verify_caves
 from generate_target import generate_headers,validate_headers
 import patch_native_restrictions as quota
@@ -77,6 +77,36 @@ class StaticProfile922(unittest.TestCase):
             cursor+=length
         else:self.fail("no __TEXT")
         with self.assertRaisesRegex(ValueError,"maps less"):prepare_native(bytes(shrunk),V9202)
+
+
+class StaticProfile92x(unittest.TestCase):
+    """Spotify 9.2.4 and 9.2.6: setter loads move +0x8 and +0x10 over 9.2.2; caves split between header and tail."""
+    CASES={
+        V9204:(0x88+0x8,{0x104dc5c1c:"08a841f9",0x104dc5c20:"194843b9",0x104dc5c30:"68b241f9",
+                          0x104dc5c40:"685a43b9",0x104dc5c50:"68b641f9",0x106e336a4:"fc0308aa08404239"}),
+        V9206:(0x88+0x10,{0x109de60a4:"08ac41f9",0x109de60a8:"195043b9",0x109de60b8:"68b641f9",
+                           0x109de60c8:"686243b9",0x109de60d8:"68ba41f9",0x105f00358:"fc0308aa08404239"}),
+    }
+
+    def test_selection_shift_caves_and_branches(self):
+        for profile,(shift,loads) in self.CASES.items():
+            with self.subTest(version=profile.version),ZipFile(ROOT.parent/f"ipa/Spotify-{profile.version}.ipa") as archive:
+                raw,selected=input_profile(archive)
+                self.assertEqual(selected,profile)
+                self.assertEqual(artifact_name("1.2.3",profile),f"retrine-1.2.3-pixie-spotify-{profile.version}.ipa")
+                with self.assertRaisesRegex(ValueError,"Jailbreak"):input_profile(archive,jailbreak=True)
+                for address,expected in loads.items():
+                    start=address-0x100000000
+                    self.assertEqual(raw[start:start+len(bytes.fromhex(expected))].hex(),expected)
+                self.assertEqual(profile.quota_block,0x2b0+shift)
+                result=prepare_native(raw,profile)[0]
+                for address,cave in [(profile.setter,profile.caves[4])]+[(p[1],p[2]) for p in profile.trace_points]:
+                    word=struct.unpack_from("<I",result,address-0x100000000)[0]
+                    delta=word&0x3ffffff
+                    if delta&(1<<25):delta-=1<<26
+                    self.assertEqual(address+4*delta,cave)
+                changed=bytearray(raw);changed[profile.caves[4]-0x100000000]=1
+                with self.assertRaises(ValueError):prepare_native(bytes(changed),profile)
 
 
 class StaticProfile(unittest.TestCase):

@@ -12,8 +12,10 @@ the exact short version, bundle build, main UUID and SpotifyShared UUID.
 | 9.1.90 | 919002269 | Enabled | Verified old target |
 | 9.2.0 | 920002054 | Primary IPA enabled | Runtime admitted using pinned Eevee layout and static setter proofs below |
 | 9.2.2 | 920202587 | Compatibility IPA enabled | Runtime admitted using pinned Eevee `8c08046` layout (field shift 136, tail-padding caves) and static setter proofs; downloads, persistence, offline play, export and deletion checked on a phone |
+| 9.2.4 | 920402656 | Compatibility IPA enabled | Sites from upstream Vitrine `f4cb858` discovery, Retrine caves, field shift 144 from setter loads; a download checked on a phone |
+| 9.2.6 | 920602785 | Compatibility IPA enabled | As 9.2.4 with field shift 152 and the outlined descriptor helper guarded; download and export checked on a phone |
 
-IPA packaging may patch a 9.2.0 or 9.2.2 executable. Jailbreak remains 9.1.90-only.
+IPA packaging may patch a 9.2.0, 9.2.2, 9.2.4 or 9.2.6 executable. Jailbreak remains 9.1.90-only.
 Changing the profile's enabled flag is not runtime-layout verification.
 
 **Minimum companion for Retrine’s offline delegates:** the bundled Pixie 1.4
