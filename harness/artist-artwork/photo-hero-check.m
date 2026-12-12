@@ -45,6 +45,14 @@
 @implementation _TtC12Element_List18CollectionViewCell @end
 @interface MockTemplateKitHeaderContainer : UIView @end
 @implementation MockTemplateKitHeaderContainer @end
+@interface MockPodcastTouchForwardingView : UIView
+@property (nonatomic, weak) UIView *container;
+@end
+@implementation MockPodcastTouchForwardingView
+- (UIView *)hitTest:(CGPoint)point withEvent:(UIEvent *)event {
+    return [_container hitTest:[self convertPoint:point toView:_container] withEvent:event];
+}
+@end
 @interface MockHeaderForegroundView : UIView @end
 @implementation MockHeaderForegroundView @end
 
@@ -392,15 +400,21 @@ static void checkLayout(void) {
     // zero-height spacer, then PCFFTabLayoutViewController.tabsViewAccessibilityID.
     CGFloat W = 390, H = 844, nativeH = 432;
     UIView *page = [[_TtC32CreativeWorkPlatform_TemplateKit12TemplateView alloc] initWithFrame:CGRectMake(0, 0, W, H)];
+    page.traitOverrides.displayScale = kShotScale;
     page.accessibilityIdentifier = @"creator-page";
     UIScrollView *overlay = [[UIScrollView alloc] initWithFrame:page.bounds];
     overlay.accessibilityIdentifier = @"PCFFTabLayoutViewController.overlayScrollView";
     [page addSubview:overlay];
     UIScrollView *containerScroll = [[UIScrollView alloc] initWithFrame:page.bounds];
     containerScroll.accessibilityIdentifier = @"PCFFTabLayoutViewController.containerScrollView";
-    [page addSubview:containerScroll];
+    UIView *tab = [[UIView alloc] initWithFrame:page.bounds];
+    [page addSubview:tab];
+    [tab addSubview:containerScroll];
 
     UIView *container = [MockTemplateKitHeaderContainer new];
+    MockPodcastTouchForwardingView *forward = [[MockPodcastTouchForwardingView alloc] initWithFrame:CGRectMake(0, 0, W, 0)];
+    forward.container = container;
+    [tab addSubview:forward];
     container.translatesAutoresizingMaskIntoConstraints = NO;
     UIView *spacer = [UIView new];
     spacer.translatesAutoresizingMaskIntoConstraints = NO;
@@ -461,11 +475,12 @@ static void checkLayout(void) {
     __block CGFloat currentW = W, currentPageH = H, currentNativeH = nativeH;
     void (^relayout)(CGFloat) = ^(CGFloat scrollY) {
         page.frame = CGRectMake(0, 0, currentW, currentPageH);
+        tab.frame = page.bounds;
         overlay.frame = page.bounds;
         containerScroll.frame = page.bounds;
         overlay.contentOffset = CGPointMake(0, scrollY);
         containerScroll.contentOffset = CGPointMake(0, MAX(0, MIN(scrollY, currentNativeH - 100)));
-        stack.frame = CGRectMake(0, 0, currentW, currentNativeH + currentPageH);
+        stack.frame = CGRectMake(0, 0, currentW, currentNativeH + (tabs.superview ? currentPageH : 0));
         containerH.constant = currentNativeH;
         elementH.constant = MAX(100, currentNativeH - MAX(0, scrollY));
         [page setNeedsLayout]; [page layoutIfNeeded];
@@ -548,6 +563,32 @@ static void checkLayout(void) {
         if ([sub.accessibilityIdentifier isEqualToString:@"stub-title-mark"]) titleMark = sub;
     }
     HARNESS_CHECK(titleMark);
+    // ArtistHeadline leaves the top half of the 9.2.2 row inside the forwarded header at rest.
+    currentNativeH = 496;
+    info.tag = 122;
+    UIControl *shuffle = [[UIControl alloc] initWithFrame:CGRectMake(56, 472, 48, 48)];
+    UIControl *follow = [[UIControl alloc] initWithFrame:CGRectMake(286, 472, 48, 48)];
+    [info addSubview:shuffle];
+    [info addSubview:follow];
+    for (NSNumber *offset in @[@0, @60]) {
+        relayout(offset.doubleValue);
+        [info layoutIfNeeded];
+        for (UIView *action in @[shuffle, playHit, follow]) {
+            for (NSNumber *y in @[@8, @24, @33]) {
+                CGPoint point = [action convertPoint:CGPointMake(CGRectGetMidX(action.bounds), y.doubleValue) toView:tab];
+                HARNESS_CHECK([tab hitTest:point withEvent:nil] == action);
+            }
+        }
+        CGPoint titlePoint = [info convertPoint:titleMark.center toView:tab];
+        HARNESS_CHECK([tab hitTest:titlePoint withEvent:nil] == titleMark);
+        UIView *blank = [tab hitTest:CGPointMake(195, 220) withEvent:nil];
+        HARNESS_CHECK(blank == stack || blank == containerScroll);
+    }
+    [shuffle removeFromSuperview];
+    [follow removeFromSuperview];
+    currentNativeH = nativeH;
+    relayout(0);
+    NSLog(@"[harness] PASS artist forwarded touches at rest and 60pt scroll");
     container.layer.zPosition = 1;
     for (NSNumber *modeContentH in @[@118, @151]) {
         info.tag = modeContentH.integerValue;
@@ -663,6 +704,7 @@ static void checkLayout(void) {
 
     // 7. Detach unmounts info & restores tabs immediately; a detached header reused elsewhere never tears down its replacement.
     [header removeFromSuperview];
+    HARNESS_CHECK(container.userInteractionEnabled);
     HARNESS_CHECK(CGAffineTransformIsIdentity(tabs.transform) && info.superview == nil);
 
     UIView *replacement = makeArtistImageHeader(W, nativeH, @"JAY-Z", lowerDetailSquareStill());
@@ -711,11 +753,19 @@ static void checkLayout(void) {
 
     // 8. Fallback without tabs sibling keeps info inside HeaderContainer cleanly.
     page.accessibilityIdentifier = @"creator-page";
-    [tabs removeFromSuperview];
     [replacement removeFromSuperview];
     pinHeaderInElement(header, element);
     relayout(0);
+    [tabs removeFromSuperview];
+    relayout(0);
     HARNESS_CHECK(info.superview == container && hero.restHeight > 0 && hero.dissolveHeight == 32);
+    [info layoutIfNeeded];
+    HARNESS_CHECK(container.userInteractionEnabled);
+    CGPoint fallbackPoint = [info convertPoint:playHit.center toView:tab];
+    UIView *fallbackHit = [tab hitTest:fallbackPoint withEvent:nil];
+    if (fallbackHit != playHit)
+        HARNESS_FAIL(@"fallback Play at %@ hit %@; container %@ info %@", NSStringFromCGPoint(fallbackPoint),
+                     fallbackHit, NSStringFromCGRect(container.frame), NSStringFromCGRect(info.frame));
 
     NSLog(@"[harness] PASS artist layout: portrait & landscape square still/motion lower detail, 9.2.2 stack collapse/restore, hit-test, resize & replacement-safe teardown");
 }

@@ -341,6 +341,40 @@ static void checkHold(UIWindow *window) {
     NSLog(@"[harness] PASS the artist hold reads playing from isPlaying, not the label");
 }
 
+static void checkArtistFollow(UIWindow *window) {
+    window.traitOverrides.displayScale = 3;
+    SGRHeaderInfo *info = [[SGRHeaderInfo alloc] initWithFrame:sg_header.bounds];
+    [sg_header addSubview:info];
+    __block BOOL following = NO;
+    info.trailingState = ^BOOL(BOOL *on) { *on = following; return YES; };
+    info.trailingOffSymbol = @"person.badge.plus";
+    info.trailingOnSymbol = @"person.fill.checkmark";
+    UIControl *source = [UIControl new];
+    [sg_shuffleHost addSubview:source];
+    source.accessibilityLabel = @"Follow";
+    [source addAction:[UIAction actionWithHandler:^(UIAction *action) {
+        following = !following;
+        [info trailingStateChanged];
+    }] forControlEvents:UIControlEventTouchUpInside];
+    [info showShuffle:sg_shuffle play:sg_play trailing:source trailingFallback:nil playColor:nil];
+    [info layoutIfNeeded];
+    SGRMirrorButton *follow = mirrorsIn(info).lastObject;
+    CGPoint point = [follow convertPoint:CGPointMake(CGRectGetMidX(follow.bounds), CGRectGetMidY(follow.bounds)) toView:window];
+    for (NSNumber *expected in @[@YES, @NO]) {
+        UITouch *touch = SGHarnessTouchDown(window, point);
+        SGHarnessTouchUp(touch, point);
+        HARNESS_CHECK(following == expected.boolValue);
+        source.accessibilityLabel = following ? @"Following" : @"Follow";
+        HARNESS_CHECK([follow.accessibilityLabel isEqual:source.accessibilityLabel]);
+        HARNESS_CHECK(!!(follow.accessibilityTraits & UIAccessibilityTraitSelected) == following);
+    }
+    following = YES;
+    [info trailingStateChanged];
+    source.accessibilityLabel = @"Following";
+    HARNESS_CHECK([follow.accessibilityLabel isEqual:@"Following"] && (follow.accessibilityTraits & UIAccessibilityTraitSelected));
+    NSLog(@"[harness] PASS artist Follow taps and late title after an external change");
+}
+
 @implementation ActionRowApp
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)options {
     self.window = [[UIWindow alloc] initWithFrame:UIScreen.mainScreen.bounds];
@@ -424,6 +458,7 @@ static void checkHold(UIWindow *window) {
         checkWidth(window, window.bounds.size.width, @"wide-last");
         checkSaved(window);
         checkHold(window);
+        checkArtistFollow(window);
         printf("[harness] action-row %s: all checks passed\n", sg_language.UTF8String);
         fflush(stdout);
         exit(0);

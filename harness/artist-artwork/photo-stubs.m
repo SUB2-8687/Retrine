@@ -37,6 +37,10 @@ const CGFloat SGRHeaderInfoTitleRise = 56;
     [self addSubview:_titleMark];
     return self;
 }
+- (UIView *)hitTest:(CGPoint)point withEvent:(UIEvent *)event {
+    UIView *hit = [super hitTest:point withEvent:event];
+    return hit == self ? nil : hit;
+}
 - (void)layoutSubviews {
     [super layoutSubviews];
     CGFloat width = self.bounds.size.width, height = self.bounds.size.height;

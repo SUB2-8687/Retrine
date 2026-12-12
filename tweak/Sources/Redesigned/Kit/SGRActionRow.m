@@ -635,10 +635,19 @@ static UIImage *savedDisc(void) {
     }
     UIColor *color = tint ?: (on ? SGRAccent() : SGRPrimary());
     if (![_glyph.tintColor isEqual:color]) _glyph.tintColor = color;
-    NSString *word = source.accessibilityLabel ?: wordIn(source);
-    if (word && ![self.accessibilityLabel isEqualToString:word]) self.accessibilityLabel = word;
+    if (!self.readState) {
+        NSString *word = source.accessibilityLabel ?: wordIn(source);
+        if (word && ![self.accessibilityLabel isEqualToString:word]) self.accessibilityLabel = word;
+    }
     // Nothing is laid out when it changes from elsewhere (the ⋯ sheet), so it is read again as download is.
     [self sgr_followDownload:2];
+}
+
+// Spotify can update Follow's localized title after the collection callback, without another layout.
+- (NSString *)accessibilityLabel {
+    if (!self.readState) return [super accessibilityLabel];
+    UIView *source = self.source;
+    return source.accessibilityLabel ?: wordIn(source);
 }
 
 // Shows whether Spotify's add-to button has its album or playlist saved; YES when `source` is one.
@@ -786,6 +795,8 @@ static UIImage *savedDisc(void) {
                                              tint:nil source:source];
         else [self sgr_followDownload:2];
         BOOL known = _stateShown >= 0;
+        if (_stateShown == 1) self.accessibilityTraits |= UIAccessibilityTraitSelected;
+        else self.accessibilityTraits &= ~UIAccessibilityTraitSelected;
         if (_glyph.hidden == known) _glyph.hidden = !known;
         if (self.userInteractionEnabled != known) {
             self.userInteractionEnabled = known;

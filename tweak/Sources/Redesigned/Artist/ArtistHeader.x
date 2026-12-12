@@ -68,10 +68,22 @@ static char kPageHeaderKey;
 @property (nonatomic, weak) UIView *container;
 @property (nonatomic, weak) SGRHeaderInfo *info;
 @property (nonatomic) BOOL active;
+@property (nonatomic) BOOL disabledContainer;
+- (void)setStackHosted:(BOOL)stackHosted;
 - (void)restoreTabs;
 - (void)teardown;
 @end
 @implementation SGRArtistTabsShift
+- (void)setStackHosted:(BOOL)stackHosted {
+    // PCFF forwards touches to HeaderContainer before hit-testing the stack that now owns the controls.
+    if (stackHosted && _container.userInteractionEnabled) {
+        _disabledContainer = YES;
+        _container.userInteractionEnabled = NO;
+    } else if (!stackHosted && _disabledContainer) {
+        _disabledContainer = NO;
+        _container.userInteractionEnabled = YES;
+    }
+}
 - (void)restoreTabs {
     UIView *tabs = _tabs;
     BOOL active = _active;
@@ -80,6 +92,7 @@ static char kPageHeaderKey;
     if (active && tabs && !CGAffineTransformIsIdentity(tabs.transform)) tabs.transform = CGAffineTransformIdentity;
 }
 - (void)teardown {
+    [self setStackHosted:NO];
     [self restoreTabs];
     UIView *container = _container;
     SGRHeaderInfo *info = _info;
@@ -92,8 +105,10 @@ static char kPageHeaderKey;
     UIView *tabs = _active ? _tabs : nil;
     UIView *container = _container;
     SGRHeaderInfo *info = _info;
-    if (!tabs && !info) return;
+    BOOL restoreInteraction = _disabledContainer;
+    if (!tabs && !info && !restoreInteraction) return;
     void (^clean)(void) = ^{
+        if (restoreInteraction) container.userInteractionEnabled = YES;
         if (tabs && !CGAffineTransformIsIdentity(tabs.transform)) tabs.transform = CGAffineTransformIdentity;
         if (info && info.superview && info.superview != container) [info removeFromSuperview];
     };
@@ -559,6 +574,7 @@ static void applyHeader(UIView *header, BOOL full) {
     }
     BOOL firstPlacement = CGRectIsEmpty(info.bounds);
     SGRArtistTabsShift *shiftState = tabsShiftState(header, container, info);
+    [shiftState setStackHosted:host != container];
     mountInfo(info, container, host, tabs);
     if (container.bounds.size.width > 0 && container.bounds.size.height > 0 && info.bounds.size.width != container.bounds.size.width) {
         CGFloat offsetY = firstPlacement ? 0 : (info.frame.origin.y - (host == container ? 0 : container.frame.origin.y));
