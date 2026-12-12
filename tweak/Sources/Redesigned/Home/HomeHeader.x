@@ -18,7 +18,8 @@
 // the way the redesign takes any view out of a stack Spotify arranges (Kit/SGRRestyle.h).
 //
 // The title is Spotify's own name for the tab, read off its tab bar item (id=TabBar.Item.Home, 10.txt:3100),
-// so it follows the app's language.
+// so it follows the app's language; when the tab bar does not give it, Retrine's own name for the tab stands
+// in, in the language Retrine is set to, rather than a fixed English "Home".
 #import "Core/SGCore.h"
 #import "Redesigned/Kit/SGRKit.h"
 #import "Redesigned/Kit/SGRMotionBudget.h"
@@ -27,7 +28,7 @@
 #import "Home.h"
 #import "Redesigned/ContextMenu/SGRDropdownController.h"
 
-// Tries at finding the tab's name before settling for the English one: a miss walks the window.
+// Tries at finding the tab's name before settling for Retrine's own name for it: a miss walks the window.
 static const NSUInteger kTitleTries = 8;
 
 static char kTitleKey, kTabKey, kPillGlassKey, kGlassKey, kButtonsKey, kConnectKey, kTintKey, kWatchKey;
@@ -78,11 +79,16 @@ static const CGFloat kTintHeight = 480;
 @end
 static NSString *sg_tabName;
 
+// The tab's name where Spotify's tab bar has not given it: Retrine's own, so the title reads Home in English and
+// 홈 in Korean instead of staying English in a Korean app.
+static NSString *fallbackTabName(void) {
+    return SGL(@"settings.tabbar.tab.home", @"Home");
+}
+
 static NSString *tabName(UIWindow *window) {
-    NSString *fallback = SGL(@"settings.tabbar.tab.home", @"Home");
-    if (sg_tabName || !window) return sg_tabName ?: fallback;
+    if (sg_tabName || !window) return sg_tabName ?: fallbackTabName();
     static NSUInteger tries;
-    if (tries >= kTitleTries) return fallback;
+    if (tries >= kTitleTries) return fallbackTabName();
     tries++;
     UIView *item = SGRFindByIdentifier(window, @"TabBar.Item.Home", &kTabKey);
     __block NSString *name = nil;
@@ -91,8 +97,8 @@ static NSString *tabName(UIWindow *window) {
         return name != nil;
     });
     if (!name) {
-        if (tries == kTitleTries) SGLog(@"redesign home: the Home tab's name not found, the title stays English");
-        return fallback;
+        if (tries == kTitleTries) SGLog(@"redesign home: the Home tab's name not found, the title uses Retrine's own");
+        return fallbackTabName();
     }
     sg_tabName = [name copy];
     SGLog(@"redesign home: title \"%@\" from the tab bar", sg_tabName);

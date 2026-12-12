@@ -50,30 +50,53 @@
     [self reload];
 }
 - (NSArray *)selection { return [_records objectsAtIndexes:_selected]; }
+- (void)viewDidLayoutSubviews {
+    [super viewDidLayoutSubviews];
+    SGInsetForBars(self.tableView);
+}
 - (NSInteger)numberOfSectionsInTableView:(UITableView *)table { return 3; }
 - (NSInteger)tableView:(UITableView *)table numberOfRowsInSection:(NSInteger)section {
     return section == 0 ? 8 : section == 1 ? (NSInteger)_records.count : (NSInteger)(_previousPages.count > 0) + (NSInteger)(_nextPage != nil);
 }
-- (NSString *)tableView:(UITableView *)table titleForHeaderInSection:(NSInteger)section {
+- (NSString *)headerText:(NSInteger)section {
     if (!section) return _busy ? SGL(@"settings.translation.library.working", @"Working…") :
         [NSString stringWithFormat:@"%@ · %@", [NSString stringWithFormat:SGL(@"settings.translation.library.count", @"%lu records"), [_summary[@"count"] unsignedLongValue]],
             [NSByteCountFormatter stringFromByteCount:[_summary[@"bytes"] longLongValue] countStyle:NSByteCountFormatterCountStyleFile]];
     return section == 1 ? SGL(@"settings.translation.library.records", @"Active and recovery records") : nil;
 }
-- (NSString *)tableView:(UITableView *)table titleForFooterInSection:(NSInteger)section {
+- (NSString *)footerText:(NSInteger)section {
     if (!section) return _warning;
     if (section == 2) return nil;
     return SGL(@"settings.translation.library.footer", @"Tap records to select them. Recovery copies are never automatically deleted. Export before uninstalling or going back to an older version: an older version may not see these records.");
 }
+
+// The headings and notes are set as the mod's other pages set them: 11pt gray, the heading in capitals over its card.
+- (UIView *)tableView:(UITableView *)table viewForHeaderInSection:(NSInteger)section {
+    NSString *title = [self headerText:section];
+    return title.length ? SGSectionHeader(table, title) : nil;
+}
+
+- (CGFloat)tableView:(UITableView *)table heightForHeaderInSection:(NSInteger)section {
+    if ([self headerText:section].length) return SGSectionHeaderHeight();
+    return [self tableView:table numberOfRowsInSection:section] ? SGSectionGap : CGFLOAT_MIN;
+}
+
+- (UIView *)tableView:(UITableView *)table viewForFooterInSection:(NSInteger)section {
+    NSString *text = [self footerText:section];
+    return text.length ? SGSectionFooter(table, text) : nil;
+}
+
+- (CGFloat)tableView:(UITableView *)table heightForFooterInSection:(NSInteger)section {
+    NSString *text = [self footerText:section];
+    return text.length ? SGSectionFooterHeight(table, text) : CGFLOAT_MIN;
+}
+
 - (UITableViewCell *)tableView:(UITableView *)table cellForRowAtIndexPath:(NSIndexPath *)path {
-    UITableViewCell *cell = [table dequeueReusableCellWithIdentifier:@"saved"];
-    if (!cell) cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:@"saved"];
-    cell.textLabel.numberOfLines = 0; cell.detailTextLabel.numberOfLines = 0;
-    cell.accessoryType = UITableViewCellAccessoryNone;
-    cell.textLabel.textColor = UIColor.labelColor;
-    cell.detailTextLabel.text = nil;
+    NSString *title, *subtitle = nil;
+    UIColor *color = nil;
+    BOOL selected = NO;
     if (!path.section) {
-        cell.textLabel.text = @[
+        title = @[
             SGL(@"settings.translation.library.exportall", @"Export all (including recovery)"),
             SGL(@"settings.translation.library.exportselected", @"Export selected"),
             SGL(@"settings.translation.library.import", @"Import JSON or ZIP"),
@@ -83,19 +106,28 @@
             SGL(@"settings.translation.library.deleteall", @"Delete all saved records"),
             SGL(@"settings.translation.library.refresh", @"Refresh")
         ][path.row];
-        if (path.row == 5 || path.row == 6) cell.textLabel.textColor = UIColor.systemRedColor;
+        if (path.row == 5 || path.row == 6) color = SGRed();
     } else if (path.section == 1) {
         NSDictionary *record = _records[path.row];
         BOOL recovery = [record[@"recovery"] boolValue], unsaved = [record[@"unsaved"] boolValue];
         NSString *kind = unsaved ? SGL(@"settings.translation.library.unsavedlabel", @"Not saved") :
             recovery ? SGL(@"settings.translation.library.recovery", @"Recovery") : record[@"namespace"];
-        cell.textLabel.text = record[@"key"];
-        cell.detailTextLabel.text = [NSString stringWithFormat:@"%@ · %@", kind,
+        title = record[@"key"];
+        subtitle = [NSString stringWithFormat:@"%@ · %@", kind,
             [NSByteCountFormatter stringFromByteCount:[record[@"bytes"] longLongValue] countStyle:NSByteCountFormatterCountStyleFile]];
-        cell.accessoryType = [_selected containsIndex:path.row] ? UITableViewCellAccessoryCheckmark : UITableViewCellAccessoryNone;
+        selected = [_selected containsIndex:path.row];
     } else {
-        cell.textLabel.text = _previousPages.count && path.row == 0 ? SGL(@"settings.translation.library.previous", @"Previous records") :
+        title = _previousPages.count && path.row == 0 ? SGL(@"settings.translation.library.previous", @"Previous records") :
             SGL(@"settings.translation.library.next", @"Next records");
+    }
+    UITableViewCell *cell = SGDequeueCell(table, @"saved");
+    SGFillCell(cell, title, subtitle, color, nil);
+    cell.selectionStyle = UITableViewCellSelectionStyleDefault;
+    cell.accessoryType = UITableViewCellAccessoryNone;
+    if (selected) {
+        UIImageView *tick = SGSymbolView(@"checkmark", 13, UIImageSymbolWeightSemibold, 16);
+        tick.tintColor = SGGreen();
+        cell.accessoryView = tick;
     }
     cell.userInteractionEnabled = !_busy;
     cell.contentView.alpha = _busy ? 0.5 : 1;

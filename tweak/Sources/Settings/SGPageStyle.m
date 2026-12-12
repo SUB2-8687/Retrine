@@ -406,11 +406,14 @@ UIView *SGSectionHeader(UITableView *table, NSString *title) {
 static const CGFloat kFooterTop = 8, kFooterBottom = 4;
 
 static CGFloat footerTextHeight(UITableView *table, NSString *text) {
-    // An inset grouped table narrows its footers by its side margins, and the label wraps at that width.
-    CGFloat inset = table.style == UITableViewStyleInsetGrouped ? table.layoutMargins.left + table.layoutMargins.right : 0;
-    CGFloat width = MAX(table.bounds.size.width - inset - 32, 100);
+    // An inset grouped table narrows its footers by its side margins, and the label wraps at that width. A footer is
+    // measured when the table is first loaded, before it has laid out and set those margins (they read 0 then), so the
+    // margin is taken as at least the widest an iPhone uses (20pt): measured at a width wider than the one it is drawn
+    // at, a long footer comes out a line or two too short and loses its last lines to "...".
+    CGFloat margin = table.style == UITableViewStyleInsetGrouped ? MAX(MAX(table.layoutMargins.left, table.layoutMargins.right), 20) : 0;
+    CGFloat width = MAX(table.bounds.size.width - 2 * margin - 32, 100);
     return ceil([text boundingRectWithSize:CGSizeMake(width, CGFLOAT_MAX)
-                                   options:NSStringDrawingUsesLineFragmentOrigin
+                                   options:NSStringDrawingUsesLineFragmentOrigin | NSStringDrawingUsesFontLeading
                                 attributes:@{NSFontAttributeName: SGSubtitleFont()}
                                    context:nil].size.height);
 }

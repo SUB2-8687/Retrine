@@ -14,11 +14,22 @@ BOOL SGRProfileVisibilityPage(UIViewController *page) {
     return [uri isKindOfClass:NSURL.class] && [[uri absoluteString] isEqual:@"spotify:internal:playlists:edit-profile-visibility"];
 }
 
+// The mod's own screens: every SGPage, and the pages of the download manager, which the companion makes and which
+// have no SGPage to be known by. They are looked up by name, as the companion finds Retrine's style, because it can
+// load after this tweak.
+BOOL SGRPageIsMod(UIViewController *page) {
+    if ([page isKindOfClass:SGPage.class]) return YES;
+    static Class pixie;
+    if (!pixie) pixie = NSClassFromString(@"SAPPixiePageController");
+    return pixie && [page isKindOfClass:pixie];
+}
+
 BOOL SGRPageWantsBar(UIViewController *page) {
     if (!page) return NO;
-    if ([page isKindOfClass:SGPage.class])
-        return [page.navigationController isKindOfClass:NSClassFromString(@"SPNavigationController")] &&
-            ([page isKindOfClass:SGModPage.class] || SGUseLegacyGlass());
+    // Every mod screen wears the bar, not only the settings pages built from rows (SGModPage): WireGuard, the
+    // saved translations, the fonts and the rest were left in Spotify's plain bar beside them.
+    if (SGRPageIsMod(page))
+        return [page.navigationController isKindOfClass:NSClassFromString(@"SPNavigationController")];
     for (Class cls in pages) if ([page isKindOfClass:cls]) return YES;
     if (SGRProfileVisibilityPage(page)) return YES;
     if ([page isKindOfClass:UINavigationController.class]) return SGRPageWantsBar(((UINavigationController *)page).topViewController);

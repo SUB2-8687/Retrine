@@ -33,7 +33,9 @@ NSNotificationName const SGLyricsTranslationSavedNotification = @"spotifyglass.l
 NSNotificationName const SGLyricsSavedSummaryDidChangeNotification = @"spotifyglass.lyricsSavedSummaryDidChange";
 
 // Only main reads/publishes these; directory enumeration stays on writes().
-static NSString *sg_savedSummary;
+static NSString *sg_savedSummary;       // the summary as last built: only to tell whether it changed
+static NSDictionary *sg_savedStats;     // what the summary is built from, so the row can say it in the current language
+static BOOL sg_savedNeedsAttention;
 static NSUInteger sg_savedCount;
 static NSString *sg_storageWarning;
 static NSError *sg_storageError;
@@ -390,6 +392,13 @@ static NSString *summary(NSDictionary *stats) {
             [NSByteCountFormatter stringFromByteCount:[stats[@"bytes"] longLongValue] countStyle:NSByteCountFormatterCountStyleFile]];
 }
 
+// The row's value, said in the language the mod has now: a language change reaches a row that is already built,
+// and a text built once and kept would stay in the language it was built in.
+static NSString *savedSummaryNow(void) {
+    if (!sg_savedStats) return nil;
+    return sg_savedNeedsAttention ? SGL(@"settings.translation.library.attention", @"Needs attention") : summary(sg_savedStats);
+}
+
 static NSString *summaryWarning(NSDictionary *stats, NSError *error) {
     unsigned long long bytes = [stats[@"bytes"] unsignedLongLongValue];
     NSString *warning = (error ?: sg_migrationError ?: sg_storageError).localizedDescription;
@@ -403,6 +412,8 @@ static void publishSummary(NSDictionary *stats, NSString *warning) {
     dispatch_async(dispatch_get_main_queue(), ^{
         sg_savedCount = [stats[@"count"] unsignedIntegerValue];
         sg_storageWarning = warning;
+        sg_savedStats = stats ?: @{};
+        sg_savedNeedsAttention = warning != nil;
         if ([sg_savedSummary isEqualToString:value]) return;
         sg_savedSummary = value;
         // The live settings row reads this cache on its next value refresh.
@@ -428,7 +439,7 @@ SGModRow *SGSavedTranslationsRow(void) {
     SGModRow *row = SGPageRow(SGL(@"settings.translation.savedtranslations.title", @"Saved translations"),
                              ^UIViewController *{ return SGSavedTranslationsPage(); });
     row.subtitle = SGL(@"settings.translation.savedtranslations.aisubtitle", @"Saved translations, pronunciations and cultural notes");
-    row.value = ^NSString *{ return sg_savedSummary; };
+    row.value = ^NSString *{ return savedSummaryNow(); };
     row.searchIdentifier = @"page.savedtranslations";
     return row;
 }
