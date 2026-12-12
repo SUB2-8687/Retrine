@@ -11,16 +11,12 @@ import zipfile
 from contextlib import ExitStack
 from pathlib import Path
 
-TARGETS = Path(__file__).resolve().parents[1] / "tweak/Sources/Shared/WireGuard/SGWGTargets.inc"
-INSPECTED_UUIDS = {
-    version: {"build": build, "Spotify": main, "Frameworks/SpotifyShared.framework/SpotifyShared": shared}
-    for version, build, main, shared in re.findall(
-        r'^SGWG_TARGET\("(\d+\.\d+\.\d+)", "(\d+)", "([0-9a-f]{32})", "([0-9a-f]{32})"\)$',
-        TARGETS.read_text(), re.M)
-}
+# Info.plist key the runtime admission reads (tweak/Sources/Shared/WireGuard/SGWGCore.h).
+TARGET_KEY = "RetrineWireGuardTarget"
+SHARED = "Frameworks/SpotifyShared.framework/SpotifyShared"
 REQUIRED = {
     "Spotify": ["SPTCoreURLSessionDataDelegate", "_TtC26Connectivity_HttpClientKit20HttpClientURLSession"],
-    "Frameworks/SpotifyShared.framework/SpotifyShared": ["SPTDataLoaderService"],
+    SHARED: ["SPTDataLoaderService"],
 }
 SELECTORS = ["URLSession:task:didCompleteWithError:", "URLSession:dataTask:didReceiveData:"]
 NATIVE_IMPORTS = ["nw_connection_create", "connect", "getaddrinfo", "sendto", "sendmsg"]
@@ -82,12 +78,6 @@ def macho(data, packaged_host=False):
     return {"uuid": uuid, "cryptid": encryption}
 
 
-def wireguard_version(version):
-    if version not in INSPECTED_UUIDS:
-        raise ValueError(f"Spotify {version} has no inspected WireGuard transport target")
-    return "inspected IPA (static evidence only)"
-
-
 def reader(path, stack):
     if path.is_dir():
         return lambda name, limit: bounded_file(path / name, limit)
@@ -118,19 +108,26 @@ def scan(path, require_version=None, wireguard_compatible=False):
         version = info.get("CFBundleShortVersionString")
         if require_version and version != require_version:
             raise ValueError(f"Expected Spotify {require_version}; got {version}")
-        result = {"version": version, "build": info.get("CFBundleVersion"), "images": {}}
-        if wireguard_compatible:
-            result["wireguard_compatibility"] = wireguard_version(version)
-            if info.get("CFBundleVersion") != INSPECTED_UUIDS[version]["build"]:
-                raise ValueError(f"Spotify {version} build differs from the inspected IPA")
-        for name, classes in REQUIRED.items():
-            data = read_member(name, MAX_IMAGE_BYTES)
-            record = macho(data)
-            expected = INSPECTED_UUIDS.get(version, {}).get(name)
-            if (wireguard_compatible or require_version) and expected and record["uuid"] != expected:
-                raise ValueError(f"Spotify {version} {name} differs from the inspected IPA; re-verify it first")
+        build = info.get("CFBundleVersion")
+        if wireguard_compatible and not (isinstance(version, str) and version and isinstance(build, str) and build):
+            raise ValueError("Spotify version or build missing from Info.plist")
+        result = {"version": version, "build": build, "images": {}}
+        images = {name: read_member(name, MAX_IMAGE_BYTES) for name in REQUIRED}
+        for name, data in images.items():
+            result["images"][name] = record = macho(data)
             if (wireguard_compatible and not record["uuid"]):
                 raise ValueError(f"Spotify {version} {name} has no Mach-O UUID")
+        if wireguard_compatible:
+            # The identity the IPA build records for runtime admission.
+            target = {"version": version, "build": build, "main": result["images"]["Spotify"]["uuid"],
+                      "shared": result["images"][SHARED]["uuid"]}
+            result["wireguard_target"] = target
+            # A built app must still carry the identity of the Spotify it holds.
+            if path.is_dir() and info.get(TARGET_KEY) != target:
+                raise ValueError("The app's recorded WireGuard target is missing or names other Spotify images; "
+                                 "rebuild it with the full pipeline (make install)")
+        for name, classes in REQUIRED.items():
+            data, record = images[name], result["images"][name]
             binary = Path(temp) / Path(name).name
             binary.write_bytes(data)
             output = subprocess.run(["xcrun", "dyld_info", "-objc", str(binary)], check=True, capture_output=True, text=True).stdout
@@ -150,7 +147,6 @@ def scan(path, require_version=None, wireguard_compatible=False):
                 }
                 if (wireguard_compatible or require_version) and not all(record["native_imports"].values()):
                     raise ValueError(f"Required native transport import missing from Spotify {version}")
-            result["images"][name] = record
         result["evidence"] = "Static class/selector/import presence only; runtime ABI, all Retrine features and device playback must also be checked."
         return result
 

@@ -173,11 +173,9 @@ NSString *SGWGAppVersion(void) {
 }
 
 BOOL SGWGIsSupportedVersion(void) {
-    NSString *version = SGWGAppVersion();
-#define SGWG_TARGET(number, revision, mainUUID, sharedUUID) if ([version isEqualToString:@number]) return YES;
-#include "SGWGTargets.inc"
-#undef SGWG_TARGET
-    return NO;
+    NSDictionary *target = [NSBundle.mainBundle objectForInfoDictionaryKey:SGWGBuildTargetEntry];
+    return [target isKindOfClass:NSDictionary.class] && [target[@"version"] isEqual:SGWGAppVersion()]
+        && [target[@"build"] isEqual:[NSBundle.mainBundle objectForInfoDictionaryKey:@"CFBundleVersion"]];
 }
 
 #pragma mark - iOS 17 proxy API (resolved at runtime; the repo builds with the iOS 16.5 SDK)
@@ -1451,8 +1449,8 @@ NSString *SGWGDiagnosticsReport(NSDictionary<NSString *, NSString *> *checks) {
     [lines addObject:[NSString stringWithFormat:@"state: %@", SGWGStateDescription(SGWGCurrentState())]];
     [lines addObject:[NSString stringWithFormat:@"guards: %@; ready: %@; credential-status: %d",
         SGWGGuardsInstalled() ? @"installed" : @"incomplete", SGWGReady() ? @"yes" : @"no", atomic_load(&gCredentialStatus)]];
-    [lines addObject:SGWGIsSupportedVersion() ? @"transport.version: inspected version; IPA UUID preflight required" :
-        @"transport.version: uninspected; covered traffic blocked when enabled on a supported OS"];
+    [lines addObject:SGWGIsSupportedVersion() ? @"transport.version: checked by the IPA build; image UUIDs must match" :
+        @"transport.version: not checked by the IPA build; covered traffic blocked when enabled on a supported OS"];
     // The external proxy host is intentionally not included.
     NSString *mode = gActive ? gKind : SGWGSettingKind();
     [lines addObject:[NSString stringWithFormat:@"mode: %@%@", mode,

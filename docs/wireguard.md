@@ -130,11 +130,18 @@ BSD denial may prevent Spotify playback. Do not add a transparent relay merely
 to make a playback test pass; record the limitation until a separately reviewed
 design addresses caller-fd ownership and asynchronous semantics.
 
-## Exact admission
+## Build-time admission
 
-Retrine supports Spotify 9.1.90, 9.2.0 and 9.2.2 (release base); 9.2.4 is listed as likely working. Its install warning does not block launch.
-WireGuard uses a separate exact-build check. Only
-`tweak/Sources/Shared/WireGuard/SGWGTargets.inc` admits WireGuard targets:
+Retrine's install warning lists Spotify versions but does not block launch. WireGuard has its own check, with
+no version list: `scripts/spotify-transport-scan.py --wireguard-compatible` requires the three hooked delegate
+classes with both selectors, the five native imports, and Mach-O UUIDs in both images. `scripts/pipeline.sh`
+then records the IPA's version, build, main UUID and SpotifyShared UUID under the `RetrineWireGuardTarget`
+Info.plist key. At launch `SGWGCheckAdmission` admits only when the running version, build and both loaded
+image UUIDs equal that record, so a missing record or a replaced binary keeps the covered traffic blocked.
+`make quick` refuses a cached app whose record no longer names its images. A version that passes these
+checks but was never run on a device may still send some traffic outside the tunnel.
+
+Static evidence for builds checked before this, from the old hand-kept table:
 
 | Version / build | Evidence |
 | --- | --- |

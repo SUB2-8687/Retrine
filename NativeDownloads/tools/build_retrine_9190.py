@@ -18,7 +18,7 @@ from patch_native_restrictions import patch as patch_limits, guard_header, limit
 from patch_key_request_mode import patch as patch_key_mode, key_header
 from patch_native_trace import patch as patch_native_trace,header as native_trace_header
 from pixie_target import V9190, PROFILES, select_profile, artifact_name
-from generate_target import generate_headers, validate_headers
+from generate_target import generate_headers, validate_headers, headers as generate_target_headers
 from companion_build import build_companion
 from signing_metadata import sign_preserving_entitlements
 from fix_sideload_dependencies import substrate_dependencies, pin_substrate_dependency
@@ -162,15 +162,15 @@ def clean_input(archive, *, require_retrine=False):
 def input_profile(archive, *, require_enabled=True, jailbreak=False):
     info, native, main_uuid, shared_uuid, _ = clean_input(archive)
     profile = select_profile(info, main_uuid, shared_uuid,
-                             require_enabled=require_enabled, jailbreak=jailbreak)
+                             require_enabled=require_enabled, jailbreak=jailbreak, native=native)
     return native, profile
 
 
 def read_input(source, require_retrine=True, *, static_only=False):
     with open_input(Path(source)) as archive:
         info, native, main_uuid, shared_uuid, prepared = clean_input(archive, require_retrine=require_retrine)
-        select_profile(info, main_uuid, shared_uuid, require_enabled=not static_only)
-    return native, prepared
+        profile = select_profile(info, main_uuid, shared_uuid, require_enabled=not static_only, native=native)
+    return native, prepared or prepare_native(native, profile)
 
 
 def require_separate_output(source, output):
@@ -267,15 +267,22 @@ def main():
         print("Pixie exclusion preflight: clean Spotify input")
         return
     try:
-        profile = select_profile(info, main_uuid, shared_uuid)
+        profile = select_profile(info, main_uuid, shared_uuid, native=native)
+        if prepared is None:
+            # A discovered profile gets the same checks clean_input runs for checked-in ones.
+            prepared = prepare_native(native, profile)
+            patch_export.patch(prepared[0], profile)
+            generate_target_headers(profile)
     except ValueError as error:
-        supported = ", ".join(f"{p.version} ({p.build})" for p in PROFILES if p.enabled)
-        raise SystemExit(f"{error}.\nPixie supports these exact Spotify builds: {supported}.\n"
+        checked_in = ", ".join(f"{p.version} ({p.build})" for p in PROFILES if p.enabled)
+        raise SystemExit(f"{error}.\nChecked-in Pixie profiles: {checked_in}; other builds are discovered from the IPA.\n"
                          "To omit Pixie, use PIXIE=0. For Spotify 9.1.78 or 9.1.88, use "
                          "PIXIE=0 WIREGUARD=0 (in the workflow, uncheck both Pixie and WireGuard).") from None
     licenses = required_licenses()
     if not profile.reservation_counters_verified or not profile.runtime_layout_verified:
         print(f"WARNING: Spotify {profile.version} packaging is enabled, but native runtime admission remains disabled: layout/counters are unverified.", file=sys.stderr)
+    if profile not in PROFILES:
+        print(f"Pixie: discovered the Spotify {profile.version} ({profile.build}) target from the IPA", file=sys.stderr)
     # Check version, UUID, encryption, instructions, bindings and all caves first.
     patched, audio, limits, key, native_trace = prepared
     if args.check_input:

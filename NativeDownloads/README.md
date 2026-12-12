@@ -4,8 +4,13 @@
 cave allocations and primary/compatibility artifact policy. `targets/runtime-1.2.json`
 retains the shared ABI/layout facts used by the migrated 1.4 companion.
 `tools/pixie_target.py` loads immutable targets explicitly;
-there is no process-global/environment-selected target. Selection requires
-the exact short version, bundle build, main UUID and SpotifyShared UUID.
+there is no process-global/environment-selected target. A checked-in profile is
+selected by the exact short version, bundle build, main UUID and SpotifyShared UUID.
+An executable no checked-in profile names is given a profile by
+`tools/discover_target.py` at build time: `tools/target_patterns.py` (from upstream
+Vitrine `f4cb858`) proves each site from instruction shape and data flow with the
+masked windows in `targets/discovery-patterns.json`, and any unproven site fails the
+build. Run `python3 tools/discover_target.py Spotify.ipa` to print the profile.
 
 | Spotify | Build | Packaging | Runtime layout |
 | --- | --- | --- | --- |
@@ -15,7 +20,7 @@ the exact short version, bundle build, main UUID and SpotifyShared UUID.
 | 9.2.4 | 920402656 | Compatibility IPA enabled | Sites from upstream Vitrine `f4cb858` discovery, Retrine caves, field shift 144 from setter loads; a download checked on a phone |
 | 9.2.6 | 920602785 | Compatibility IPA enabled | As 9.2.4 with field shift 152 and the outlined descriptor helper guarded; download and export checked on a phone |
 
-IPA packaging may patch a 9.2.0, 9.2.2, 9.2.4 or 9.2.6 executable. Jailbreak remains 9.1.90-only.
+IPA packaging may patch a 9.2.0, 9.2.2, 9.2.4 or 9.2.6 executable, or one with a discovered profile. Jailbreak remains 9.1.90-only.
 Changing the profile's enabled flag is not runtime-layout verification.
 
 **Minimum companion for Retrine’s offline delegates:** the bundled Pixie 1.4
@@ -24,7 +29,7 @@ transformer. The ABI matters: older builds can also identify as 1.4. A
 transformer alone does not enable the delegates, even on a supported Spotify
 version. Install the matching tweak and companion together, as shipped in the IPA.
 
-IPA builds include Pixie by default and require an enabled exact profile.
+IPA builds include Pixie by default and require an enabled exact or discovered profile.
 The primary 9.2.2 artifact is
 `out/retrine-<version>-pixie.ipa`; the compatibility artifacts are
 `out/retrine-<version>-pixie-spotify-9.1.90.ipa` and `-spotify-9.2.0.ipa`. Make's Pixie default input follows

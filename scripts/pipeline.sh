@@ -65,7 +65,7 @@ else
 fi
 if [ "$WIREGUARD" = 1 ]; then
   command -v go >/dev/null 2>&1 || { echo "WIREGUARD=1 requires Go; install the toolchain from WireGuard/go.mod" >&2; exit 1; }
-  python3 -B "$ROOT/scripts/spotify-transport-scan.py" "$IN" --wireguard-compatible
+  WIREGUARD_SCAN="$(python3 -B "$ROOT/scripts/spotify-transport-scan.py" "$IN" --wireguard-compatible)"
 fi
 mkdir -p "$ROOT/out"
 
@@ -183,8 +183,9 @@ FILES+=("$GROUPS_DYLIB")
 # than replacing it (scripts/merge-overlay.py).
 OVERLAY="$WORK/overlay.plist"
 python3 -B "$ROOT/scripts/merge-overlay.py" "$ROOT/plist/liquid-glass.plist" "$HOST_INFO_PLIST" "$OVERLAY"
-python3 -B - "$HOST_INFO_PLIST" "$OVERLAY" <<'PY'
-import plistlib, sys
+# WireGuard's runtime admission accepts only the Spotify images the transport preflight checked.
+WIREGUARD_SCAN="${WIREGUARD_SCAN:-}" python3 -B - "$HOST_INFO_PLIST" "$OVERLAY" <<'PY'
+import json, os, plistlib, sys
 with open(sys.argv[1], 'rb') as f:
     host = plistlib.load(f)
 with open(sys.argv[2], 'rb') as f:
@@ -194,6 +195,8 @@ for scheme in ('vitrine', 'retrine'):
     if not any(scheme in item.get('CFBundleURLSchemes', []) for item in types):
         types.append({'CFBundleURLName': scheme, 'CFBundleURLSchemes': [scheme]})
 overlay['CFBundleURLTypes'] = types
+if os.environ['WIREGUARD_SCAN']:
+    overlay['RetrineWireGuardTarget'] = json.loads(os.environ['WIREGUARD_SCAN'])['wireguard_target']
 with open(sys.argv[2], 'wb') as f:
     plistlib.dump(overlay, f)
 PY

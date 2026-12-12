@@ -51,6 +51,10 @@ BOOL SGWGSaveConnection(NSString *kind, NSString *_Nullable host, NSString *_Nul
 NSString *SGWGActiveKind(void); // kind applied in this launch, or @"" when inactive
 
 BOOL SGWGIsSupportedOS(void);
+// Info.plist key the IPA build writes after its transport preflight (scripts/pipeline.sh): version, build,
+// and the main and SpotifyShared UUIDs, lowercase hex, of the Spotify it checked.
+#define SGWGBuildTargetEntry @"RetrineWireGuardTarget"
+// This app's version and build are the ones the IPA build checked.
 BOOL SGWGIsSupportedVersion(void);
 SGWGState SGWGCurrentState(void);
 BOOL SGWGActiveThisLaunch(void);

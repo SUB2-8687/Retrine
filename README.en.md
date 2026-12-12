@@ -121,11 +121,11 @@ Imported lyrics, Spicy Lyrics, BiniLyrics, LyricsPlus, Musixmatch, Unison, Deeze
 
 | Component | Supported versions |
 |---|---|
-| Spotify | Retrine supports decrypted IPAs of **9.1.90**, **9.2.0**, **9.2.2** (release base and primary Pixie target), and **9.2.4**. **9.2.6** likely works but is not supported. 9.2.4 and 9.2.6 have Pixie profiles but no WireGuard support, so build them with `WIREGUARD=0`. For versions outside both lists, Retrine warns without blocking launch. |
+| Spotify | Retrine supports decrypted IPAs of **9.1.90**, **9.2.0**, **9.2.2** (release base and primary Pixie target), and **9.2.4**. **9.2.6** likely works but is not supported. On other versions too, the build checks the IPA and fits Pixie and WireGuard to it automatically, and stops when a check fails. For versions outside both lists, Retrine warns without blocking launch. |
 | Redesign | **iOS 26+** |
 | Spotify's own look | iOS 16.1+ |
 | Live Activity | iOS 17+ |
-| WireGuard / proxy | Spotify 9.1.90, 9.2.0 or 9.2.2; proxy routing needs iOS 17+ |
+| WireGuard / proxy | A Spotify IPA that passes the build's transport check; proxy routing needs iOS 17+ |
 
 The mod hooks Spotify's own classes, which change between releases, so any other version may build and then
 break. The redesign uses `UIGlassEffect`, which only exists from iOS 26. Below that, the Redesigned UI switch
@@ -154,7 +154,7 @@ Build the IPA instead.
 | Where to put the result | `artifacts` | `artifacts`, `filebin` or `both`. With filebin, the run summary gets a filebin.net link that is deleted after a few days of inactivity. |
 | Remove every app extension (PlugIns/) | Off | Removes every app extension from the IPA. See [Signing](#signing-and-bundle-id). |
 | Include app-local WireGuard / proxy | On | See [WireGuard](#wireguard--proxy) for routing requirements. |
-| Include Pixie native downloads | On | Requires the exact supported 9.2.0, 9.2.2, 9.2.4, 9.2.6 or 9.1.90 build. |
+| Include Pixie native downloads | On | A Spotify build with no profile has its patch sites found in the IPA; if they cannot be found, the build fails. |
 | Bundle ID | `app.retrine.player` | Must match your signing App ID; extension IDs follow it. Type `com.spotify.client` to keep Spotify's ID. See [Signing](#signing-and-bundle-id). |
 | macOS runner | `macos-latest` | Both `macos-latest` (Apple Silicon) and `macos-26-intel` (Intel) use Xcode 26.6. If the build is still queued after 30 seconds, it retries the same commit on the other runner. After five switches it waits for the last runner. |
 
@@ -240,15 +240,17 @@ On a Mac, `make install` re-signs the app with the explicit App ID in your provi
   it and restart Spotify.
 - Not covered: background sessions, web sign-in, AVURLAsset, traffic before the tweak initializes,
   local-network exemptions and playback on other Connect devices.
-- WireGuard checks the exact Spotify build before enabling transport hooks.
+- WireGuard enables its transport hooks only when the running Spotify executables are the ones the IPA
+  build checked. On versions not tried on a device, some traffic may leave outside the tunnel.
 - A build without WireGuard drops all enforcement, even if it was enabled before.
 
 Full coverage and limitations: [docs/wireguard.md](docs/wireguard.md)
 
 ## Pixie native downloads (experimental)
 
-IPA builds include Pixie's native download manager by default. Only the exact supported Spotify
-9.2.0, 9.2.2, 9.2.4, 9.2.6 and 9.1.90 builds are accepted. To build without it, use `PIXIE=0` (`--no-pixie` with the pipeline).
+IPA builds include Pixie's native download manager by default. Spotify 9.2.0, 9.2.2, 9.2.4, 9.2.6 and
+9.1.90 use the repository's profiles; for any other build, the build finds the patch sites in the IPA. If any
+site cannot be proven, it stops instead of patching a guess. To build without it, use `PIXIE=0` (`--no-pixie` with the pipeline).
 On 9.2.0 and 9.2.2, downloads, persistence across a restart and deletion were verified on a real device; on 9.2.2 also album downloads, offline playback and M4A/Ogg export.
 On 9.2.4 and 9.2.6 a track download was verified on a real device, and on 9.2.6 also an export.
 Long-term offline licence renewal remains unverified.

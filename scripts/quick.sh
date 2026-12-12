@@ -55,7 +55,6 @@ if [ "$WIREGUARD" = 1 ]; then
     if _t_sha="$(shasum -a 256 \
           "$APP/Spotify" \
           "$APP/Frameworks/SpotifyShared.framework/SpotifyShared" \
-          "$ROOT/tweak/Sources/Shared/WireGuard/SGWGTargets.inc" \
           "$ROOT/scripts/spotify-transport-scan.py" \
           "$APP/Info.plist" 2>/dev/null)"; then
       TRANSPORT_SIG="$_t_sha"

@@ -1,7 +1,7 @@
 # Pixie native downloads
 
-Retrine IPA builds include Pixie's native download manager by default and require an exact
-[supported target](#supported-targets). Use `PIXIE=0` to build without it.
+Retrine IPA builds include Pixie's native download manager by default and require a
+[checked-in or discovered target](#supported-targets). Use `PIXIE=0` to build without it.
 
 ## Building
 
@@ -26,6 +26,12 @@ Packaging accepts the exact decrypted Spotify **9.2.0** (`920002054`), **9.2.2**
 recorded in `NativeDownloads/targets/spotify-<version>.json`.
 Version, build, both UUIDs, instruction windows, import bindings and unused executable
 padding are checked before the base build; requested Pixie mismatches fail closed.
+
+**Any other build is discovered at build time.** When no checked-in profile names the
+executable's UUID, `NativeDownloads/tools/discover_target.py` builds one from the IPA the
+same way the 9.2.4 and 9.2.6 profiles were made, and the patchers check it like a checked-in
+one. A site the discovery cannot prove stops the build with its reason; nothing is guessed.
+Discovery on the clean 9.2.4 and 9.2.6 IPAs reproduces their checked-in profiles exactly.
 
 **Downloads work on the supported 9.2.0 IPA.** Its profile admits the runtime
 using the verified Eevee `0d9feaa` manager layout, including the eight-byte

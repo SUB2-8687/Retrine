@@ -30,14 +30,11 @@ BOOL SGWGCheckAdmission(BOOL *pendingImages) {
     NSString *build = NSProcessInfo.processInfo.environment[@"SGWG_TEST_APP_BUILD"] ?: @"919002269";
     return [SGWGAppVersion() isEqualToString:@"9.1.90"] && [build isEqualToString:@"919002269"];
 #else
-    NSString *version = SGWGAppVersion();
-    NSString *build = [NSBundle.mainBundle objectForInfoDictionaryKey:@"CFBundleVersion"];
-    NSString *expectedMain = nil, *expectedShared = nil;
-#define SGWG_TARGET(number, revision, mainUUID, sharedUUID) \
-    if ([version isEqualToString:@number] && [build isEqualToString:@revision]) { expectedMain = @mainUUID; expectedShared = @sharedUUID; }
-#include "SGWGTargets.inc"
-#undef SGWG_TARGET
-    if (!expectedMain) return NO;
+    NSDictionary *target = [NSBundle.mainBundle objectForInfoDictionaryKey:SGWGBuildTargetEntry];
+    if (![target isKindOfClass:NSDictionary.class] || ![target[@"version"] isEqual:SGWGAppVersion()]
+        || ![target[@"build"] isEqual:[NSBundle.mainBundle objectForInfoDictionaryKey:@"CFBundleVersion"]]) return NO;
+    NSString *expectedMain = target[@"main"], *expectedShared = target[@"shared"];
+    if (![expectedMain isKindOfClass:NSString.class] || ![expectedShared isKindOfClass:NSString.class]) return NO;
     BOOL mainSeen = NO, sharedSeen = NO;
     for (uint32_t i = 0; i < _dyld_image_count(); i++) {
         SGWGImageMatch match = SGWGMatchImage(_dyld_get_image_name(i));

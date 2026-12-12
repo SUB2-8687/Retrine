@@ -13,8 +13,8 @@ from zipfile import ZipFile
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"tools"))
-from pixie_target import V9190,V9200,V9202,V9204,V9206,select_profile,artifact_name
-from build_retrine_9190 import prepare_native,read_input,input_profile,verify_caves
+from pixie_target import V9190,V9200,V9202,V9204,V9206,TARGETS,select_profile,artifact_name
+from build_retrine_9190 import prepare_native,read_input,input_profile,verify_caves,clean_input
 from generate_target import generate_headers,validate_headers
 import patch_native_restrictions as quota
 import patch_key_request_mode as key
@@ -107,6 +107,25 @@ class StaticProfile92x(unittest.TestCase):
                     self.assertEqual(address+4*delta,cave)
                 changed=bytearray(raw);changed[profile.caves[4]-0x100000000]=1
                 with self.assertRaises(ValueError):prepare_native(bytes(changed),profile)
+
+
+class DiscoveredProfile(unittest.TestCase):
+    """A build without a checked-in JSON is discovered from its IPA, or refused when a site is unproven."""
+    @classmethod
+    def setUpClass(cls):
+        with ZipFile(ROOT.parent/"ipa/Spotify-9.2.6.ipa") as archive:
+            cls.info,cls.raw,cls.main,cls.shared,_=clean_input(archive)
+        cls.unlisted=patch("pixie_target.TARGETS",tuple(t for t in TARGETS if t is not V9206))
+
+    def test_discovery_reproduces_checked_in_profile(self):
+        with self.unlisted:
+            self.assertEqual(select_profile(self.info,self.main,self.shared,native=self.raw),V9206)
+
+    def test_unproven_site_fails_closed(self):
+        changed=bytearray(self.raw);start=V9206.setter-V9206.preferred
+        changed[start:start+4]=bytes(4)
+        with self.unlisted,self.assertRaisesRegex(ValueError,r"discovery failed for Spotify 9\.2\.6 .*restriction setter"):
+            select_profile(self.info,self.main,self.shared,native=bytes(changed))
 
 
 class StaticProfile(unittest.TestCase):

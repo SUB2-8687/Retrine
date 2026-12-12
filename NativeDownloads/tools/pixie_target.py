@@ -82,7 +82,10 @@ class Profile(Target):
 
 
 def load_target(path):
-    data = json.loads(Path(path).read_text())
+    return target_from_json(json.loads(Path(path).read_text()))
+
+
+def target_from_json(data):
     admission = data["admission"]
     identity = dict(version=data["spotify_version"], build=data["spotify_build"],
                     main_uuid=bytes.fromhex(data["uuid"]), shared_uuid=bytes.fromhex(data["shared_uuid"]),
@@ -134,17 +137,27 @@ def artifact_name(mod_version, profile=None):
     return f"retrine-{mod_version}{suffix}.ipa"
 
 
-def select_profile(info, main_uuid, shared_uuid, *, require_enabled=True, jailbreak=False):
+def select_profile(info, main_uuid, shared_uuid, *, require_enabled=True, jailbreak=False, native=None):
+    """A checked-in profile for this executable wins; with native bytes, other builds are discovered."""
     key = (info.get("CFBundleShortVersionString"), str(info.get("CFBundleVersion")), main_uuid, shared_uuid)
-    for profile in TARGETS:
-        if key == (profile.version, profile.build, profile.main_uuid, profile.shared_uuid):
-            # Static callers also receive a patchable layout; admission is mandatory.
-            if not profile.enabled:
-                raise ValueError(f"Pixie disabled for Spotify {profile.version} ({profile.build}): {profile.reason}")
-            if jailbreak and not profile.jailbreak:
-                raise ValueError("Jailbreak Pixie supports only the exact Spotify 9.1.90 profile")
-            return profile
-    raise ValueError("No exact Pixie profile matches version, CFBundleVersion and both image UUIDs")
+    profile = next((p for p in TARGETS if key == (p.version, p.build, p.main_uuid, p.shared_uuid)), None)
+    if profile is None and native is not None and all(p.main_uuid != main_uuid for p in TARGETS):
+        from discover_target import discover
+        try:
+            profile = target_from_json(discover(native, info, shared_uuid))
+        except ValueError as error:
+            raise ValueError(f"Automatic Pixie target discovery failed for Spotify {key[0]} ({key[1]}): "
+                             f"{error}") from None
+        if profile.main_uuid != main_uuid:
+            raise ValueError("Discovered Pixie profile names another executable UUID")
+    if profile is None:
+        raise ValueError("No exact Pixie profile matches version, CFBundleVersion and both image UUIDs")
+    # Static callers also receive a patchable layout; admission is mandatory.
+    if not profile.enabled:
+        raise ValueError(f"Pixie disabled for Spotify {profile.version} ({profile.build}): {profile.reason}")
+    if jailbreak and not profile.jailbreak:
+        raise ValueError("Jailbreak Pixie supports only the exact Spotify 9.1.90 profile")
+    return profile
 
 
 if __name__ == "__main__":
