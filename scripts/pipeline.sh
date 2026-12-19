@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds the spotifyglass tweak and injects it (plus FLEX) into a decrypted Spotify IPA.
 #
-#   scripts/pipeline.sh <decrypted.ipa> [-o out.ipa|out.app] [--no-flex] [--require-pixie|--no-pixie] [--install] [--name N] [--icon P.png] [--keep-watch] [--no-plugins] [--clean] [--prebuilt KIT]
+#   scripts/pipeline.sh <decrypted.ipa> [-o out.ipa|out.app] [--no-flex] [--require-pixie|--no-pixie] [--install] [--name N] [--icon P.png] [--keep-watch] [--no-plugins] [--strip-languages] [--clean] [--prebuilt KIT]
 #   Pixie is included by default; omit it with --no-pixie (make: PIXIE=0).
 #   Pixie는 기본으로 포함됩니다. 제외하려면 --no-pixie (make: PIXIE=0)를 쓰세요.
 #
@@ -10,6 +10,9 @@
 # Series 9 and Ultra 2 on. Its companion key names com.spotify.client until it is signed: the signer has to rename
 # it and the Watch app's ids to the signing App ID, and sign the Watch app with a profile of its own that covers
 # the Watch.
+#
+# --strip-languages removes Retrine's own language packs except English and Korean (Retrine.bundle and the Retrine
+# extensions; Spotify's own language packs stay) from the app (scripts/strip-languages.sh).
 #
 # Every icons/NAME.png becomes an alternate icon (icons/README.md).
 #
@@ -39,7 +42,7 @@ FLEX_DEB="$ROOT/vendor/com.hopeless.autoflex_0.0.1_iphoneos-arm.deb"
 # reads that App ID out of the profile and can do it safely.
 BUNDLE_ID="${BUNDLE_ID:-}"
 
-IN="" OUT="" WITH_FLEX=1 INSTALL=0 NAME="" ICON="" KEEP_WATCH="" PIXIE="${PIXIE:-1}" NO_PLUGINS=0 CLEAN=0 PREBUILT=""
+IN="" OUT="" WITH_FLEX=1 INSTALL=0 NAME="" ICON="" KEEP_WATCH="" PIXIE="${PIXIE:-1}" NO_PLUGINS=0 STRIP_LANGUAGES=0 CLEAN=0 PREBUILT=""
 while [ $# -gt 0 ]; do
   case "$1" in
     -o) OUT="$2"; shift 2 ;;
@@ -52,6 +55,7 @@ while [ $# -gt 0 ]; do
     --install) INSTALL=1; shift ;;
     --keep-watch) KEEP_WATCH=1; shift ;;
     --no-plugins) NO_PLUGINS=1; shift ;;
+    --strip-languages) STRIP_LANGUAGES=1; shift ;;
     --clean) CLEAN=1; shift ;;
     -h|--help) sed -n '1d; /^#/!q; p' "$0"; exit 0 ;;
     *) IN="$1"; shift ;;
@@ -298,6 +302,12 @@ fi
 if [ "$PIXIE" = 1 ]; then
   echo "==> adding the guarded Pixie companion"
   python3 -B "$ROOT/NativeDownloads/tools/build_retrine_9190.py" "$APP" --in-place ${KIT_ARG[@]+"${KIT_ARG[@]}"}
+fi
+
+# After everything that adds files to the app (the Korean InfoPlist.strings, the Pixie companion), so no Retrine pack is
+# left behind or put back, and before the app is packaged or signed.
+if [ "$STRIP_LANGUAGES" = 1 ]; then
+  bash "$ROOT/scripts/strip-languages.sh" "$APP"
 fi
 
 if [[ -n "$OUT" && "$OUT" != *.app ]]; then

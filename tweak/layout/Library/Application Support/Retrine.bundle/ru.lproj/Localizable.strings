@@ -2199,16 +2199,12 @@
 "settings.mod.keychain.failed.message" = "Связке ключей не удалось удалить все ключи, часть из них всё ещё хранится на этом iPhone. Попробуйте снова.";
 "settings.mod.keychain.failed.title" = "Связка ключей не очищена";
 "settings.mod.keychain.title" = "Очистить Связку ключей";
-"settings.mod.language.chinese" = "简体中文";
 
 "settings.mod.language.english" = "English";
-"settings.mod.language.footer" = "Применяется после перезапуска Spotify.";
+"settings.mod.language.footer" = "При смене языка изменения применяются сразу. Перезапускать приложение не нужно.";
 "settings.mod.language.korean" = "한국어";
-"settings.mod.language.russian" = "Русский";
-"settings.mod.language.spanish" = "Español";
 "settings.mod.language.system" = "Системный";
 "settings.mod.language.title" = "Язык";
-"settings.mod.language.vietnamese" = "Tiếng Việt";
 
 "settings.mod.licenses.autoeq.subtitle" = "Коррекции наушников · лицензия MIT";
 "settings.mod.licenses.bs2b.subtitle" = "Crossfeed · лицензия MIT";

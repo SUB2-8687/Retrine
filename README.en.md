@@ -214,12 +214,15 @@ Place the decrypted `.ipa` in `ipa/` (`Spotify-9.2.6.ipa` is picked first if pre
 make release                 # out/retrine-<version>-pixie.ipa on 9.2.6
 make release PIXIE=0         # without Pixie: out/retrine-<version>.ipa
 make release NO_PLUGINS=1    # remove every app extension
+make release STRIP_LANGUAGES=1  # keep only English and Korean in Retrine's own language packs (Spotify's stay)
 make install                 # build, sign with your certificate, and install on device
 ```
 
 On a Mac, `make release` keeps Spotify’s `com.spotify.client` unless you set `BUNDLE_ID=<your App ID> make release` (GitHub Actions defaults to `BUNDLE_ID=app.retrine.player`).
 
 `make install` reads `SIGN_P12`, `SIGN_PROFILE`, and `SIGN_P12_PASSWORD` from `.signing.env`; copy `.signing.env.example` and fill it in. The first build spends about a minute extracting Spotify’s flags from your IPA; `make flags` regenerates them.
+
+The GitHub Actions build always removes every language except English and Korean from Retrine's own language packs (`Retrine.bundle` and the Retrine app extensions; `scripts/strip-languages.sh`). Spotify's own language packs and its `Info.plist` are not touched.
 
 #### Assemble on Linux with a prebuilt kit
 

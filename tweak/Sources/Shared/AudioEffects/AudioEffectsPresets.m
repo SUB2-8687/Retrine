@@ -68,10 +68,17 @@ static SGDSPFactoryPreset *factory(NSString *identifier, NSString *title, NSStri
 // The equalizer presets by their place in SGDSPEqualizerPresetNames, whose names are translated.
 enum { kEqualizerVocal = 4, kEqualizerWarm = 5 };
 
+// The names and subtitles are said in the language the mod has now, so the catalog is made again when that changes
+// rather than once: a language change reaches a page that asks for it afterwards.
 NSArray<SGDSPFactoryPreset *> *SGDSPFactoryPresets(void) {
     static NSArray *catalog;
+    static NSString *catalogLanguage;
+    static NSObject *lock;
     static dispatch_once_t once;
-    dispatch_once(&once, ^{
+    dispatch_once(&once, ^{ lock = [NSObject new]; });
+    NSString *language = SGLanguage();
+    @synchronized (lock) {
+        if (catalog && [catalogLanguage isEqualToString:language]) return catalog;
         catalog = @[
         factory(@"bass_boost", SGL(@"settings.audioeffects.preset.bass_boost", @"Bass boost"), SGL(@"settings.audioeffects.preset.bass_boost.subtitle", @"Bass boost at 8 dB"),
                 @{SGKeyDSPBass: @YES, SGKeyDSPBassGain: @8}),
@@ -95,8 +102,9 @@ NSArray<SGDSPFactoryPreset *> *SGDSPFactoryPresets(void) {
         factory(@"wide_stereo", SGL(@"settings.audioeffects.preset.wide_stereo", @"Wide stereo"), SGL(@"settings.audioeffects.preset.wide_stereo.subtitle", @"Stereo widening"),
                 @{SGKeyDSPStereoWide: @YES, SGKeyDSPStereoWideLevel: @75}),
         ];
-    });
-    return catalog;
+        catalogLanguage = [language copy];
+        return catalog;
+    }
 }
 
 SGDSPFactoryPreset *SGDSPFactoryPresetWithID(NSString *identifier) {

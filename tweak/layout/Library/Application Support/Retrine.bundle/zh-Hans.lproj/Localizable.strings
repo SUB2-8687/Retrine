@@ -2198,16 +2198,12 @@
 "settings.mod.keychain.failed.message" = "钥匙串未能删除所有密钥，因此部分密钥仍存储在此 iPhone 上。请重试。";
 "settings.mod.keychain.failed.title" = "钥匙串未清除";
 "settings.mod.keychain.title" = "清除钥匙串";
-"settings.mod.language.chinese" = "简体中文";
 
 "settings.mod.language.english" = "English";
-"settings.mod.language.footer" = "重启 Spotify 后生效。";
+"settings.mod.language.footer" = "更改语言后立即生效，无需重新启动应用。";
 "settings.mod.language.korean" = "한국어";
-"settings.mod.language.russian" = "Русский";
-"settings.mod.language.spanish" = "Español";
 "settings.mod.language.system" = "跟随系统";
 "settings.mod.language.title" = "语言";
-"settings.mod.language.vietnamese" = "Tiếng Việt";
 "settings.mod.licenses.autoeq.subtitle" = "耳机校正 · MIT 许可证";
 "settings.mod.licenses.bs2b.subtitle" = "交叉馈送 · MIT 许可证";
 "settings.mod.licenses.eevee.note" = "由 whoeevee（whoeevee/EeveeSpotify）编写，采用 GNU 通用公共许可证 v3.0，与 Retrine 相同。\n\n移植自此的“Premium、广告与隐私”页面上的功能：隐藏广告（阻止广告服务启动、从首页和搜索中移除广告组件、从信息流中移除广告区块、将广告请求返回空内容）、隐藏推广（Premium 弹窗及其关闭的广告和推广标志）、伪装 Premium（改写账户属性和标志规则，以及伪装 Premium 下的交叉淡入淡出）。";

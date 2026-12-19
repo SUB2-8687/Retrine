@@ -2120,16 +2120,12 @@
 "settings.mod.keychain.failed.message" = "Chuỗi khóa không thể gỡ bỏ mọi khóa, nên một số khóa vẫn còn lưu trên iPhone này. Vui lòng thử lại.";
 "settings.mod.keychain.failed.title" = "Chưa xóa được Chuỗi khóa";
 "settings.mod.keychain.title" = "Xóa Chuỗi khóa";
-"settings.mod.language.chinese" = "简体中文";
 
 "settings.mod.language.english" = "English";
-"settings.mod.language.footer" = "Áp dụng sau khi bạn khởi động lại Spotify.";
+"settings.mod.language.footer" = "Khi bạn đổi ngôn ngữ, thay đổi có hiệu lực ngay lập tức. Bạn không cần khởi động lại ứng dụng.";
 "settings.mod.language.korean" = "한국어";
-"settings.mod.language.russian" = "Русский";
-"settings.mod.language.spanish" = "Español";
 "settings.mod.language.system" = "Hệ thống";
 "settings.mod.language.title" = "Ngôn ngữ";
-"settings.mod.language.vietnamese" = "Tiếng Việt";
 "settings.mod.licenses.autoeq.subtitle" = "Hiệu chỉnh tai nghe · Giấy phép MIT";
 "settings.mod.licenses.bs2b.subtitle" = "Crossfeed · Giấy phép MIT";
 "settings.mod.licenses.eevee.note" = "Của whoeevee (whoeevee/EeveeSpotify), theo Giấy phép Công cộng GNU v3.0, tương tự như Retrine.\n\nĐược chuyển thể từ dự án đó, tại trang Premium, quảng cáo & quyền riêng tư: Ẩn quảng cáo (ngăn dịch vụ quảng cáo khởi chạy, loại bỏ thành phần quảng cáo khỏi Trang chủ và Tìm kiếm, bỏ mục quảng cáo khỏi bảng tin, trả về phản hồi rỗng cho yêu cầu quảng cáo), Ẩn mời nâng cấp (các cửa sổ bật lên Premium và các cờ quảng cáo/mời nâng cấp bị tắt) và Giả lập Premium (viết lại thuộc tính tài khoản và quy tắc cờ, cùng crossfade đi kèm).";

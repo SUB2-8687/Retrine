@@ -214,12 +214,15 @@ uv tool install "cyan @ git+https://github.com/asdfzxcvbn/pyzule-rw"
 make release                 # 9.2.6: out/retrine-<version>-pixie.ipa
 make release PIXIE=0         # Pixie 제외: out/retrine-<version>.ipa
 make release NO_PLUGINS=1    # 앱 확장 모두 제거
+make release STRIP_LANGUAGES=1  # Retrine 자체 언어팩 중 영어·한국어 외 제거(Spotify 본체 언어팩은 유지)
 make install                 # 빌드 후 본인 인증서로 서명해 기기에 설치
 ```
 
 Mac에서 `make release`로 만든 IPA는 번들 ID를 따로 지정하지 않으면 Spotify의 `com.spotify.client`를 유지합니다. 바꾸려면 환경 변수로 지정하세요: `BUNDLE_ID=<본인 App ID> make release` (GitHub Actions 기본값은 `BUNDLE_ID=app.retrine.player`입니다.)
 
 `make install`은 `.signing.env`에서 `SIGN_P12`, `SIGN_PROFILE`, `SIGN_P12_PASSWORD`를 읽습니다. `.signing.env.example`을 복사해 채워 넣으세요. 첫 빌드는 IPA에서 Spotify 플래그를 읽느라 약 1분 걸리며, `make flags`로 다시 생성할 수 있습니다.
+
+GitHub Actions 빌드는 Retrine 자체 언어팩(`Retrine.bundle`, Retrine 앱 확장)에서 영어·한국어 외 언어를 항상 제거합니다(`scripts/strip-languages.sh`). Spotify 본체의 언어팩과 `Info.plist`는 건드리지 않습니다.
 
 #### Linux에서 사전 빌드 키트로 조립
 
