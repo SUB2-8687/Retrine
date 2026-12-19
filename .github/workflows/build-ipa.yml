@@ -130,13 +130,14 @@ jobs:
           PIXIE: ${{ inputs.enable_pixie && '1' || '0' }}
         run: |
           if [[ "$BUNDLE_ID" == "com.spotify.client" ]]; then export BUNDLE_ID=; fi
-          make release IPA=ipa/spotify.ipa NO_PLUGINS=${{ inputs.remove_plugins && '1' || '0' }} PREBUILT="$RUNNER_TEMP/kit"
+          make release IPA=ipa/spotify.ipa NO_PLUGINS=${{ inputs.remove_plugins && '1' || '0' }} STRIP_LANGUAGES=1 PREBUILT="$RUNNER_TEMP/kit"
 
       - uses: ./.github/actions/publish-ipa
         if: steps.kit.outputs.route == 'linux'
         with:
           upload_method: ${{ inputs.upload_method }}
           remove_plugins: ${{ inputs.remove_plugins }}
+          strip_languages: 'true'
 
   # GitHub has no fallback for a runner label that is not acquired: the job waits in the queue (runs 13 to 16 sat
   # there 15 min and were cancelled without a runner). This job watches the build; if it is still queued
@@ -329,7 +330,7 @@ jobs:
           set -o pipefail
           # The pipeline keeps Spotify's ID when it is given none.
           if [[ "$BUNDLE_ID" == "com.spotify.client" ]]; then export BUNDLE_ID=; fi
-          if make release IPA=ipa/spotify.ipa NO_PLUGINS=${{ inputs.remove_plugins && '1' || '0' }} 2>&1 | tee "$RUNNER_TEMP/ipa-build.log"; then
+          if make release IPA=ipa/spotify.ipa NO_PLUGINS=${{ inputs.remove_plugins && '1' || '0' }} STRIP_LANGUAGES=1 2>&1 | tee "$RUNNER_TEMP/ipa-build.log"; then
             exit 0
           else
             status=$?
@@ -362,3 +363,4 @@ jobs:
         with:
           upload_method: ${{ inputs.upload_method }}
           remove_plugins: ${{ inputs.remove_plugins }}
+          strip_languages: 'true'
