@@ -169,6 +169,12 @@ int main(void) {
         // A preset of the user's, written and read back.
         SGDSPSetSwitch(SGKeyDSPBass, YES);
         SGDSPSetNumber(SGKeyDSPBassGain, 9);
+        for (NSArray *pair in @[@[@(-2), @4], @[@31, @30], @[@(NAN), @10], @[@(INFINITY), @10]]) {
+            [NSUserDefaults.standardUserDefaults setObject:pair[0] forKey:SGKeyDSPOrbitSeconds];
+            check(SGDSPNumber(SGKeyDSPOrbitSeconds) == [pair[1] doubleValue], @"invalid stored orbit period");
+        }
+        SGDSPSetSwitch(SGKeyDSPOrbit, YES);
+        SGDSPSetNumber(SGKeyDSPOrbitSeconds, 17);
         SGDSPSetSwitch(SGKeyDSPAmbient, YES);
         SGDSPSetNumber(SGKeyDSPAmbientSound, 5);
         SGDSPSetNumber(SGKeyDSPAmbientLevel, 31);
@@ -187,6 +193,7 @@ int main(void) {
         NSDictionary *values = readFile(data, &name, &error);
         check([name isEqualToString:@"Late/night: mine"], @"the name comes back as it was");
         check([values[SGKeyDSPBass] boolValue] && [values[SGKeyDSPBassGain] doubleValue] == 9, @"switches and numbers come back");
+        check([values[SGKeyDSPOrbit] boolValue] && [values[SGKeyDSPOrbitSeconds] integerValue] == 17, @"orbit survives preset export/import");
         check([values[SGKeyDSPAmbient] boolValue] && [values[SGKeyDSPAmbientSound] integerValue] == 5 &&
               [values[SGKeyDSPAmbientLevel] integerValue] == 31, @"ambient choice and level survive preset export/import");
         check([values[SGKeyDSPConvolverFile] isEqualToString:@"Hall.wav"], @"a file name comes back");
@@ -195,6 +202,7 @@ int main(void) {
 
         // Saved under a free name, then loaded.
         SGDSPResetAll();
+        check(!SGDSPSwitch(SGKeyDSPOrbit) && SGDSPNumber(SGKeyDSPOrbitSeconds) == 10, @"reset restores orbit defaults");
         check([SGDSPUniquePresetName(@"Late/night: mine") isEqualToString:@"Late/night: mine 2"], @"a taken name gets a number");
         SGDSPSaveUserPresetValues(@"Imported", values);
         check(SGDSPUserPresetExists(@"Imported") && SGDSPLoadUserPreset(@"Imported"), @"an imported preset is saved and loads");

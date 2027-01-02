@@ -98,6 +98,13 @@ static void exercise(UIView *root) {
     [root layoutIfNeeded];
     flip(root, @"Just for this song");
     HARNESS_CHECK(SGPlayerSongSoundKept());
+    UISlider *period = find(root, UISlider.class, @"Time per turn");
+    HARNESS_CHECK(period && !period.enabled);
+    flip(root, @"3D Orbit");
+    HARNESS_CHECK(period.enabled && SGRPlayerSoundActive());
+    period.value = 17;
+    [period sendActionsForControlEvents:UIControlEventValueChanged];
+    HARNESS_CHECK(SGDSPNumber(SGKeyDSPOrbitSeconds) == 17 && [period.accessibilityValue isEqual:@"17 s"]);
     UIButton *night = find(root, UIButton.class, @"Nightcore");
     HARNESS_CHECK(night != nil);
     UIScrollView *strip = (id)night.superview;
@@ -119,6 +126,7 @@ static void exercise(UIView *root) {
     HARNESS_CHECK(SGPlayerReverb() == 40 && fabs(rate - 0.85) < 0.00001);
     flip(root, @"Just for this song");
     HARNESS_CHECK(!SGPlayerSongKept() && !SGRPlayerSoundActive());
+    HARNESS_CHECK(!period.enabled && period.value == 10);
     tap(root, @"Equalizer");
     SGDSPSetSwitch(SGKeyDSP, YES);
     SGAutoEqOutputChanged(@"headphones", @"Headphones");

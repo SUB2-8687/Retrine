@@ -215,7 +215,7 @@ static NSString *effectName(NSString *effect) {
         SGKeyDSPCompander: @"compander", SGKeyDSPBass: @"bass boost", SGKeyDSPEqualizer: @"equalizer", SGKeyDSPGraphicEq: @"graphic EQ",
         SGKeyDSPConvolver: @"convolver", SGKeyDSPDDC: @"DDC", SGKeyDSPLiveprog: @"Liveprog", SGKeyDSPReverb: @"reverb",
         SGKeyDSPStereoWide: @"stereo widening", SGKeyDSPCrossfeed: @"crossfeed", SGKeyDSPTube: @"analog modeling",
-        SGKeyDSPAmbient: @"ambient sound",
+        SGKeyDSPOrbit: @"3D orbit", SGKeyDSPAmbient: @"ambient sound",
     };
     return names[effect] ?: effect;
 }
@@ -409,6 +409,10 @@ static void setEffect(SGDSPEngine *engine, NSString *effect, BOOL on) {
         double drive = SGDSPNumber(SGKeyDSPTubeDrive);
         SGDSPEngineSetTube(engine, on, drive);
         what = [NSString stringWithFormat:@"analog modeling %@, %.1f dB", onOff(on), drive];
+    } else if ([effect isEqualToString:SGKeyDSPOrbit]) {
+        double seconds = SGDSPNumber(SGKeyDSPOrbitSeconds);
+        SGDSPEngineSetOrbit(engine, on, seconds);
+        what = [NSString stringWithFormat:@"3D orbit %@, %.0f s", onOff(on), seconds];
     } else if ([effect isEqualToString:SGKeyDSPAmbient]) {
         double level = SGDSPNumber(SGKeyDSPAmbientLevel);
         SGDSPEngineSetAmbient(engine, on, (int)SGDSPNumber(SGKeyDSPAmbientSound), level);
@@ -424,7 +428,7 @@ static NSString *const kSlotKeys[SlotCount] = {
     [SlotBass] = SGKeyDSPBass, [SlotEqualizer] = SGKeyDSPEqualizer, [SlotGraphicEq] = SGKeyDSPGraphicEq,
     [SlotDDC] = SGKeyDSPDDC, [SlotCompander] = SGKeyDSPCompander, [SlotTube] = SGKeyDSPTube,
     [SlotLiveprog] = SGKeyDSPLiveprog, [SlotWide] = SGKeyDSPStereoWide, [SlotCrossfeed] = SGKeyDSPCrossfeed,
-    [SlotConvolver] = SGKeyDSPConvolver, [SlotReverb] = SGKeyDSPReverb, [SlotAmbient] = SGKeyDSPAmbient,
+    [SlotConvolver] = SGKeyDSPConvolver, [SlotReverb] = SGKeyDSPReverb, [SlotOrbit] = SGKeyDSPOrbit, [SlotAmbient] = SGKeyDSPAmbient,
 };
 
 static unsigned slotMask(NSString *effect) {
@@ -612,6 +616,11 @@ static void drain(void) {
     for (NSString *effect in effects) {
         if (![effect isEqualToString:SGKeyDSP]) applyEffect(engine, effect);
     }
+}
+
+void SGDSPRestartOrbit(void) {
+    SGDSPEngine *engine = atomic_load(&sg_engine);
+    if (engine) SGDSPEngineRestartOrbit(engine);
 }
 
 void SGDSPApply(NSString *effect) {

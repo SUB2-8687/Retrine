@@ -2,6 +2,7 @@
 #import "Shared/Player/SpeedPitchSongs.h"
 #import "Shared/VitrineDJ/VitrineDJ.h"
 #import "AudioEffectsPresets.h"
+#import "AudioEffectsApply.h"
 
 @interface SGDSPTrackObserver : NSObject <SGPlayerStateObserver>
 @end
@@ -44,6 +45,7 @@
     if ([_uri isEqual:uri] && (_metadata == metadata || [_metadata isEqual:metadata]) &&
         (_context == context || [_context isEqual:context]) && (_title == title || [_title isEqual:title]) &&
         (_artist == artist || [_artist isEqual:artist])) return;
+    if (_uri != uri && ![_uri isEqual:uri]) SGDSPRestartOrbit();
     _uri = [uri copy];
     _title = [title copy];
     _artist = [artist copy];

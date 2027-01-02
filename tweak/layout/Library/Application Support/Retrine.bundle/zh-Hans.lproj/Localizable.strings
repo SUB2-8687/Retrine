@@ -1626,6 +1626,9 @@
 "settings.audioeffects.liveprog.title" = "Liveprog";
 "settings.audioeffects.maximumgain.title" = "最大增益";
 "settings.audioeffects.optimization.title" = "优化";
+"settings.audioeffects.orbit.period" = "每圈时长";
+"settings.audioeffects.orbit.subtitle" = "戴上耳机，感受音乐在身边旋转";
+"settings.audioeffects.orbit.title" = "3D 环绕";
 "settings.audioeffects.output.factory" = "出厂预设";
 "settings.audioeffects.output.yours" = "你的预设";
 "settings.audioeffects.outputcontrol.title" = "输出控制";

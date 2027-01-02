@@ -240,6 +240,7 @@ static void allOff(SGDSPEngine *engine) {
     SGDSPEngineSetStereoWide(engine, false, 60);
     SGDSPEngineSetCrossfeed(engine, false, 2);
     SGDSPEngineSetTube(engine, false, 2);
+    SGDSPEngineSetOrbit(engine, false, 10);
     SGDSPEngineSetAmbient(engine, false, 0, 50);
 }
 
@@ -1327,15 +1328,126 @@ static void checkAmbient(void) {
     SGDSPEngineFree(engine);
 }
 
+static void checkOrbitSpace(void) {
+    SGDSPEngine *engine = SGDSPEngineCreate(48000);
+    const int rates[] = {44100, 48000, 96000, 192000};
+    for (int r = 0; r < 4; ++r) {
+        int rate = rates[r];
+        SGDSPEngineSetSampleRate(engine, rate);
+        SGDSPEngineSetOrbit(engine, true, 4);
+        SGDSPEngineRestart(engine);
+        Audio pulses = makeAudio(4 * rate + 2 * kSGDSPEngineBlock);
+        for (int i = 1; i <= 4; ++i) pulses.left[i * rate] = pulses.right[i * rate] = 0.5;
+        run(engine, pulses, kPatternOdd);
+        float peak;
+        CHECK(finiteAndBounded(pulses, 0.51, &peak) && !SGDSPEngineReadStats(engine, false).faults,
+              "orbit: finite after switching to %d Hz", rate);
+        for (int second = 1; second <= 3; second += 2) {
+            int at = second * rate + kSGDSPEngineBlock;
+            float *nearEar = (second == 1 ? pulses.right : pulses.left) + at;
+            float *farEar = (second == 1 ? pulses.left : pulses.right) + at;
+            double sum = 0, moment = 0;
+            for (int i = 0; i < rate / 1000; ++i) {
+                sum += farEar[i];
+                moment += farEar[i] * i;
+            }
+            CHECK(nearEar[0] > 0.50 && sum > 0.13 && sum < 0.15 && fabs(moment / sum / rate - 0.0006) < 1e-6,
+                  "orbit: quieter far ear trails by 600 µs at second %d, %d Hz", second, rate);
+        }
+        int back = 2 * rate + kSGDSPEngineBlock, front = 4 * rate + kSGDSPEngineBlock;
+        CHECK(pulses.left[front] > 0.36 && pulses.left[back] < 0.30 && pulses.left[back + 1] > 0.005 &&
+              fabs(pulses.left[back] - pulses.right[back]) < 0.001, "orbit: centered, duller rear at %d Hz", rate);
+        freeAudio(pulses);
+    }
+    SGDSPEngineFree(engine);
+}
+
+static void checkOrbitTransitions(void) {
+    SGDSPEngine *engine = SGDSPEngineCreate(kRate);
+    SGDSPEngineSetOrbit(engine, true, 4);
+    Audio start = constantAudio(48);
+    run(engine, start, kPatternMixed);
+    SGDSPEngineSetOrbit(engine, true, 30);
+    Audio slower = constantAudio(16);
+    run(engine, slower, kPatternMixed);
+    SGDSPEngineSetOrbit(engine, false, 30);
+    Audio stop = constantAudio(16);
+    run(engine, stop, kPatternMixed);
+    float last = 0.25;
+    double jump = 0;
+    Audio segments[] = {start, slower, stop};
+    for (int n = 0; n < 3; ++n) {
+        Audio a = segments[n];
+        for (size_t i = n ? 0 : kSGDSPEngineBlock; i < a.frames; ++i) {
+            jump = fmax(jump, fabs(a.left[i] - last));
+            last = a.left[i];
+        }
+    }
+    CHECK(jump < 0.0001 && start.left[7000] > 0.20 && slower.left[3000] < 0.08 &&
+          stop.left[7000] > 0.12 && stop.left[7000] < 0.20 && blockIs(stop, 15, 0.25),
+          "orbit: smooth 250 ms fades and continuous phase on speed edit (peak step %.6f)", jump);
+    for (int i = 0; i < 4; ++i) {
+        if (i == 1) SGDSPEngineRestartOrbit(engine);
+        if (i == 2) SGDSPEngineRestart(engine);
+        if (i == 3) SGDSPEngineReset(engine);
+        if (i == 0 || i == 3) SGDSPEngineSetOrbit(engine, true, 4);
+        Audio next = constantAudio(48);
+        run(engine, next, kPatternMixed);
+        size_t fresh = kSGDSPEngineBlock;
+        if (i == 1) {
+            bool continuous = next.left[fresh - 1] < 0.08;
+            for (size_t j = fresh; j <= 2 * kSGDSPEngineBlock; ++j)
+                continuous &= fabs(next.left[j] - next.left[j - 1]) < 0.0004 &&
+                              fabs(next.right[j] - next.right[j - 1]) < 0.0004;
+            CHECK(continuous, "orbit: no step into, through or out of a gapless track change");
+            fresh += kSGDSPEngineBlock;
+        }
+        size_t count = (next.frames - fresh) * sizeof(float);
+        CHECK(!memcmp(next.left + fresh, start.left + fresh, count) &&
+              !memcmp(next.right + fresh, start.right + fresh, count),
+              "orbit: starts fresh after %s", ((const char *[]){"disable", "track change", "restart", "reset"})[i]);
+        freeAudio(next);
+    }
+    freeAudio(start);
+    freeAudio(slower);
+    freeAudio(stop);
+    SGDSPEngineFree(engine);
+}
+
+static void checkOrbit(void) {
+    checkOrbitSpace();
+    checkOrbitTransitions();
+    CHECK(!SGDSPOrbitCreate(NAN, 10) && !SGDSPOrbitCreate(INFINITY, 10) && !SGDSPOrbitCreate(0, 10),
+          "orbit: reject invalid rates");
+    const struct { double seconds; int quarter; } cases[] = {{-1, 8000}, {31, 60000}, {NAN, 20000}, {INFINITY, 20000}};
+    for (int n = 0; n < 4; ++n) {
+        SGDSPOrbit *orbit = SGDSPOrbitCreate(8000, cases[n].seconds);
+        float l[1000] = {NAN, INFINITY}, r[1000] = {-INFINITY, 0x1p-140f};
+        SGDSPOrbitRun(orbit, l, r, 1000);
+        bool stable = true;
+        for (int i = 0; i < 1000; ++i) stable &= l[i] == 0 && r[i] == 0;
+        int frames = cases[n].quarter * (n == 0 ? 401 : 1);
+        for (int at = 1000; at < frames; at += 1000) {
+            for (int i = 0; i < 1000; ++i) l[i] = r[i] = 0.5;
+            SGDSPOrbitRun(orbit, l, r, 1000);
+            float peak;
+            stable &= finiteAndBounded((Audio){l, r, 1000}, 0.51, &peak);
+        }
+        CHECK(stable && l[999] > 0.13 && l[999] < 0.15 && r[999] > 0.50,
+              "orbit: finite and at right quarter-turn after %d frames for period %g", frames, cases[n].seconds);
+        free(orbit);
+    }
+}
+
 #pragma mark - crossfades, everything on, rates
 
 typedef enum {
-    kCompander, kBass, kEqualizer, kGraphicEq, kConvolver, kDDC, kLiveprog, kReverb, kWide, kCrossfeed, kTube, kAmbient, kEffectCount
+    kCompander, kBass, kEqualizer, kGraphicEq, kConvolver, kDDC, kLiveprog, kReverb, kWide, kCrossfeed, kTube, kOrbit, kAmbient, kEffectCount
 } Effect;
 
 static const char *kEffectNames[] = {
     "compander", "bass boost 5 dB", "equalizer", "Graphic EQ", "convolver 2.5 s room", "DDC", "Liveprog stereo script", "reverb plate",
-    "stereo wide 60%", "crossfeed", "tube 2 dB", "ambient waves",
+    "stereo wide 60%", "crossfeed", "tube 2 dB", "3D orbit", "ambient waves",
 };
 
 static bool setEffect(SGDSPEngine *engine, Effect effect, bool on) {
@@ -1360,6 +1472,7 @@ static bool setEffect(SGDSPEngine *engine, Effect effect, bool on) {
     case kWide: SGDSPEngineSetStereoWide(engine, on, 60); break;
     case kCrossfeed: SGDSPEngineSetCrossfeed(engine, on, 2); break;
     case kTube: SGDSPEngineSetTube(engine, on, 2); break;
+    case kOrbit: SGDSPEngineSetOrbit(engine, on, 10); break;
     case kAmbient: SGDSPEngineSetAmbient(engine, on, SGDSPAmbientWaves, 50); break;
     default: break;
     }
@@ -1736,6 +1849,7 @@ int main(int argc, const char *argv[]) {
     @autoreleasepool {
         setvbuf(stdout, NULL, _IOLBF, 0);
         if (argc == 2 && !strcmp(argv[1], "ambient")) {
+            checkOrbit();
             checkLiveToggle();
             checkPresetSwap();
             checkFaults();
@@ -1791,6 +1905,7 @@ int main(int argc, const char *argv[]) {
             checkTube();
             checkCompander();
             checkPairs(song);
+            checkOrbit();
             checkAmbient();
             checkCrossfades();
             checkAllOn(song);

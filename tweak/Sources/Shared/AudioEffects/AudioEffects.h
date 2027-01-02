@@ -70,6 +70,8 @@
 #define SGKeyDSPTube                    @"spotifyglass.dsp.tube"
 #define SGKeyDSPTubeDrive               @"spotifyglass.dsp.tube.drive"          // dB
 
+#define SGKeyDSPOrbit                   @"spotifyglass.dsp.orbit"
+#define SGKeyDSPOrbitSeconds            @"spotifyglass.dsp.orbit.seconds"
 #define SGKeyDSPAmbient                 @"spotifyglass.dsp.ambient"
 #define SGKeyDSPAmbientSound            @"spotifyglass.dsp.ambient.sound"
 #define SGKeyDSPAmbientLevel            @"spotifyglass.dsp.ambient.level"

@@ -123,8 +123,9 @@ static UIButton *pill(NSString *title, NSInteger tag, id target, SEL action) {
     UIStackView *_tabs, *_effects, *_equalizer;
     UIScrollView *_scroll;
     SGRSoundChips *_chips;
-    UISwitch *_song, *_follows, *_eq;
-    UISlider *_speed, *_pitch, *_reverb;
+    UISwitch *_song, *_follows, *_eq, *_orbit;
+    UISlider *_speed, *_pitch, *_reverb, *_period;
+    UILabel *_periodValue;
     UILabel *_songDetail, *_speedDetail, *_speedValue, *_pitchValue, *_reverbValue, *_heading;
     SGDSPCurveView *_curve;
     BOOL _editing;
@@ -201,7 +202,15 @@ static UIButton *pill(NSString *title, NSInteger tag, id target, SEL action) {
     UIStackView *reverb = [self sliderRow:SGL(@"player.speed_pitch.reverb", @"Reverb")
         detail:label(SGL(@"player.sound.room", @"As if the song played in a room"), 12, UIFontWeightRegular)
         value:_reverbValue slider:_reverb min:0 max:100];
-    _effects = column(@[card(@[style, speed, link, pitch]), card(@[reverb])], 14);
+    NSString *orbit = SGL(@"settings.audioeffects.orbit.title", @"3D Orbit");
+    _orbit = [self toggle:orbit];
+    UILabel *hint = label(SGL(@"settings.audioeffects.orbit.subtitle", @"Hear the music circle around you with headphones"), 12, UIFontWeightRegular);
+    _period = [UISlider new];
+    _periodValue = label(nil, 15, UIFontWeightMedium);
+    SGDSPRange range = SGDSPRangeFor(SGKeyDSPOrbitSeconds);
+    UIStackView *period = [self sliderRow:SGL(@"settings.audioeffects.orbit.period", @"Time per turn") detail:nil
+        value:_periodValue slider:_period min:range.min max:range.max];
+    _effects = column(@[card(@[style, speed, link, pitch]), card(@[reverb]), card(@[row(orbit, hint, _orbit), period])], 14);
     _eq = [self toggle:eq];
     _curve = [[SGDSPCurveView alloc] initWithKey:SGKeyDSPEqualizerGains];
     [_curve.heightAnchor constraintEqualToConstant:[SGDSPCurveView heightForKey:SGKeyDSPEqualizerGains]].active = YES;
@@ -272,9 +281,11 @@ static UIButton *pill(NSString *title, NSInteger tag, id target, SEL action) {
     if (sender == _pitch) SGPlayerEditPitch(roundf(_pitch.value));
     if (sender == _follows) SGSetPlayerPitchFollowsSpeed(_follows.on);
     if (sender == _reverb) SGPlayerSetReverb(roundf(_reverb.value));
-    if (sender == _eq) {
-        SGDSPSetSwitch(SGKeyDSPEqualizer, _eq.on);
-        if (_eq.on && !SGDSPSwitch(SGKeyDSP)) SGDSPSetSwitch(SGKeyDSP, YES);
+    if (sender == _period) SGDSPSetNumber(SGKeyDSPOrbitSeconds, roundf(_period.value));
+    if (sender == _eq || sender == _orbit) {
+        BOOL on = ((UISwitch *)sender).on;
+        SGDSPSetSwitch(sender == _eq ? SGKeyDSPEqualizer : SGKeyDSPOrbit, on);
+        if (on && !SGDSPSwitch(SGKeyDSP)) SGDSPSetSwitch(SGKeyDSP, YES);
     }
     _editing = NO;
     [self reload];
@@ -288,6 +299,12 @@ static UIButton *pill(NSString *title, NSInteger tag, id target, SEL action) {
         title.length ? [NSString stringWithFormat:SGL(@"player.sound.song_hint", @"Give “%@” a speed, pitch, effects and equalizer of its own"), title] : nil;
     _songDetail.hidden = !_songDetail.text.length;
     _eq.on = SGDSPSwitch(SGKeyDSP) && SGDSPSwitch(SGKeyDSPEqualizer);
+    _orbit.on = SGDSPSwitch(SGKeyDSP) && SGDSPSwitch(SGKeyDSPOrbit);
+    _period.enabled = _orbit.on;
+    _period.alpha = _orbit.on ? 1 : 0.4;
+    _period.value = SGDSPNumber(SGKeyDSPOrbitSeconds);
+    _periodValue.text = _period.accessibilityValue = [NSString stringWithFormat:SGL(@"settings.audioeffects.unit.seconds", @"%@ s"),
+        [NSString localizedStringWithFormat:@"%.0f", _period.value]];
     _curve.userInteractionEnabled = _eq.on;
     _curve.accessibilityElementsHidden = !_eq.on;
     _curve.alpha = _eq.on ? 1 : 0.5;

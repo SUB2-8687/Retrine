@@ -41,6 +41,9 @@ void SGDSPEngineSetStereoWide(SGDSPEngine *engine, bool on, double levelPercent)
 // preset: an index of SGDSPCrossfeedPresetCount, lightest first.
 void SGDSPEngineSetCrossfeed(SGDSPEngine *engine, bool on, int preset);
 void SGDSPEngineSetTube(SGDSPEngine *engine, bool on, double driveDB);
+void SGDSPEngineSetOrbit(SGDSPEngine *engine, bool on, double seconds);
+// Any thread: a track boundary, without cutting off other effects' tails.
+void SGDSPEngineRestartOrbit(SGDSPEngine *engine);
 void SGDSPEngineSetAmbient(SGDSPEngine *engine, bool on, int sound, double levelPercent);
 
 // These answer false and say why in `error` when the effect could not take; it is then off.
@@ -83,7 +86,7 @@ void SGDSPEngineRestart(SGDSPEngine *engine);
 // Acknowledge it by explicitly switching that effect off before reapplying (Liveprog: UserChange).
 typedef enum {
     SlotBass, SlotEqualizer, SlotGraphicEq, SlotDDC, SlotCompander, SlotTube, SlotLiveprog, SlotWide, SlotCrossfeed,
-    SlotConvolver, SlotReverb, SlotAmbient, SlotCount,
+    SlotConvolver, SlotReverb, SlotOrbit, SlotAmbient, SlotCount,
 } SGDSPSlot;
 
 typedef struct {

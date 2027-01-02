@@ -401,6 +401,7 @@ static SGRootSettingsPage *modSettingsPage(void) {
     SGModRow *audioEffects = foundBy(pageRow(SGL(@"settings.main.audio_effects.title", @"Audio effects"), @"slider.vertical.3", UIColor.systemRedColor, ^UIViewController *{ return SGDSPSettingsPage(); }),
                                      namedFor(@"audioeffects"),
                                      [@[SGL(@"settings.search.audio_effects.keywords", @"equalizer eq bass treble crossfeed reverb compressor limiter"),
+                                        SGL(@"settings.audioeffects.orbit.title", @"3D Orbit"), SGL(@"settings.audioeffects.orbit.period", @"Time per turn"),
                                         SGL(@"settings.audioeffects.ambient.title", @"Ambient sound"), SGL(@"settings.audioeffects.ambient.level", @"Level"),
                                         SGL(@"settings.audioeffects.ambient.sound", @"Sound"), [SGDSPAmbientSoundNames() componentsJoinedByString:@" "]]
                                          componentsJoinedByString:@" "]);

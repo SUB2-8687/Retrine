@@ -13,5 +13,6 @@ NSString *SGDSPEffectOf(NSString *key);
 // coming down to the last. SGKeyDSP starts the engine when Spotify's output has started, or bypasses it.
 // Main thread.
 void SGDSPApply(NSString *effect);
+void SGDSPRestartOrbit(void);
 
 void SGDSPUseOutputBalance(NSString *uid);

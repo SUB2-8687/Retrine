@@ -445,7 +445,7 @@ static Class settingClass(NSString *key, NSDictionary *registered) {
             "redesign.search.completion redesign.search.glassCards redesign.search.topCard showCacheLimit simplifyTitles "
             "sing sing.button sing.ignoreHeat sing.ignoreMemory sing.prepareAhead sing.runsOn sleepTimer.fade songMenu.album speed.pitchFollows speed.remember sponsorblock.enabled sponsorblock.haptics "
             "sponsorblock.minDuration sponsorblock.overlay sponsorblock.respectManualSeek stats.recap.announce stats.record stock visualizer.ignoreHeat visualizer.shuffle "
-            "trimSilence dsp.ambient dsp.ambient.sound dsp.ambient.level "
+            "trimSilence dsp.ambient dsp.ambient.sound dsp.ambient.level dsp.orbit dsp.orbit.seconds "
             "dsp dsp.bass dsp.bass.gain dsp.compander dsp.compander.time dsp.convolver dsp.convolver.mode dsp.crossfeed dsp.crossfeed.mode dsp.ddc dsp.eq dsp.geq dsp.limiterRelease "
             "dsp.limiterThreshold dsp.liveprog dsp.postGain dsp.reverb dsp.reverb.amount dsp.reverb.preset dsp.tube dsp.tube.drive dsp.wide dsp.wide.level "
             "headgestures.nodaction headgestures.shakeaction sing.model sing.level lyrics.ai.timeout "

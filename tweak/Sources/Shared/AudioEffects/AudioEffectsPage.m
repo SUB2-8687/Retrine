@@ -150,6 +150,9 @@ static NSArray<SGDSPEffect *> *effects(void) {
         effect(SGKeyDSPTube, SGL(@"settings.audioeffects.analogmodeling.title", @"Analog modeling"), SGL(@"settings.audioeffects.analogmodeling.subtitle", @"Tube amplifier warmth"), @[
             slider(SGL(@"settings.audioeffects.drive.title", @"Drive"), SGKeyDSPTubeDrive, SGL(@"settings.audioeffects.unit.db", @" dB")),
         ]),
+        effect(SGKeyDSPOrbit, SGL(@"settings.audioeffects.orbit.title", @"3D Orbit"), SGL(@"settings.audioeffects.orbit.subtitle", @"Hear the music circle around you with headphones"), @[
+            slider(SGL(@"settings.audioeffects.orbit.period", @"Time per turn"), SGKeyDSPOrbitSeconds, @" s"),
+        ]),
         effect(SGKeyDSPAmbient, SGL(@"settings.audioeffects.ambient.title", @"Ambient sound"), SGL(@"settings.audioeffects.ambient.subtitle", @"Rain, waves, wind or noise under the music"), @[
             choice(SGL(@"settings.audioeffects.ambient.sound", @"Sound"), SGKeyDSPAmbientSound, SGDSPAmbientSoundNames()),
             slider(SGL(@"settings.audioeffects.ambient.level", @"Level"), SGKeyDSPAmbientLevel, @"%"),

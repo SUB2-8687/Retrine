@@ -1449,6 +1449,9 @@
 "settings.audioeffects.liveprog.title" = "Liveprog";
 "settings.audioeffects.maximumgain.title" = "Maximální zesílení";
 "settings.audioeffects.optimization.title" = "Optimalizace";
+"settings.audioeffects.orbit.period" = "Doba jednoho oběhu";
+"settings.audioeffects.orbit.subtitle" = "Ve sluchátkách uslyšíte hudbu kroužit kolem sebe";
+"settings.audioeffects.orbit.title" = "3D oběh";
 "settings.audioeffects.output.factory" = "Tovární";
 "settings.audioeffects.output.yours" = "Tvoje předvolby";
 "settings.audioeffects.outputcontrol.note" = "Zesílení, vyvážení a limiter platí, když jsou zapnuté Efekty. Vyvážení a předvolba patří k současnému výstupu.";

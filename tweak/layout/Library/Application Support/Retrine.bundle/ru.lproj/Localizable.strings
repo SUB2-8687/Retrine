@@ -1626,6 +1626,9 @@
 "settings.audioeffects.liveprog.title" = "Liveprog";
 "settings.audioeffects.maximumgain.title" = "Макс. усиление";
 "settings.audioeffects.optimization.title" = "Оптимизация";
+"settings.audioeffects.orbit.period" = "Время одного оборота";
+"settings.audioeffects.orbit.subtitle" = "В наушниках вы услышите, как музыка движется вокруг вас";
+"settings.audioeffects.orbit.title" = "3D-орбита";
 "settings.audioeffects.output.factory" = "Встроенные";
 "settings.audioeffects.output.yours" = "Ваши пресеты";
 "settings.audioeffects.outputcontrol.title" = "Контроль выхода";

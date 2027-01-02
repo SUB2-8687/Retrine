@@ -1364,6 +1364,9 @@
 "settings.audioeffects.liveprog.title" = "Liveprog";
 "settings.audioeffects.maximumgain.title" = "Maksymalne wzmocnienie";
 "settings.audioeffects.optimization.title" = "Optymalizacja";
+"settings.audioeffects.orbit.period" = "Czas jednego obrotu";
+"settings.audioeffects.orbit.subtitle" = "W słuchawkach usłyszysz, jak muzyka krąży wokół Ciebie";
+"settings.audioeffects.orbit.title" = "Orbita 3D";
 "settings.audioeffects.output.factory" = "Fabryczne";
 "settings.audioeffects.output.yours" = "Twoje presety";
 "settings.audioeffects.outputcontrol.note" = "Wzmocnienie, balans i limiter działają, gdy Efekty są włączone. Balans i ustawienie należą do bieżącego wyjścia.";

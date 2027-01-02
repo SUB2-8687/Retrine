@@ -36,7 +36,7 @@ if [ "$1" = ownership ]; then
     VENDOR=../../vendor/audio
     "${THEOS:-$HOME/theos}/bin/logos.pl" -c generator=internal "$FX/AudioEffects.x" > "$OUT/gen/AudioEffects.m"
     make -s -C "$VENDOR" PLATFORM=sim BUILD="$(cd "$OUT" && pwd)/vendor" -j8
-    set -- -I"$FX" -isystem "$VENDOR/libbs2b" -isystem "$VENDOR/wdl/eel2" "$FX/SGDSPAmbient.m" \
+    set -- -I"$FX" -isystem "$VENDOR/libbs2b" -isystem "$VENDOR/wdl/eel2" "$FX/SGDSPAmbient.m" "$FX/SGDSPOrbit.m" \
         ../audio-effects/maintenance-driver.m "$FX/AudioEffectsSettings.m" "$FX/AudioEffectsFiles.m" \
         "$FX/AudioEffectsPresets.m" "$FX/AutoEq.m" "$FX/SGDSPEngine.m" "$FX/SGDSPFilters.m" "$FX/SGDSPConvolver.m" \
         "$FX/SGDSPTone.m" "$FX/SGDSPDynamics.m" "$FX/SGDSPCrossfeed.m" "$FX/SGDSPReverb.m" "$FX/SGDSPLiveprog.m" \

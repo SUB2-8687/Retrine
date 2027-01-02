@@ -1441,6 +1441,9 @@
 "settings.audioeffects.liveprog.title" = "Liveprog";
 "settings.audioeffects.maximumgain.title" = "Максимальне підсилення";
 "settings.audioeffects.optimization.title" = "Оптимізація";
+"settings.audioeffects.orbit.period" = "Час одного оберту";
+"settings.audioeffects.orbit.subtitle" = "У навушниках ви почуєте, як музика рухається навколо вас";
+"settings.audioeffects.orbit.title" = "3D-орбіта";
 "settings.audioeffects.output.factory" = "Заводські";
 "settings.audioeffects.output.yours" = "Ваші пресети";
 "settings.audioeffects.outputcontrol.note" = "Підсилення, баланс і лімітер діють, поки ввімкнено Ефекти. Баланс і пресет належать до поточного виходу.";

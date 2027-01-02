@@ -1450,6 +1450,9 @@
 "settings.audioeffects.liveprog.title" = "Liveprog";
 "settings.audioeffects.maximumgain.title" = "最大增益";
 "settings.audioeffects.optimization.title" = "最佳化";
+"settings.audioeffects.orbit.period" = "每圈時長";
+"settings.audioeffects.orbit.subtitle" = "戴上耳機，感受音樂在身邊旋轉";
+"settings.audioeffects.orbit.title" = "3D 環繞";
 "settings.audioeffects.output.factory" = "出廠預設";
 "settings.audioeffects.output.yours" = "你的預設";
 "settings.audioeffects.outputcontrol.note" = "增益、平衡和限制器在「效果」開啟時生效。平衡與預設屬於目前輸出。";

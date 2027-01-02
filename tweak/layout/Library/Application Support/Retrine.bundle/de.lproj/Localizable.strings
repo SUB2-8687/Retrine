@@ -1676,6 +1676,9 @@
 "settings.audioeffects.liveprog.title" = "Liveprog";
 "settings.audioeffects.maximumgain.title" = "Maximale Verstärkung";
 "settings.audioeffects.optimization.title" = "Optimierung";
+"settings.audioeffects.orbit.period" = "Dauer pro Umlauf";
+"settings.audioeffects.orbit.subtitle" = "Mit Kopfhörern hörst du, wie die Musik um dich kreist";
+"settings.audioeffects.orbit.title" = "3D-Umlauf";
 "settings.audioeffects.output.factory" = "Werk";
 "settings.audioeffects.output.yours" = "Deine Voreinstellungen";
 "settings.audioeffects.outputcontrol.note" = "Verstärkung, Balance und Limiter gelten, solange Effekte an sind. Balance und Voreinstellung gehören zum aktuellen Ausgang.";

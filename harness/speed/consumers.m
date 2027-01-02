@@ -68,6 +68,8 @@ void SGDSPEngineSetSampleRate(SGDSPEngine *e, double rate) { if (e) e->rate = ra
 void SGDSPEngineReset(SGDSPEngine *e) {}
 void SGDSPEngineCollect(SGDSPEngine *e) {}
 void SGDSPEngineRestart(SGDSPEngine *e) {}
+void SGDSPEngineRestartOrbit(SGDSPEngine *e) {}
+void SGDSPEngineSetOrbit(SGDSPEngine *e, bool on, double seconds) {}
 void SGDSPEngineLiveprogUserChange(SGDSPEngine *e) {}
 const char *SGDSPEngineLiveprogError(const SGDSPEngine *e) { return NULL; }
 SGDSPEngineStats SGDSPEngineReadStats(SGDSPEngine *e, bool reset) { return (SGDSPEngineStats){0}; }

@@ -67,6 +67,7 @@ spotifyglass_LOGOS_DEFAULT_GENERATOR := internal
 SG_AUDIO := ../vendor/audio
 spotifyglass_OBJ_FILES := $(SG_AUDIO)/build/ios/libsgaudio.a
 Sources/Shared/AudioEffects/SGDSPCrossfeed.m_CFLAGS := -isystem $(SG_AUDIO)/libbs2b
+Sources/Shared/AudioEffects/SGDSPOrbit.m_CFLAGS := -fno-fast-math
 Sources/Shared/AudioEffects/SGDSPLiveprog.m_CFLAGS := -isystem $(SG_AUDIO)/wdl/eel2
 
 after-stage::

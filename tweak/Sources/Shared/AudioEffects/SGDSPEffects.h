@@ -66,6 +66,13 @@ void SGDSPReverbSet(SGDSPReverb *reverb, int preset, float amount);
 void SGDSPReverbRun(void *reverb, float *left, float *right, uint32_t frames);
 void SGDSPReverbFree(void *reverb);
 
+enum { SGDSPOrbitMinSeconds = 4, SGDSPOrbitMaxSeconds = 30, SGDSPOrbitDefaultSeconds = 10 };
+typedef struct SGDSPOrbit SGDSPOrbit;
+SGDSPOrbit *SGDSPOrbitCreate(double rate, double seconds);
+void SGDSPOrbitSet(SGDSPOrbit *orbit, bool on, double seconds);
+void SGDSPOrbitReset(SGDSPOrbit *orbit);
+void SGDSPOrbitRun(void *state, float *left, float *right, uint32_t frames);
+
 enum { SGDSPAmbientRain, SGDSPAmbientWaves, SGDSPAmbientWind, SGDSPAmbientWhite, SGDSPAmbientPink, SGDSPAmbientBrown, SGDSPAmbientSoundCount };
 typedef struct SGDSPAmbient SGDSPAmbient;
 SGDSPAmbient *SGDSPAmbientCreate(double rate, int sound, double level);

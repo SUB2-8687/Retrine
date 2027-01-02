@@ -151,6 +151,9 @@ NSString *SGDSPValuesDigest(NSDictionary<NSString *, id> *values) {
     NSDictionary<NSString *, id> *effective = SGDSPEffectiveValues(values);
     for (NSString *key in [effective.allKeys sortedArrayUsingSelector:@selector(compare:)]) {
         id value = effective[key];
+        // Default Orbit values must not invalidate saved track and output baselines.
+        if ([key isEqual:SGKeyDSPOrbit] && ![value boolValue]) continue;
+        if ([key isEqual:SGKeyDSPOrbitSeconds] && [value doubleValue] == SGDSPRangeFor(key).fallback) continue;
         if ([value isKindOfClass:NSString.class]) [text appendFormat:@"%@=s%@\n", key, value];
         else if ([SGDSPEffectOf(key) isEqualToString:key]) [text appendFormat:@"%@=b%d\n", key, [value boolValue]];
         else [text appendFormat:@"%@=n%.9g\n", key, [value doubleValue]];
@@ -195,6 +198,7 @@ static NSDictionary<NSString *, NSNumber *> *presetTypes(void) {
             SGKeyDSPReverbPreset: @(kPresetNumber), SGKeyDSPReverbAmount: @(kPresetNumber),
             SGKeyDSPStereoWideLevel: @(kPresetNumber), SGKeyDSPCrossfeedMode: @(kPresetNumber),
             SGKeyDSPTubeDrive: @(kPresetNumber),
+            SGKeyDSPOrbitSeconds: @(kPresetNumber),
             SGKeyDSPAmbientSound: @(kPresetNumber), SGKeyDSPAmbientLevel: @(kPresetNumber),
             SGKeyDSPCompanderGains: @(kPresetString), SGKeyDSPEqualizerGains: @(kPresetString),
             SGKeyDSPGraphicEqNodes: @(kPresetString), SGKeyDSPGraphicEqHeadphone: @(kPresetString),

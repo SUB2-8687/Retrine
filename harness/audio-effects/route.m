@@ -94,6 +94,7 @@ static void check(BOOL ok, NSString *what) {
 static BOOL countApplies, requireAutomatic;
 static int appliesWithBaseline, appliesWithoutBaseline;
 static int dieAtApply, appliesToDeath;
+void SGDSPRestartOrbit(void) {}
 void SGDSPApply(NSString *effect) {
     if (requireAutomatic && !SGDSPFollowingPreset()) check(NO, @"automatic change cannot retry a quarantined effect");
     if (!countApplies) return;

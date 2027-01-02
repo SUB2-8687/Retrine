@@ -48,6 +48,7 @@ static const struct {
     [SlotCrossfeed] = {SGDSPCrossfeedRun, free},
     [SlotConvolver] = {runConvolver, freeConvolver},
     [SlotReverb] = {SGDSPReverbRun, SGDSPReverbFree},
+    [SlotOrbit] = {SGDSPOrbitRun, free},
     [SlotAmbient] = {SGDSPAmbientRun, free},
 };
 
@@ -67,6 +68,7 @@ struct SGDSPEngine {
     SGRenderGate effectsGate;         // bounded render admission; config waits for the old block
     atomic_uint_fast64_t rateBits;
     atomic_bool restart;
+    atomic_bool restartOrbit;
     double rate, releaseMS;           // the config side's
 
     // Under the lock.
@@ -78,7 +80,7 @@ struct SGDSPEngine {
     SGOutputSettings outputSettings;
     SGOutputEnvelope outputEnvelope;
     float lastWetLeft, lastWetRight;
-    bool wasDry;
+    bool wasDry, resetOrbit;
     uint32_t fill;                    // frames in the block being gathered
     uint32_t liveMix;
     uint64_t written, read;           // frames into and out of the ring, the written ones a block ahead
@@ -163,6 +165,7 @@ static void adoptOutput(SGDSPEngine *engine) {
 
 // The FIFO back to one block of silence ahead of the first frame in.
 static void startOver(SGDSPEngine *engine) {
+    engine->resetOrbit = true;
     engine->outputEnvelope.threshold = 0;
     engine->lastWetLeft = engine->lastWetRight = 0;
     engine->wasDry = false;
@@ -285,7 +288,13 @@ static bool crossfade(SGDSPEngine *engine, SGDSPSlot slot, float *left, float *r
         if (slot == SlotLiveprog && effect->leaving && effect->state) {
             SGDSPLiveprogRunPair(effect->leaving, engine->fromLeft, engine->fromRight, effect->state, left, right, kSGDSPEngineBlock);
         } else {
-            if (effect->leaving) kKinds[slot].run(effect->leaving, engine->fromLeft, engine->fromRight, kSGDSPEngineBlock);
+            if (slot == SlotOrbit && effect->state) {
+                // A gapless track boundary needs both responses, but only the new history survives.
+                SGDSPOrbitRun(effect->state, engine->fromLeft, engine->fromRight, kSGDSPEngineBlock);
+                SGDSPOrbitReset(effect->state);
+            } else if (effect->leaving) {
+                kKinds[slot].run(effect->leaving, engine->fromLeft, engine->fromRight, kSGDSPEngineBlock);
+            }
             if (effect->state) kKinds[slot].run(effect->state, left, right, kSGDSPEngineBlock);
         }
         effect->fade = false;
@@ -323,6 +332,13 @@ static bool process(SGDSPEngine *engine, float *left, float *right) {
         }
         bool leavingOK = true;
         bool fading = effect->fade;
+        if (s == SlotOrbit) {
+            bool trackChanged = atomic_exchange_explicit(&engine->restartOrbit, false, memory_order_relaxed);
+            if (engine->resetOrbit) {
+                if (effect->state) SGDSPOrbitReset(effect->state);
+                engine->resetOrbit = false;
+            } else if (trackChanged && effect->state) fading = true;
+        }
         if (s == SlotAmbient && (fading || effect->state)) {
             uint32_t at = engine->written & (kRing - 1);
             for (uint32_t i = 0; i < kSGDSPEngineBlock; i++) engine->ringMusic[at + i] = 0.5f * (left[i] + right[i]);
@@ -539,7 +555,7 @@ static bool install(SGDSPEngine *engine, SGDSPSlot slot, void *state) {
         effect->leaving = effect->state;
     }
     effect->state = state;
-    effect->fade = effect->leaving || state;
+    effect->fade = effect->leaving || (state && slot != SlotOrbit);
     endConfig(engine);
     if (dropped) kKinds[slot].free(dropped);
     SGDSPEngineCollect(engine);
@@ -604,6 +620,20 @@ void SGDSPEngineSetEqualizer(SGDSPEngine *engine, bool on, const double frequenc
 
 void SGDSPEngineSetReverb(SGDSPEngine *engine, bool on, int preset, float amount) {
     install(engine, SlotReverb, on ? SGDSPReverbCreate(engine->rate, preset, amount) : NULL);
+}
+
+void SGDSPEngineRestartOrbit(SGDSPEngine *engine) {
+    atomic_store_explicit(&engine->restartOrbit, true, memory_order_relaxed);
+}
+
+void SGDSPEngineSetOrbit(SGDSPEngine *engine, bool on, double seconds) {
+    SGDSPOrbit *orbit = running(engine, SlotOrbit);
+    if (orbit) {
+        SGDSPOrbitSet(orbit, on, seconds);
+        endConfig(engine);
+        return;
+    }
+    install(engine, SlotOrbit, on ? SGDSPOrbitCreate(engine->rate, seconds) : NULL);
 }
 
 void SGDSPEngineSetAmbient(SGDSPEngine *engine, bool on, int sound, double levelPercent) {

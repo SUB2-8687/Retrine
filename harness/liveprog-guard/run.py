@@ -49,7 +49,7 @@ with tempfile.TemporaryDirectory(prefix="retrine-liveprog-guard-") as directory:
         flags += ["-isystem", VENDOR / include]
     objects = []
     for name in ("SGDSPFilters", "SGDSPConvolver", "SGDSPTone", "SGDSPDynamics",
-                 "SGDSPCrossfeed", "SGDSPReverb", "SGDSPAmbient", "SGDSPLiveprog"):
+                 "SGDSPCrossfeed", "SGDSPReverb", "SGDSPAmbient", "SGDSPOrbit", "SGDSPLiveprog"):
         obj = out / f"{name}.o"
         run(flags + ["-c", FX / f"{name}.m", "-o", obj])
         objects.append(obj)

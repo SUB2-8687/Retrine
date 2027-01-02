@@ -30,6 +30,7 @@ static const SGDSPNumberKey kNumbers[] = {
     {SGKeyDSPStereoWideLevel,   {0, 100, 60, 1}},
     {SGKeyDSPCrossfeedMode,     {0, 2, 2, 1}},     // libbs2b's own default
     {SGKeyDSPTubeDrive,         {0, 18, 4, 0.5}},
+    {SGKeyDSPOrbitSeconds,      {SGDSPOrbitMinSeconds, SGDSPOrbitMaxSeconds, SGDSPOrbitDefaultSeconds, 1}},
     {SGKeyDSPAmbientSound,      {0, SGDSPAmbientSoundCount - 1, 0, 1}},
     {SGKeyDSPAmbientLevel,      {0, 100, 50, 1}},
 };
@@ -54,7 +55,7 @@ static NSDictionary<NSString *, NSString *> *stringDefaults(void) {
 // The switches of the effects, each the prefix of its own keys' names.
 NSArray<NSString *> *SGDSPEffectSwitches(void) {
     return @[SGKeyDSPCompander, SGKeyDSPBass, SGKeyDSPEqualizer, SGKeyDSPGraphicEq, SGKeyDSPConvolver, SGKeyDSPDDC,
-             SGKeyDSPLiveprog, SGKeyDSPReverb, SGKeyDSPStereoWide, SGKeyDSPCrossfeed, SGKeyDSPTube, SGKeyDSPAmbient];
+             SGKeyDSPLiveprog, SGKeyDSPReverb, SGKeyDSPStereoWide, SGKeyDSPCrossfeed, SGKeyDSPTube, SGKeyDSPOrbit, SGKeyDSPAmbient];
 }
 
 NSString *SGDSPEffectOf(NSString *key) {
@@ -103,14 +104,13 @@ void SGDSPSetSwitch(NSString *key, BOOL on) {
         [NSNotificationCenter.defaultCenter postNotificationName:SGSpeedPitchReverbDidChange object:nil];
 }
 
-static double balancePercent(double value) {
-    SGDSPRange range = SGDSPRangeFor(SGKeyAudioOutputBalance);
+static double bounded(SGDSPRange range, double value) {
     return isfinite(value) ? MAX(range.min, MIN(range.max, value)) : range.fallback;
 }
 
 void SGDSPUseOutputBalance(NSString *uid) {
     NSNumber *value = [store() dictionaryForKey:SGKeyAudioOutputBalance][uid];
-    double percent = [value isKindOfClass:NSNumber.class] ? balancePercent(value.doubleValue) : 0;
+    double percent = [value isKindOfClass:NSNumber.class] ? bounded(SGDSPRangeFor(SGKeyAudioOutputBalance), value.doubleValue) : 0;
     if (sg_balancePercent == percent) return;
     sg_balancePercent = percent;
     publishBalance();
@@ -119,7 +119,7 @@ void SGDSPUseOutputBalance(NSString *uid) {
 void SGDSPSetOutputBalance(NSString *uid, double percent) {
     if (!uid.length) return;
     NSMutableDictionary *all = [[store() dictionaryForKey:SGKeyAudioOutputBalance] mutableCopy] ?: [NSMutableDictionary dictionary];
-    percent = balancePercent(percent);
+    percent = bounded(SGDSPRangeFor(SGKeyAudioOutputBalance), percent);
     all[uid] = percent ? @(percent) : nil;
     [store() setObject:all forKey:SGKeyAudioOutputBalance];
     SGDSPUseOutputBalance(uid);
@@ -130,12 +130,12 @@ double SGDSPNumber(NSString *key) {
     SGDSPRange range = SGDSPRangeFor(key);
     id value = [store() objectForKey:key];
     if (![value isKindOfClass:NSNumber.class]) return range.fallback;
-    return MAX(range.min, MIN(range.max, [value doubleValue]));
+    return bounded(range, [value doubleValue]);
 }
 
 void SGDSPSetNumber(NSString *key, double value) {
     SGDSPRange range = SGDSPRangeFor(key);
-    [store() setDouble:MAX(range.min, MIN(range.max, value)) forKey:key];
+    [store() setDouble:bounded(range, value) forKey:key];
     SGDSPApply(SGDSPEffectOf(key));
     notifySoundEdit(key);
     if (NSThread.isMainThread && [key isEqualToString:SGKeyDSPReverbAmount])
@@ -205,7 +205,7 @@ NSDictionary<NSString *, id> *SGDSPEffectiveValues(NSDictionary<NSString *, id> 
     for (size_t i = 0; i < sizeof kNumbers / sizeof *kNumbers; i++) {
         SGDSPRange range = kNumbers[i].range;
         id value = values[kNumbers[i].key];
-        effective[kNumbers[i].key] = @([value isKindOfClass:NSNumber.class] ? MAX(range.min, MIN(range.max, [value doubleValue])) : range.fallback);
+        effective[kNumbers[i].key] = @([value isKindOfClass:NSNumber.class] ? bounded(range, [value doubleValue]) : range.fallback);
     }
     for (NSString *key in stringDefaults()) {
         id value = values[key];

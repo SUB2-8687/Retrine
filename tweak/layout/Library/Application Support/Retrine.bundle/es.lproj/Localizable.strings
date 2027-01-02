@@ -1626,6 +1626,9 @@
 "settings.audioeffects.liveprog.title" = "Liveprog";
 "settings.audioeffects.maximumgain.title" = "Ganancia máxima";
 "settings.audioeffects.optimization.title" = "Optimización";
+"settings.audioeffects.orbit.period" = "Tiempo por vuelta";
+"settings.audioeffects.orbit.subtitle" = "Con auriculares, escucha cómo la música gira a tu alrededor";
+"settings.audioeffects.orbit.title" = "Órbita 3D";
 "settings.audioeffects.output.factory" = "De fábrica";
 "settings.audioeffects.output.yours" = "Tus preajustes";
 "settings.audioeffects.outputcontrol.title" = "Control de salida";

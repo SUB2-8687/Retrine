@@ -1548,6 +1548,9 @@
 "settings.audioeffects.liveprog.title" = "Liveprog";
 "settings.audioeffects.maximumgain.title" = "Độ lợi tối đa";
 "settings.audioeffects.optimization.title" = "Tối ưu hóa";
+"settings.audioeffects.orbit.period" = "Thời gian mỗi vòng";
+"settings.audioeffects.orbit.subtitle" = "Đeo tai nghe để cảm nhận âm nhạc xoay quanh bạn";
+"settings.audioeffects.orbit.title" = "Quỹ đạo 3D";
 "settings.audioeffects.output.factory" = "Mặc định";
 "settings.audioeffects.output.yours" = "Cấu hình của bạn";
 "settings.audioeffects.outputcontrol.title" = "Kiểm soát đầu ra";

@@ -1716,6 +1716,9 @@
 "settings.audioeffects.liveprog.title" = "Liveprog";
 "settings.audioeffects.maximumgain.title" = "Maximum gain";
 "settings.audioeffects.optimization.title" = "Optimization";
+"settings.audioeffects.orbit.period" = "Time per turn";
+"settings.audioeffects.orbit.subtitle" = "Hear the music circle around you with headphones";
+"settings.audioeffects.orbit.title" = "3D Orbit";
 "settings.audioeffects.output.factory" = "Factory";
 "settings.audioeffects.output.yours" = "Your presets";
 "settings.audioeffects.outputcontrol.note" = "Gain, balance and limiter apply while Effects is on. Balance and the preset belong to the current output.";

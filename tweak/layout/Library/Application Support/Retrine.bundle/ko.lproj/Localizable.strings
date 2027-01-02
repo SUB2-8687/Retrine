@@ -1579,6 +1579,9 @@
 "settings.audioeffects.liveprog.title" = "Liveprog";
 "settings.audioeffects.maximumgain.title" = "최대 게인";
 "settings.audioeffects.optimization.title" = "최적화";
+"settings.audioeffects.orbit.period" = "한 바퀴 도는 시간";
+"settings.audioeffects.orbit.subtitle" = "헤드폰으로 들으면 음악이 머리 주위를 맴돌아요";
+"settings.audioeffects.orbit.title" = "3D 회전";
 "settings.audioeffects.output.factory" = "내장";
 "settings.audioeffects.output.yours" = "내 프리셋";
 "settings.audioeffects.outputcontrol.title" = "출력 제어";

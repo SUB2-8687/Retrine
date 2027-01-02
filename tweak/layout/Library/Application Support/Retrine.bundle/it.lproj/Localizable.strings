@@ -1562,6 +1562,9 @@
 "settings.audioeffects.liveprog.title" = "Liveprog";
 "settings.audioeffects.maximumgain.title" = "Guadagno massimo";
 "settings.audioeffects.optimization.title" = "Ottimizzazione";
+"settings.audioeffects.orbit.period" = "Durata di un giro";
+"settings.audioeffects.orbit.subtitle" = "Con le cuffie senti la musica girare intorno a te";
+"settings.audioeffects.orbit.title" = "Orbita 3D";
 "settings.audioeffects.output.factory" = "Di fabbrica";
 "settings.audioeffects.output.yours" = "I tuoi preset";
 "settings.audioeffects.outputcontrol.note" = "Guadagno, bilanciamento e limiter si applicano mentre Effetti è attivo. Bilanciamento e preset appartengono all'uscita attuale.";

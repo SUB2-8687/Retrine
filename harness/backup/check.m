@@ -436,7 +436,8 @@ static void checkPresetBackups(NSUserDefaults *store, NSString *suite) {
     }
     NSDictionary *foreign = @{@"foreign": @{@"preset": @"Bass boost", @"path": @"foreign/hp", @"nodes": @"GraphicEQ: 100 -3"}};
     NSDictionary *catalog = @{@"Bass boost": @{gain: @4}};
-    NSDictionary *audio = @{SGKeyTrimSilence: @YES, SGKeyDSPAmbient: @YES, SGKeyDSPAmbientSound: @3, SGKeyDSPAmbientLevel: @39};
+    NSDictionary *audio = @{SGKeyTrimSilence: @YES, SGKeyDSPAmbient: @YES, SGKeyDSPAmbientSound: @3, SGKeyDSPAmbientLevel: @39,
+                            SGKeyDSPOrbit: @YES, SGKeyDSPOrbitSeconds: @17};
     NSMutableDictionary *localAudio = [audio mutableCopy];
     localAudio[SGKeyTrimSilenceSaved] = @45;
     HARNESS_CHECK([exportSettings(localAudio) isEqual:audio]);
