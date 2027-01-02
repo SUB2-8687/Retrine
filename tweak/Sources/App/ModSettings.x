@@ -700,7 +700,7 @@ static void showModSettings(UIViewController *owner) {
     // Rebuilt after a language change; the fresh page still knows the Browse page it was opened over.
     __weak UIViewController *origin = page.searchOrigin;
     SGSetPageRebuild(page, ^UIViewController *{
-        SGRootSettingsPage *fresh = modSettingsPage();
+        SGRootSettingsPage *fresh = modSettingsPage(NO);
         fresh.searchOrigin = origin;
         return fresh;
     });

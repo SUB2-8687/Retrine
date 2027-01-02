@@ -4,6 +4,7 @@
 #import "SGWGLoaderPolicy.h"
 #import <crt_externs.h>
 #import "SGWGABI.h"
+#import "Core/SGLog.h"
 #import "Shared/LyricsSources/LyricsHosts.h"
 #import <Network/Network.h>
 #import <Security/Security.h>
@@ -1173,6 +1174,8 @@ static const struct SGWGAPI *EngineAPI(void) {
         // The Go runtime is process-lifetime and cannot safely be unloaded.
         void *lib = dlopen(path.fileSystemRepresentation, RTLD_LOCAL | RTLD_NOW | RTLD_FIRST);
         if (!lib) {
+            const char *cause = dlerror();
+            SGLog(@"WireGuard: dlopen(%@) failed: %s", path, cause ?: "no dlerror() detail");
             atomic_store(&gEngineLoadStatus, SGWGEngineLoadDlopenFailed);
             gEngineLoadError = @"WireGuard engine unavailable";
             return;
@@ -1183,6 +1186,7 @@ static const struct SGWGAPI *EngineAPI(void) {
             api = candidate;
             atomic_store(&gEngineLoadStatus, SGWGEngineLoadOK);
         } else {
+            SGLog(@"WireGuard: dlsym(SGWGEngineV4) found=%d valid=%d", candidate != NULL, ValidEngineAPI(candidate));
             atomic_store(&gEngineLoadStatus, SGWGEngineLoadIncompatibleABI);
             gEngineLoadError = @"WireGuard engine incompatible";
         }
