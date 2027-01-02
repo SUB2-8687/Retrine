@@ -1,5 +1,5 @@
 name: Publish the built IPA
-description: Check an extension-free build when asked for one, then upload out/*.ipa as an artifact and/or to filebin.net.
+description: Check an extension-free build when asked for one and that Retrine has only English and Korean language packs left when the build stripped the others, then upload out/*.ipa as an artifact and/or to filebin.net.
 inputs:
   upload_method:
     description: artifacts, filebin or both
@@ -7,6 +7,10 @@ inputs:
   remove_plugins:
     description: "'true' when the build had to remove every app extension"
     required: true
+  strip_languages:
+    description: "'true' when the build had to remove Retrine's language packs except English and Korean (Spotify's own stay)"
+    required: false
+    default: 'false'
 runs:
   using: composite
   steps:
@@ -24,6 +28,14 @@ runs:
                     raise SystemExit(f"{ipa} still contains an app extension")
             print(f"{ipa}: no app extensions")
         PY
+
+    - name: Verify Retrine's other language packs removed
+      if: inputs.strip_languages == 'true'
+      shell: bash
+      run: |
+        for ipa in out/*.ipa; do
+          bash scripts/strip-languages.sh --check "$ipa"
+        done
 
     # The artifact service is sometimes out of reach for a moment (run 35: "Failed to CreateArtifact: Unable to
     # make request: ENOTFOUND" after a good build), so a failed upload is tried once more instead of losing the IPA.
