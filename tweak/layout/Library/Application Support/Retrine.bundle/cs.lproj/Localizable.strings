@@ -3329,6 +3329,8 @@ Copyright (c) GD Studio (README neuvádí rok)
 "settings.mod.licenses.light_voice_model.subtitle" = "Mini-BS-RoFormer-18M · licence MIT";
 "settings.mod.licenses.light_voice_model.title" = "Lehký hlasový model Karaoke";
 "settings.mod.licenses.title" = "Licence";
+"settings.mod.licenses.uxvify.note" = "Adaptováno z uxvify od .uxvi, sdíleno v #themes-presets na Discordu Retrine: průsvitné sklo v buňkách seznamů a mřížek, plynulejší přechody panelu karet a větší dotykové plochy tlačítka zpět ve verzích iOS starších než 26.";
+"settings.mod.licenses.uxvify.subtitle" = "Starší sklo a navigace · GNU GPL v3.0";
 "settings.mod.licenses.vitrine.subtitle" = "GNU General Public License v3.0";
 "settings.mod.licenses.voice_model.subtitle" = "Mel-Band RoFormer · licence MIT";
 "settings.mod.licenses.voice_model.title" = "Hlasový model Karaoke";

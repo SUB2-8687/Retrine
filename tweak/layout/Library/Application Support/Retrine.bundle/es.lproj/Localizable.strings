@@ -3377,6 +3377,8 @@ Portado de él, en la página Premium, anuncios y privacidad: Ocultar anuncios (
 "settings.mod.licenses.light_voice_model.subtitle" = "Mini-BS-RoFormer-18M · Licencia MIT";
 "settings.mod.licenses.light_voice_model.title" = "Modelo de voz ligero de Karaoke";
 "settings.mod.licenses.title" = "Licencias";
+"settings.mod.licenses.uxvify.note" = "Adaptado de uxvify por .uxvi, compartido en #themes-presets en el Discord de Retrine: cristal translúcido en celdas de lista y cuadrícula, transiciones más fluidas en la barra de pestañas y áreas táctiles más grandes para el botón atrás en versiones de iOS anteriores a 26.";
+"settings.mod.licenses.uxvify.subtitle" = "Cristal y navegación heredados · GNU GPL v3.0";
 "settings.mod.licenses.vitrine.subtitle" = "Licencia Pública General de GNU v3.0";
 "settings.mod.licenses.voice_model.subtitle" = "Mel-Band RoFormer · Licencia MIT";
 "settings.mod.licenses.voice_model.title" = "Modelo de voz de Karaoke";

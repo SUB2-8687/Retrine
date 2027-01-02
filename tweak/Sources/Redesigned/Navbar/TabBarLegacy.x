@@ -191,9 +191,12 @@
     }
     [self placeLens:pick];
 }
+- (void)stopPane {
+    SGForEachView(self.subviews.firstObject, ^(UIView *view) { [view.layer removeAllAnimations]; });
+}
 - (void)finishRoll {
     ++_generation;
-    [self.subviews.firstObject.layer removeAnimationForKey:@"roll"];
+    [self stopPane];
 #if SG_CLOVER
     for (UIView *plate in self.subviews) if ([plate conformsToProtocol:@protocol(SGPortRailHost)]) {
         [plate.layer removeAnimationForKey:@"roll"];
@@ -254,11 +257,9 @@
     CGFloat shift = SGRTabRollShift(full.origin.x, full.size.height, CGRectGetMidX(circle));
     UIView *pane = self.subviews.firstObject;
     CGRect local = [self convertRect:previous fromView:host];
-    CGFloat from = CGRectGetMidX(local);
-    CGFloat step = (shrinking ? shift : -shift) * self.bounds.size.width / target.size.width;
-    CAKeyframeAnimation *slide = [CAKeyframeAnimation animationWithKeyPath:@"position.x"];
-    slide.values = @[@(from), @(from+step), @(CGRectGetMidX(self.bounds))];
-    slide.keyTimes = @[@0,@.25,@1];
+    CABasicAnimation *slide = [CABasicAnimation animationWithKeyPath:@"position"];
+    slide.fromValue = [NSValue valueWithCGPoint:CGPointMake(CGRectGetMidX(local), CGRectGetMidY(local))];
+    slide.toValue = [NSValue valueWithCGPoint:CGPointMake(CGRectGetMidX(self.bounds), CGRectGetMidY(self.bounds))];
     CABasicAnimation *width = [CABasicAnimation animationWithKeyPath:@"bounds.size.width"];
     width.fromValue = @(local.size.width);
     width.toValue = @(self.bounds.size.width);
@@ -270,7 +271,16 @@
     slide.duration = width.duration = height.duration = roll.duration;
     roll.animations = @[slide,width,height];
     roll.timingFunction = [CAMediaTimingFunction functionWithName:kCAMediaTimingFunctionEaseOut];
-    [pane.layer addAnimation:roll forKey:@"roll"];
+    CGRect rest = pane.frame;
+    [self stopPane];
+    [UIView performWithoutAnimation:^{
+        pane.frame = local;
+        [pane layoutIfNeeded];
+    }];
+    [UIView animateWithDuration:roll.duration delay:0 options:UIViewAnimationOptionCurveEaseOut|UIViewAnimationOptionAllowUserInteraction animations:^{
+        pane.frame = rest;
+        [pane layoutIfNeeded];
+    } completion:nil];
 #if SG_CLOVER
     for (UIView *plate in self.subviews) if ([plate conformsToProtocol:@protocol(SGPortRailHost)]) {
         [plate.layer addAnimation:roll forKey:@"roll"];
@@ -302,8 +312,9 @@
     clip.backgroundColor = UIColor.blackColor;
     clip.layer.cornerRadius = _surface ? _surface.layer.cornerRadius : target.size.height/2;
     _roll.maskView = clip;
-    CAKeyframeAnimation *clipSlide = [slide copy];
-    clipSlide.values = @[@(CGRectGetMidX(previous)),@(CGRectGetMidX(previous)+(shrinking ? shift : -shift)),@(CGRectGetMidX(target))];
+    CABasicAnimation *clipSlide = [slide copy];
+    clipSlide.fromValue = [NSValue valueWithCGPoint:CGPointMake(CGRectGetMidX(previous), CGRectGetMidY(previous))];
+    clipSlide.toValue = [NSValue valueWithCGPoint:clip.center];
     CAAnimationGroup *clipRoll = [roll copy];
     CABasicAnimation *clipWidth = [width copy];
     clipWidth.fromValue = @(previous.size.width);
@@ -311,13 +322,19 @@
     clipRoll.animations = @[clipSlide,clipWidth,height];
     [clip.layer addAnimation:clipRoll forKey:@"roll"];
     NSUInteger generation = _generation;
+    [UIView animateWithDuration:roll.duration*.35 delay:0 options:UIViewAnimationOptionCurveEaseOut animations:^{
+        for (UIView *source in self->_ink) {
+            SGRRollInk *ink = [self->_ink objectForKey:source];
+            if ([sources indexOfObjectIdenticalTo:source] == NSNotFound) ink.glyph.alpha = ink.name.alpha = 0;
+        }
+    } completion:nil];
     [UIView animateWithDuration:roll.duration delay:0 options:UIViewAnimationOptionCurveEaseOut|UIViewAnimationOptionAllowUserInteraction animations:^{
         for (UIView *source in self->_ink) {
             SGRRollInk *ink = [self->_ink objectForKey:source];
             NSUInteger i = [sources indexOfObjectIdenticalTo:source];
             if (i == NSNotFound) {
                 ink.glyph.center = CGPointMake(ink.glyph.center.x+shift,ink.glyph.center.y);
-                ink.glyph.alpha = ink.name.alpha = 0;
+                ink.name.center = CGPointMake(ink.name.center.x+shift,ink.name.center.y);
                 continue;
             }
             UIButton *button = (id)self->_white.subviews[i];

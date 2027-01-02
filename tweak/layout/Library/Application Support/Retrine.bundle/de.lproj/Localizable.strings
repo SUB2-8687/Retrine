@@ -3855,6 +3855,8 @@
 "settings.mod.licenses.stems.subtitle" = "SCNet · MIT-Lizenz";
 "settings.mod.licenses.stems.title" = "Instrumentenmodell für Karaoke";
 "settings.mod.licenses.title" = "Lizenzen";
+"settings.mod.licenses.uxvify.note" = "Adaptiert von uxvify von .uxvi, geteilt in #themes-presets auf dem Retrine-Discord: transluzentes Glas in Listen- und Rasterzellen, flüssigere Tab-Leisten-Übergänge und größere Tippflächen für die Zurück-Taste auf iOS-Versionen vor 26.";
+"settings.mod.licenses.uxvify.subtitle" = "Klassisches Glas und Navigation · GNU GPL v3.0";
 "settings.mod.licenses.vitrine.subtitle" = "GNU General Public License v3.0";
 "settings.mod.licenses.voice_model.subtitle" = "Mel-Band RoFormer · MIT-Lizenz";
 "settings.mod.licenses.voice_model.title" = "Stimmmodell für Karaoke";

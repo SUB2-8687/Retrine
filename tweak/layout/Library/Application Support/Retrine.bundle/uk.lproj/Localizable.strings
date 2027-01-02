@@ -3291,6 +3291,8 @@ Copyright (c) GD Studio (у README рік не вказано)
 "settings.mod.licenses.light_voice_model.subtitle" = "Mini-BS-RoFormer-18M · ліцензія MIT";
 "settings.mod.licenses.light_voice_model.title" = "Легка голосова модель караоке";
 "settings.mod.licenses.title" = "Ліцензії";
+"settings.mod.licenses.uxvify.note" = "Адаптовано з uxvify від .uxvi, опублікованого в #themes-presets на Discord-сервері Retrine: напівпрозоре скло в клітинках списків і сіток, плавніші переходи панелі вкладок і збільшена область натискання кнопки «Назад» у версіях iOS до 26.";
+"settings.mod.licenses.uxvify.subtitle" = "Класичне скло та навігація · GNU GPL v3.0";
 "settings.mod.licenses.vitrine.subtitle" = "GNU General Public License v3.0";
 "settings.mod.licenses.voice_model.subtitle" = "Mel-Band RoFormer · ліцензія MIT";
 "settings.mod.licenses.voice_model.title" = "Голосова модель караоке";

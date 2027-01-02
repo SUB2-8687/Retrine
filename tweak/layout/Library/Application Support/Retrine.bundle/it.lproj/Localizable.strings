@@ -3593,6 +3593,8 @@
 "settings.mod.licenses.stems.subtitle" = "SCNet · Licenza MIT";
 "settings.mod.licenses.stems.title" = "Modello strumenti del Karaoke";
 "settings.mod.licenses.title" = "Licenze";
+"settings.mod.licenses.uxvify.note" = "Adattato da uxvify di .uxvi, condiviso in #themes-presets sul Discord di Retrine: vetro traslucido nelle celle di liste e griglie, transizioni più fluide della barra dei pannelli e aree di tocco più ampie per il pulsante Indietro su versioni di iOS precedenti alla 26.";
+"settings.mod.licenses.uxvify.subtitle" = "Vetro e navigazione legacy · GNU GPL v3.0";
 "settings.mod.licenses.vitrine.subtitle" = "GNU General Public License v3.0";
 "settings.mod.licenses.voice_model.subtitle" = "Mel-Band RoFormer · Licenza MIT";
 "settings.mod.licenses.voice_model.title" = "Modello voce del Karaoke";

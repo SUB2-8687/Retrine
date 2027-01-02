@@ -33,11 +33,32 @@ static CGFloat splitDiameter(UIView *circle) {
     return frame.size.width;
 }
 
+static UIView *rollInk(UIView *host) {
+    for (UIView *view in host.subviews) if (view.maskView) return view;
+    return nil;
+}
+
+static CGFloat checkRollHeight(UIView *host, UIView *ink) {
+    UIView *platter = viewsNamed(host,@"SGRLegacyPlatterView").firstObject;
+    CALayer *top = host.layer.presentationLayer;
+    CALayer *pane = platter.subviews.firstObject.layer.presentationLayer;
+    CALayer *mask = ink.maskView.layer.presentationLayer;
+    HARNESS_CHECK(top && pane && mask);
+    CGRect frame = [pane convertRect:pane.bounds toLayer:top];
+    CGRect clip = [ink.layer.presentationLayer convertRect:mask.frame toLayer:top];
+    HARNESS_CHECK(fabs(frame.origin.y-clip.origin.y)<.5 && fabs(frame.size.height-clip.size.height)<.5);
+    for (UIView *plate in platter.subviews) if ([plate conformsToProtocol:@protocol(SGPortRailHost)]) {
+        CALayer *rail = plate.layer.presentationLayer;
+        CGRect drawn = [rail convertRect:rail.bounds toLayer:top];
+        HARNESS_CHECK(fabs(drawn.origin.y-frame.origin.y)<.5 && fabs(drawn.size.height-frame.size.height)<.5);
+    }
+    return frame.size.height;
+}
+
 static void checkRoll(UIView *host, UIView *circle, BOOL minimize) {
     SGRSetTabBarMinimized(minimize,YES);
     HARNESS_AWAIT(SGRTabBarMinimized()==minimize);
-    UIView *ink = nil;
-    for (UIView *view in host.subviews) if (view.maskView) ink=view;
+    UIView *ink = rollInk(host);
     HARNESS_CHECK(ink && ink.subviews.count>1);
     HARNESS_AWAIT((^BOOL{
         BOOL fading = NO, flying = NO;
@@ -52,6 +73,8 @@ static void checkRoll(UIView *host, UIView *circle, BOOL minimize) {
         CALayer *clip=ink.maskView.layer.presentationLayer;
         return fading && flying && clip.bounds.size.width>62 && fabs(clip.bounds.size.width-ink.maskView.bounds.size.width)>.1;
     })());
+    CGFloat height = checkRollHeight(host, ink);
+    HARNESS_CHECK(height>48 && height<62);
     if ([NSProcessInfo.processInfo.arguments containsObject:@"rail"]) {
         UIView *platter = viewsNamed(host,@"SGRLegacyPlatterView").firstObject;
         CALayer *pane = platter.subviews.firstObject.layer.presentationLayer;
@@ -76,7 +99,7 @@ static void checkRoll(UIView *host, UIView *circle, BOOL minimize) {
     HARNESS_CHECK(fabs(splitDiameter(circle)-(minimize ? 48 : 62))<.5);
 }
 
-static void checkSplitReversal(UIView *circle) {
+static void checkSplitReversal(UIView *host, UIView *circle) {
     SGRSetTabBarMinimized(YES,YES);
     __block CGFloat turn;
     HARNESS_AWAIT((^BOOL{
@@ -84,12 +107,17 @@ static void checkSplitReversal(UIView *circle) {
         HARNESS_CHECK(turn > 48.5);
         return turn < 57;
     })());
+    UIView *ink = rollInk(host);
+    CGFloat start = checkRollHeight(host, ink);
+    HARNESS_CHECK(start>48 && start<62);
     SGRSetTabBarMinimized(NO,YES);
     [CATransaction flush];
     HARNESS_AWAIT((^BOOL{
+        CGFloat height = checkRollHeight(host, ink);
+        HARNESS_CHECK(height>=start-.5 && height<62);
         CGFloat diameter = splitDiameter(circle);
         HARNESS_CHECK(diameter >= turn-.5 && diameter < 61.5);
-        return diameter > turn+.5;
+        return diameter > turn+.5 && height>start+.5;
     })());
     HARNESS_AWAIT(!hasSpring(circle.superview.layer) && fabs(splitDiameter(circle)-62)<.5);
 }
@@ -220,7 +248,7 @@ static void runLegacy(UIWindow *window) {
     if (rail) {
         checkRoll(main.superview,platters.lastObject,YES);
         checkRoll(main.superview,platters.lastObject,NO);
-        checkSplitReversal(platters.lastObject);
+        checkSplitReversal(main.superview,platters.lastObject);
         checkQuietRail(main.superview);
     }
     for (UIView *platter in platters) {
@@ -320,13 +348,14 @@ static void runLegacy(UIWindow *window) {
             HARNESS_CHECK(!artwork.layer.shouldRasterize && ![artwork.layer valueForKey:@"meshTransform"]);
             checkRoll(main.superview,circle,YES);
             checkRoll(main.superview,circle,NO);
-            checkSplitReversal(circle);
+            checkSplitReversal(main.superview,circle);
             UIView *pane = platter.subviews.firstObject;
             CGRect expanded = pane.frame;
             SGRSetTabBarMinimized(YES,YES);
-            HARNESS_AWAIT([pane.layer animationForKey:@"roll"] != nil);
+            HARNESS_AWAIT(pane.layer.presentationLayer.bounds.size.width < expanded.size.width &&
+                          pane.layer.presentationLayer.bounds.size.width > pane.bounds.size.width);
             SGRSetTabBarMinimized(NO,NO);
-            HARNESS_CHECK(![pane.layer animationForKey:@"roll"] && !SGRTabBarMinimized());
+            HARNESS_CHECK(!pane.layer.animationKeys.count && !SGRTabBarMinimized());
             [CATransaction flush];
             HARNESS_CHECK(!hasSpring(apart.layer) && fabs(splitDiameter(circle)-62)<.5);
             HARNESS_AWAIT(CGRectEqualToRect(pane.layer.presentationLayer.frame,expanded) &&

@@ -95,7 +95,8 @@ BOOL SGLegacyGlassAvailable(void) {
 @implementation SGLegacyGlassView {
     CALayer *_backdrop, *_rim;
     UIVisualEffectView *_blur;
-    BOOL _solid;
+    BOOL _flat;
+    UIColor *_fill;
     CGSize _meshSize;
     CGFloat _meshRadius;
 }
@@ -131,17 +132,40 @@ BOOL SGLegacyGlassAvailable(void) {
     blur.frame = self.bounds;
     [self insertSubview:blur atIndex:0];
     _blur = blur;
-    blur.hidden = _solid;
+    blur.hidden = _fill || _flat;
 }
-- (void)setSolidFill:(UIColor *)fill {
-    BOOL restoring = _solid && !fill;
-    _solid = fill != nil;
-    self.backgroundColor = fill;
-    _backdrop.hidden = _rim.hidden = _contentView.hidden = _blur.hidden = _solid;
+- (void)showMaterial {
+    BOOL restoring = _backdrop.hidden && !_fill && !_flat;
+    [CATransaction begin];
+    [CATransaction setDisableActions:YES];
+    _backdrop.hidden = _rim.hidden = _blur.hidden = _fill || _flat;
+    _contentView.hidden = _fill != nil;
+    self.backgroundColor = _fill ?: (_flat ? [UIColor colorWithWhite:1 alpha:0.13] : nil);
+    [CATransaction commit];
     if (restoring) {
         _meshSize = CGSizeZero;
         [self setNeedsLayout];
     }
+}
+- (void)updatePlacement {
+    BOOL flat = NO;
+    for (UIView *view = self.superview; view && !flat; view = view.superview)
+        flat = [view isKindOfClass:UICollectionReusableView.class] || [view isKindOfClass:UITableViewCell.class];
+    if (_flat == flat) return;
+    _flat = flat;
+    [self showMaterial];
+}
+- (void)didMoveToSuperview {
+    [super didMoveToSuperview];
+    [self updatePlacement];
+}
+- (void)didMoveToWindow {
+    [super didMoveToWindow];
+    if (self.window) [self updatePlacement];
+}
+- (void)setSolidFill:(UIColor *)fill {
+    _fill = fill;
+    [self showMaterial];
 }
 - (void)setClear:(BOOL)value {
     if (_clear == value) return;
@@ -174,7 +198,7 @@ BOOL SGLegacyGlassAvailable(void) {
     [CATransaction begin];
     [CATransaction setDisableActions:YES];
     self.layer.cornerRadius = radius;
-    if (_backdrop && !_solid) {
+    if (_backdrop && !_fill && !_flat) {
         _backdrop.frame = self.bounds;
         if (installMesh(_backdrop, size, radius, 24)) SGLegacyLayoutRim(_rim, self.bounds, radius);
         else [self useBlur];

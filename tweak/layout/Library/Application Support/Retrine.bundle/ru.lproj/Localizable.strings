@@ -3379,6 +3379,8 @@
 "settings.mod.licenses.light_voice_model.subtitle" = "Mini-BS-RoFormer-18M · лицензия MIT";
 "settings.mod.licenses.light_voice_model.title" = "Лёгкая голосовая модель Караоке";
 "settings.mod.licenses.title" = "Лицензии";
+"settings.mod.licenses.uxvify.note" = "Адаптировано из uxvify от .uxvi, опубликованного в #themes-presets на Discord-сервере Retrine: полупрозрачное стекло в ячейках списков и сеток, более плавные переходы панели вкладок и увеличенная область нажатия кнопки «Назад» в версиях iOS ниже 26.";
+"settings.mod.licenses.uxvify.subtitle" = "Классическое стекло и навигация · GNU GPL v3.0";
 "settings.mod.licenses.vitrine.subtitle" = "GNU General Public License v3.0";
 "settings.mod.licenses.voice_model.subtitle" = "Mel-Band RoFormer · лицензия MIT";
 "settings.mod.licenses.voice_model.title" = "Голосовая модель Караоке";

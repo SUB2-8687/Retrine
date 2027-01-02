@@ -4,6 +4,23 @@
 #import "Redesigned/Kit/SGRChips.h"
 #import "Redesigned/Kit/SGRPageTitle.h"
 
+static const CGFloat kBackReach = 48;
+
+%group SGRBackReach
+%hook _TtC28EncoreConsumerMobile_BaseKit16HeaderBackButton
+- (BOOL)pointInside:(CGPoint)point withEvent:(UIEvent *)event {
+    BOOL inside = %orig;
+    if (inside) return YES;
+    UIView *button = (UIView *)self;
+    CGRect bounds = button.bounds;
+    if (CGRectIsEmpty(bounds) || CGRectContainsPoint(bounds, point) || button.hidden ||
+        button.alpha <= 0.01 || !button.userInteractionEnabled) return NO;
+    return CGRectContainsPoint(CGRectInset(bounds, MIN(0, (bounds.size.width - kBackReach) / 2),
+                                                  MIN(0, (bounds.size.height - kBackReach) / 2)), point);
+}
+%end
+%end
+
 %ctor {
     if (!SGRedesignedUI()) return;
     SGRPassView(NSClassFromString(@"Profile_CommonImpl.ProfileView"), ^(UIView *page) {
@@ -21,4 +38,7 @@
         SGRGlassBackButton(SGRFindByIdentifier(header, @"Components.Header.UI.BackButton", &backKey), NO);
         SGRGlassIdentifiedControls(header, @[@"Components.UI.ShareButton"]);
     });
+    if (SGBelowiOS26() && NSClassFromString(@"_TtC28EncoreConsumerMobile_BaseKit16HeaderBackButton")) {
+        %init(SGRBackReach);
+    }
 }

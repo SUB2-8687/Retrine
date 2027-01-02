@@ -3075,6 +3075,8 @@ Premium, 광고 및 개인정보 페이지에서 포팅된 기능: 광고 숨기
 "settings.mod.licenses.light_voice_model.subtitle" = "Mini-BS-RoFormer-18M · MIT License";
 "settings.mod.licenses.light_voice_model.title" = "노래방 경량 음성 모델";
 "settings.mod.licenses.title" = "라이선스";
+"settings.mod.licenses.uxvify.note" = "Retrine Discord의 #themes-presets에 공유된 .uxvi의 uxvify를 기반으로 적용: iOS 26 미만 버전에서 목록 및 격자 셀의 반투명 유리 효과, 더 부드러운 탭 바 전환, 더 넓은 뒤로 버튼 터치 영역을 제공합니다.";
+"settings.mod.licenses.uxvify.subtitle" = "레거시 유리 및 탐색 · GNU GPL v3.0";
 "settings.mod.licenses.vitrine.subtitle" = "GNU General Public License v3.0";
 "settings.mod.licenses.voice_model.subtitle" = "Mel-Band RoFormer · MIT License";
 "settings.mod.licenses.voice_model.title" = "노래방 음성 모델";

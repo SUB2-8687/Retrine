@@ -3219,6 +3219,8 @@ Przeniesione z niego na stronę Premium, reklamy i prywatność: Ukryj reklamy (
 "settings.mod.licenses.stems.subtitle" = "SCNet · licencja MIT";
 "settings.mod.licenses.stems.title" = "Model instrumentów Karaoke";
 "settings.mod.licenses.title" = "Licencje";
+"settings.mod.licenses.uxvify.note" = "Zaadaptowane z uxvify autorstwa .uxvi, udostępnionego na #themes-presets na Discordzie Retrine: półprzezroczyste szkło w komórkach list i siatek, płynniejsze przejścia paska kart oraz większe obszary dotyku przycisku wstecz w wersjach iOS starszych niż 26.";
+"settings.mod.licenses.uxvify.subtitle" = "Starsze szkło i nawigacja · GNU GPL v3.0";
 "settings.mod.licenses.vitrine.subtitle" = "GNU General Public License v3.0";
 "settings.mod.licenses.voice_model.subtitle" = "Mel-Band RoFormer · licencja MIT";
 "settings.mod.licenses.voice_model.title" = "Model głosu Karaoke";

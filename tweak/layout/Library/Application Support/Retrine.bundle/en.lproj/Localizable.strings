@@ -3869,6 +3869,8 @@
 "settings.mod.licenses.stems.subtitle" = "SCNet · MIT License";
 "settings.mod.licenses.stems.title" = "Karaoke's instruments model";
 "settings.mod.licenses.title" = "Licenses";
+"settings.mod.licenses.uxvify.note" = "Adapted from uxvify by .uxvi, shared in #themes-presets on the Retrine Discord: translucent glass in list and grid cells, smoother tab bar transitions and larger back button tap targets on iOS versions before 26.";
+"settings.mod.licenses.uxvify.subtitle" = "Legacy glass and navigation · GNU GPL v3.0";
 "settings.mod.licenses.vitrine.subtitle" = "GNU General Public License v3.0";
 "settings.mod.licenses.voice_model.subtitle" = "Mel-Band RoFormer · MIT License";
 "settings.mod.licenses.voice_model.title" = "Karaoke's voice model";

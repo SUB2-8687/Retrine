@@ -3299,6 +3299,8 @@
 "settings.mod.licenses.light_voice_model.subtitle" = "Mini-BS-RoFormer-18M · Giấy phép MIT";
 "settings.mod.licenses.light_voice_model.title" = "Mô hình giọng hát nhẹ của Karaoke";
 "settings.mod.licenses.title" = "Giấy phép";
+"settings.mod.licenses.uxvify.note" = "Điều chỉnh từ uxvify của .uxvi, được chia sẻ trong #themes-presets trên Discord của Retrine: kính trong mờ trong ô danh sách và lưới, chuyển đổi thanh tab mượt hơn và vùng chạm nút quay lại lớn hơn trên các phiên bản iOS trước 26.";
+"settings.mod.licenses.uxvify.subtitle" = "Kính và điều hướng cũ · GNU GPL v3.0";
 "settings.mod.licenses.vitrine.subtitle" = "Giấy phép Công cộng GNU v3.0";
 "settings.mod.licenses.voice_model.subtitle" = "Mel-Band RoFormer · Giấy phép MIT";
 "settings.mod.licenses.voice_model.title" = "Mô hình giọng hát của Karaoke";
