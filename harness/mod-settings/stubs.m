@@ -14,6 +14,7 @@
 #import "Redesigned/Kit/SGRBridges.h"
 #import "Redesigned/Kit/SGRField.h"
 #import "Redesigned/Kit/SGRHeaderInfo.h"
+#import "Redesigned/Pages/SongWash.h"
 #import "Redesigned/Player/Player.h"
 #import "App/About/About.h"
 #import "Shared/AnimatedArtwork/SGAlbumCovers.h"
@@ -59,6 +60,7 @@ NSNotificationName const SGRLyricsTextDidChangeNotification = @"harness.sgr.lyri
 NSNotificationName const SGRNowPlayingArtworkDidChangeNotification = @"harness.sgr.artwork";
 UIImage *SGRNowPlayingArtwork(NSString **trackURI, NSString **identity) { return nil; }
 BOOL SGRPageFullCover(NSString *key) { return NO; }
+void SGRSongColorChanged(void) {}
 
 extern BOOL SGHarnessWarning;
 

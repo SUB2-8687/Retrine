@@ -14,6 +14,7 @@
 #import "Core/SGCore.h"
 #import "Shared/WireGuard/SGWGABI.h"
 #import "Redesigned/Kit/SGRGlass.h"
+#import "BarFluid.h"
 #import "NowPlayingBar.h"
 #import "Redesigned/Navbar/BarTint.h"
 #import "Redesigned/Player/Player.h"
@@ -49,6 +50,7 @@ UIView *SGRCopyBarGlass(UIView *pane) {
         } else SGShapeGlass(copy,pane.layer.cornerRadius,NO);
         copy.userInteractionEnabled = NO;
         SGRCopyBarFilm(pane, copy);
+        SGRCopyBarFluid(pane, copy);
         return copy;
     }
     BOOL platter = ![pane isKindOfClass:UIVisualEffectView.class];
@@ -73,6 +75,7 @@ UIView *SGRCopyBarGlass(UIView *pane) {
     glass.layer.cornerCurve = pane.layer.cornerCurve;
     glass.clipsToBounds = pane.clipsToBounds;
     SGRCopyBarFilm(pane, glass);
+    SGRCopyBarFluid(pane, glass);
     return glass;
 }
 
@@ -80,6 +83,7 @@ UIView *SGRCopyBarGlass(UIView *pane) {
 void SGRShapeBarGlass(UIView *copy, CGFloat radius, BOOL capsule) {
     SGShapeGlass(copy, radius, capsule);
     SGRLookShapePlate(copy, radius);
+    SGRShapeBarFluid(copy, radius);
     UIView *film = objc_getAssociatedObject(copy, SGRBarFilmKey());
     if (film) SGRPlaceBarFilm(copy, SGCurrentVisualMode() ? nil : objc_getAssociatedObject(film, SGRBarFilmKey()), radius, NO);
 }

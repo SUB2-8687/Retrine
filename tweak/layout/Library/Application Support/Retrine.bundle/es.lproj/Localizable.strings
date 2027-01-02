@@ -1272,6 +1272,8 @@
 "settings.appearance.scroll_veil.title" = "Desenfocar portadas al desplazar";
 "settings.appearance.scrolled_title.subtitle" = "Muestra el título pequeño entre Atrás y Más en playlists, álbumes, artistas y perfiles";
 "settings.appearance.scrolled_title.title" = "Título de página al desplazarse";
+"settings.appearance.song_color.subtitle" = "Con qué intensidad toman las páginas el color de la canción que suena.";
+"settings.appearance.song_color.title" = "Color de la canción";
 "settings.appearance.theme.header" = "Tema";
 "settings.appearance.title" = "Apariencia";
 
@@ -2366,6 +2368,7 @@
 "radio.indie" = "Indie";
 "radio.jazz" = "Jazz";
 "radio.live" = "En directo";
+"radio.live_radio" = "Escuchar radio en directo";
 "radio.lofi" = "Lo-fi";
 "radio.pause" = "Pausar";
 "radio.paused" = "En pausa";
@@ -3336,6 +3339,7 @@
 "settings.main.proxy.paused" = "En pausa (sin conexión)";
 "settings.main.proxy.waiting" = "Esperando desbloqueo";
 "settings.main.screens.header" = "Pantallas";
+"settings.main.search_all.title" = "Buscar en todos los ajustes";
 "settings.main.search_library.title" = "Buscar y Tu biblioteca";
 "settings.main.sing.title" = "Karaoke";
 "settings.main.tabbar.title" = "Barra de pestañas";
@@ -3478,6 +3482,8 @@ Portado de él, en la página Premium, anuncios y privacidad: Ocultar anuncios (
 "settings.nowplayingbar.device_button.title" = "Botón de dispositivo al minimizar";
 "settings.nowplayingbar.expand.subtitle" = "Desactivado: solo al principio de la página o al tocar una pestaña";
 "settings.nowplayingbar.expand.title" = "Expandir al subir";
+"settings.nowplayingbar.fluid.subtitle" = "Los colores de la carátula de la canción que suena fluyen detrás del minirreproductor";
+"settings.nowplayingbar.fluid.title" = "Colores fluidos de carátula";
 "settings.nowplayingbar.hide_connect.title" = "Ocultar botón de dispositivo";
 "settings.nowplayingbar.hide_device_button.subtitle" = "En el minirreproductor completo";
 "settings.nowplayingbar.hide_device_button.title" = "Botón de dispositivo";

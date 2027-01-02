@@ -9,7 +9,7 @@ static BOOL hasInfo(SGModRow *row) {
 }
 
 static BOOL showsChevron(SGModRow *row) {
-    return row.page || (row.action && row.actionStyle == SGActionStyleEdit);
+    return row.page || row.opens || (row.action && row.actionStyle == SGActionStyleEdit);
 }
 
 static const CGFloat kSwatch = 16, kSwatchGap = 8;

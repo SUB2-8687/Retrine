@@ -1213,6 +1213,8 @@
 "settings.appearance.scroll_veil.title" = "스크롤할 때 커버 흐리게";
 "settings.appearance.scrolled_title.subtitle" = "플레이리스트, 앨범, 아티스트, 프로필에서 뒤로 버튼과 더 보기 사이에 작은 제목을 표시합니다";
 "settings.appearance.scrolled_title.title" = "스크롤 시 페이지 제목";
+"settings.appearance.song_color.subtitle" = "재생 중인 곡의 색상이 페이지에 얼마나 강하게 반영될지 설정합니다.";
+"settings.appearance.song_color.title" = "곡 색상";
 "settings.appearance.page_zoom.title" = "커버에서 페이지 열기";
 "settings.appearance.page_zoom.subtitle" = "누른 커버에서 앨범과 플레이리스트가 펼쳐지고, 뒤로 가면 커버로 돌아갑니다. 다시 시작하면 적용됩니다";
 "settings.appearance.title" = "화면 모양";
@@ -2080,6 +2082,7 @@
 "radio.indie" = "인디";
 "radio.jazz" = "재즈";
 "radio.live" = "생방송";
+"radio.live_radio" = "실시간 라디오 듣기";
 "radio.lofi" = "로파이";
 "radio.pause" = "일시 정지";
 "radio.paused" = "일시 정지됨";
@@ -2981,6 +2984,7 @@
 "settings.main.player.title" = "플레이어";
 "settings.main.premium_ads_privacy.title" = "Premium, 광고 및 개인정보 보호";
 "settings.main.screens.header" = "화면";
+"settings.main.search_all.title" = "모든 설정 검색";
 "settings.main.search_library.title" = "검색 및 라이브러리";
 "settings.main.sing.title" = "노래방";
 "settings.main.outside.header" = "Spotify 외부 및 기기";
@@ -4708,6 +4712,8 @@ Premium, 광고 및 개인정보 페이지에서 포팅된 기능: 광고 숨기
 "settings.tabbar.lens_accent.subtitle" = "아이콘과 이름은 탭 렌즈 안에서만 강조색으로 빛나고 밖에서는 흰색으로 표시됩니다";
 "settings.tabbar.legacy.apart" = "표시되는 마지막 탭만 따로 배치됩니다. 나머지 탭은 기본 막대에 표시되며 저장한 순서는 유지됩니다.";
 "settings.nowplayingbar.expand.title" = "위로 스크롤하면 펼치기";
+"settings.nowplayingbar.fluid.subtitle" = "재생 중인 곡의 커버 색상이 미니 플레이어 뒤에 흐릅니다";
+"settings.nowplayingbar.fluid.title" = "흐르는 커버 색상";
 "settings.nowplayingbar.expand.subtitle" = "끄면 페이지 맨 위에 도달하거나 탭을 누를 때만 펼쳐집니다";
 "settings.tabbar.tab.albums" = "앨범";
 "settings.tabbar.tab.artists" = "아티스트";

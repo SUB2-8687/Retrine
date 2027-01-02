@@ -10,6 +10,8 @@
 static char drawerBackgroundKey;
 
 CGColorRef (*SGBackgroundPaint)(CALayer *, CGColorRef);
+UIView *(^SGBackgroundMakeBacking)(void);
+static BOOL backed;
 static NSMapTable<UIView *, SGAppBackgroundView *> *hosts;
 static NSMapTable<UIView *, id> *fills;
 static NSHashTable<UIView *> *decorations;
@@ -51,7 +53,7 @@ static BOOL decoration(UIView *view) {
     return [view isKindOfClass:objc_lookUpClass("SGHomeGradientView")] ||
         [view isKindOfClass:objc_lookUpClass("SGRHomeTintView")] ||
         [view isKindOfClass:objc_lookUpClass("SGRPageAmbient")] ||
-        fieldPage(view) != nil;
+        (!backed && fieldPage(view) != nil);
 }
 
 static BOOL pageVeil(UIView *view) {
@@ -86,6 +88,8 @@ static BOOL excluded(UIView *view, UIViewController *drawer, BOOL forParticles) 
         [identifier isEqual:@"Components.UI.CardLibrary.Artwork"] || [identifier isEqual:@"Artwork.Row.Library"]) return YES;
     if ([identifier isEqual:@"sheet-view"] || [identifier isEqual:@"SPTNowPlayingBar"] ||
         [identifier isEqual:@"SearchToolBar.Header"] || [identifier hasPrefix:@"NPV"]) return YES;
+    // Detail pages put their own wash on the artwork field, always the backmost subview.
+    if (backed && !forParticles && [SGBrowsingPage(view) isEqual:@"detail"]) return YES;
     UIResponder *owner = view.nextResponder;
     if (![owner isKindOfClass:UIViewController.class]) return NO;
     // Keep the playlist's cover and its own color field. Stop at the page
@@ -99,6 +103,21 @@ static BOOL excluded(UIView *view, UIViewController *drawer, BOOL forParticles) 
     if (SGCurrentVisualMode() && SGDrawerContentController(cls)) return NO;
     UIViewController *controller = (UIViewController *)owner;
     return controller.presentingViewController && !hostsParticleDrawer(controller, drawer);
+}
+
+static BOOL ownsPage(UIView *view) {
+    UIResponder *owner = view.nextResponder;
+    return [owner isKindOfClass:UIViewController.class] && ((UIViewController *)owner).viewIfLoaded == view;
+}
+
+static BOOL navigationPage(UIView *view) {
+    if (!backed || !ownsPage(view)) return NO;
+    UIViewController *stack = ((UIViewController *)view.nextResponder).parentViewController;
+    if (![stack isKindOfClass:UINavigationController.class]) return NO;
+    Class tabs = SGClassOnce(objc_lookUpClass("_TtC23NavigationUI_TabBarImpl19TabBarContainerImpl"));
+    for (UIViewController *up = stack.parentViewController; up; up = up.parentViewController)
+        if ([up isKindOfClass:tabs]) return YES;
+    return NO;
 }
 
 static BOOL searchSwitcher(UIView *view) {
@@ -119,6 +138,7 @@ static BOOL candidate(UIView *view, CGColorRef color) {
     if (!SGIsBaseSurface(color)) return NO;
     UIResponder *owner = view.nextResponder;
     if ([owner isKindOfClass:UIViewController.class] && SGAlbumPageHost(((UIViewController *)owner).parentViewController)) return YES;
+    if (backed && (ownsPage(view) || (view.bounds.size.width >= 300 && view.bounds.size.height >= 300))) return YES;
     NSString *identifier = view.accessibilityIdentifier;
     return [view isMemberOfClass:UIView.class] || [view isKindOfClass:UIScrollView.class] ||
         [view isKindOfClass:UICollectionReusableView.class] || [view isKindOfClass:UITableViewCell.class] ||
@@ -225,7 +245,12 @@ static void restore(UIView *view) {
 }
 
 SGAppBackgroundView *SGBackgroundForRoot(UIView *root) {
-    return [hosts objectForKey:root];
+    SGAppBackgroundView *host = [hosts objectForKey:root];
+    while (backed && !host && root.superview) {
+        root = root.superview;
+        host = [hosts objectForKey:root];
+    }
+    return host;
 }
 
 CALayer *SGBackgroundSceneIn(UIView *container) {
@@ -255,7 +280,7 @@ void SGBackgroundRefreshRoot(UIView *root) {
 
 static BOOL isPageRoot(UIView *view) {
     NSString *page = SGBrowsingPage(view);
-    return page && (![view isKindOfClass:UIScrollView.class] ||
+    return (page || navigationPage(view)) && (![view isKindOfClass:UIScrollView.class] ||
                     ([page isEqual:@"drawer"] && [view isKindOfClass:UICollectionView.class]));
 }
 
@@ -291,7 +316,7 @@ static BOOL canHost(UIView *view) {
     for (UIView *v = view.superview; v; v = v.superview) {
         if (drawer) {
             if ([SGBrowsingPage(v) isEqual:@"drawer"] && isPageRoot(v)) return NO;
-        } else if (excluded(v, nil, NO) || SGBrowsingPage(v)) return NO;
+        } else if (excluded(v, nil, NO) || SGBrowsingPage(v) || navigationPage(v)) return NO;
     }
     return YES;
 }
@@ -395,12 +420,14 @@ static void refreshAll(void) {
 static void reconcile(void) {
     SGBackgroundMode mode = SGBackgroundEffectiveMode();
     if (SGNativeUI()) SGEnablePlayingArtwork(mode == SGBackgroundArtwork);
-    if (mode == SGBackgroundDefault) {
+    BOOL wasBacked = backed;
+    backed = mode == SGBackgroundDefault && SGBackgroundMakeBacking;
+    if (mode == SGBackgroundDefault && !backed) {
         if (SGBackgroundPaint) stop();
         return;
     }
-    // Only a switch to or from an explicit solid color changes which pages
-    // participate. A playlist can stay mounted while settings are open.
+    // A backing changes both the page boundaries and which decorations stay visible.
+    if (SGBackgroundPaint && wasBacked != backed) stop();
     BOOL wasSolid = solid;
     solid = mode == SGBackgroundSolid;
     if (SGBackgroundPaint && solid != wasSolid && SGFirstView(SGAppWindow(), ^BOOL(UIView *view) {
@@ -421,6 +448,10 @@ static void reconcile(void) {
     UIWindow *window = SGAppWindow();
     if (window) scan(window, NO);
     updating = NO;
+}
+
+void SGBackgroundBackingDidChange(void) {
+    if (SGBackgroundEffectiveMode() == SGBackgroundDefault) reconcile();
 }
 
 %ctor {

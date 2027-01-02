@@ -105,6 +105,7 @@ static CALayer *placeFade(CALayer *fade, CALayer *photo, id image, CGFloat opaci
     SGAppBackgroundLayer *_region;
     CGFloat _sampleAspect, _target, _sceneStrength;
     BOOL _light, _contrast;
+    UIView *_backing, *_regionBacking;
 }
 
 + (Class)layerClass { return SGAppBackgroundLayer.class; }
@@ -153,6 +154,7 @@ static CALayer *placeFade(CALayer *fade, CALayer *photo, id image, CGFloat opaci
     [CATransaction setDisableActions:YES];
     _picture.frame = self.bounds;
     _fade.frame = self.bounds;
+    _backing.frame = self.bounds;
     [self updatePictureOpacity];
     if (_region.superlayer) [self coverBacking:_region.superlayer];
     [CATransaction commit];
@@ -189,6 +191,10 @@ static CALayer *placeFade(CALayer *fade, CALayer *photo, id image, CGFloat opaci
         copy.opacity = _picture.opacity;
         [_region addSublayer:copy];
         _regionFade = placeFade(nil, copy, _fade.contents, _fade.opacity);
+        if (_backing && SGBackgroundMakeBacking) {
+            _regionBacking = SGBackgroundMakeBacking();
+            [_region addSublayer:_regionBacking.layer];
+        }
     }
     if (_region.superlayer != backing) [backing addSublayer:_region];
     _region.frame = [self.layer convertRect:self.bounds toLayer:backing];
@@ -197,6 +203,7 @@ static CALayer *placeFade(CALayer *fade, CALayer *photo, id image, CGFloat opaci
         copy.frame = _region.bounds;
         _regionFade.frame = _region.bounds;
     }
+    _regionBacking.frame = _region.bounds;
 }
 
 - (void)willMoveToSuperview:(UIView *)newSuperview {
@@ -231,6 +238,11 @@ static CALayer *placeFade(CALayer *fade, CALayer *photo, id image, CGFloat opaci
     else if (strength > 0) image = SGModeWallpaper();
     [CATransaction begin];
     [CATransaction setDisableActions:YES];
+    if (mode == SGBackgroundDefault && SGBackgroundMakeBacking && !_backing) {
+        _backing = SGBackgroundMakeBacking();
+        _backing.frame = self.bounds;
+        [self addSubview:_backing];
+    }
     if (image.CGImage) {
         color = light ? UIColor.whiteColor : UIColor.blackColor;
         if (_light != light || _target != target || _contrast != increased) _sampleAspect = 0;

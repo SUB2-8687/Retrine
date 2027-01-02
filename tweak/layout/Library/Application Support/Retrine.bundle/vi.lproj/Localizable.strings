@@ -1194,6 +1194,8 @@
 "settings.appearance.scroll_veil.title" = "Làm mờ ảnh bìa khi cuộn";
 "settings.appearance.scrolled_title.subtitle" = "Hiển thị tiêu đề nhỏ giữa Quay lại và Thêm trên danh sách phát, album, nghệ sĩ và hồ sơ";
 "settings.appearance.scrolled_title.title" = "Tiêu đề trang khi cuộn";
+"settings.appearance.song_color.subtitle" = "Mức độ các trang lấy màu của bài hát đang phát.";
+"settings.appearance.song_color.title" = "Màu bài hát";
 "settings.appearance.theme.header" = "Giao diện";
 "settings.appearance.title" = "Giao diện";
 
@@ -2288,6 +2290,7 @@
 "radio.indie" = "Nhạc indie";
 "radio.jazz" = "Nhạc jazz";
 "radio.live" = "Trực tiếp";
+"radio.live_radio" = "Nghe radio trực tiếp";
 "radio.lofi" = "Nhạc lo-fi";
 "radio.pause" = "Tạm dừng";
 "radio.paused" = "Đã tạm dừng";
@@ -3258,6 +3261,7 @@
 "settings.main.proxy.paused" = "Đã tạm dừng (ngoại tuyến)";
 "settings.main.proxy.waiting" = "Đang chờ mở khóa";
 "settings.main.screens.header" = "Màn hình";
+"settings.main.search_all.title" = "Tìm kiếm tất cả cài đặt";
 "settings.main.search_library.title" = "Tìm kiếm & Thư viện";
 "settings.main.sing.title" = "Karaoke";
 "settings.main.tabbar.title" = "Thanh tab";
@@ -3400,6 +3404,8 @@
 "settings.nowplayingbar.device_button.title" = "Nút thiết bị khi thu nhỏ";
 "settings.nowplayingbar.expand.subtitle" = "Khi tắt: chỉ mở rộng ở đầu trang hoặc khi chạm vào một tab";
 "settings.nowplayingbar.expand.title" = "Mở rộng khi cuộn lên";
+"settings.nowplayingbar.fluid.subtitle" = "Màu sắc ảnh bìa bài hát đang phát trôi phía sau trình phát thu gọn";
+"settings.nowplayingbar.fluid.title" = "Màu ảnh bìa chuyển động";
 "settings.nowplayingbar.hide_connect.title" = "Ẩn nút thiết bị";
 "settings.nowplayingbar.hide_device_button.subtitle" = "Trên trình phát thu nhỏ đầy đủ";
 "settings.nowplayingbar.hide_device_button.title" = "Nút thiết bị";

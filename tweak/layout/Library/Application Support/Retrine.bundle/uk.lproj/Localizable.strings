@@ -1076,6 +1076,8 @@
 "settings.appearance.scroll_veil.title" = "Розмивати обкладинки під час прокручування";
 "settings.appearance.scrolled_title.subtitle" = "Показувати малу назву між «Назад» і «Ще» у плейлистах, альбомах, виконавців і профілях";
 "settings.appearance.scrolled_title.title" = "Назва сторінки під час прокручування";
+"settings.appearance.song_color.subtitle" = "Наскільки сильно сторінки переймають колір треку, що грає.";
+"settings.appearance.song_color.title" = "Колір треку";
 "settings.appearance.swatch.apple_music.spoken" = "Червоний Apple Music";
 "settings.appearance.swatch.aqua" = "Аква";
 "settings.appearance.swatch.aqua.spoken" = "Аква";
@@ -2243,6 +2245,7 @@
 "radio.indie" = "Інді";
 "radio.jazz" = "Джаз";
 "radio.live" = "У прямому ефірі";
+"radio.live_radio" = "Слухати радіо наживо";
 "radio.lofi" = "Лоу-фай";
 "radio.pause" = "Призупинити";
 "radio.paused" = "Призупинено";
@@ -3237,6 +3240,7 @@
 "settings.main.proxy.paused" = "Призупинено (офлайн)";
 "settings.main.proxy.waiting" = "Очікування розблокування";
 "settings.main.screens.header" = "Екрани";
+"settings.main.search_all.title" = "Пошук у всіх налаштуваннях";
 "settings.main.search_library.title" = "Пошук і бібліотека";
 "settings.main.sing.title" = "Караоке";
 "settings.main.sound" = "Звук, відтворення та вібрація";
@@ -3382,6 +3386,8 @@ Copyright (c) GD Studio (у README рік не вказано)
 "settings.nowplayingbar.device_button.title" = "Кнопка пристрою в згорнутому вигляді";
 "settings.nowplayingbar.expand.subtitle" = "Якщо вимкнено: лише вгорі сторінки або при дотику до вкладки";
 "settings.nowplayingbar.expand.title" = "Розгортати при прокручуванні вгору";
+"settings.nowplayingbar.fluid.subtitle" = "Кольори обкладинки поточного треку плавно перетікають за мініплеєром";
+"settings.nowplayingbar.fluid.title" = "Плавні кольори обкладинки";
 "settings.nowplayingbar.hide_connect.title" = "Приховати кнопку пристрою";
 "settings.nowplayingbar.hide_device_button.subtitle" = "На повному мініплеєрі";
 "settings.nowplayingbar.hide_device_button.title" = "Кнопка пристрою";

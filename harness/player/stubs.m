@@ -7,6 +7,7 @@
 #import <objc/runtime.h>
 #import "Shared/Lyrics/Lyrics.h"
 #import "Headers/SPTPlayer.h"
+#import "Redesigned/NowPlayingBar/BarFluid.h"
 #import "Shared/Player/PlayerState.h"
 #import "../prefs/last-track-account.h"
 #import "Shared/Player/DJQueue.h"
@@ -81,6 +82,8 @@ BOOL SGRPageFullCover(NSString *key) { return NO; }
 __weak UIView *sgr_hiddenBarProgress;
 UIView *SGRInlineGlassSource(CGFloat *shift) { return nil; }
 void SGRRestoreInlineGlass(void) {}
+void SGRCopyBarFluid(UIView *pane, UIView *copy) {}
+void SGRShapeBarFluid(UIView *copy, CGFloat radius) {}
 UIVisualEffectView *SGRLookCarryPlate(UIView *glass) { return nil; }
 void SGRLookShapePlate(UIView *copy, CGFloat radius) {}
 void SGRLookDrawCard(UIView *card, UIGraphicsImageRendererContext *picture) { [card.layer renderInContext:picture.CGContext]; }

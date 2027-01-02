@@ -891,6 +891,7 @@
 "radio.language" = "Sprache";
 
 "radio.live" = "Live";
+"radio.live_radio" = "Live-Radio hören";
 
 "radio.local" = "Lokal";
 
@@ -1261,6 +1262,8 @@
 "settings.appearance.scroll_veil.title" = "Cover beim Scrollen weichzeichnen";
 "settings.appearance.scrolled_title.subtitle" = "Zeigt den kleinen Titel zwischen Zurück und Mehr auf Playlists, Alben, Künstlern und Profilen";
 "settings.appearance.scrolled_title.title" = "Seitentitel beim Scrollen";
+"settings.appearance.song_color.subtitle" = "Wie stark die Seiten die Farbe des gerade gespielten Titels annehmen.";
+"settings.appearance.song_color.title" = "Titelfarbe";
 "settings.appearance.swatch.apple_music.spoken" = "Apple-Music-Rot";
 "settings.appearance.swatch.aqua" = "Aqua";
 "settings.appearance.swatch.aqua.spoken" = "Aqua";
@@ -3803,6 +3806,7 @@
 "settings.main.proxy.paused" = "Pausiert (offline)";
 "settings.main.proxy.waiting" = "Warte auf Entsperrung";
 "settings.main.screens.header" = "Ansichten";
+"settings.main.search_all.title" = "Alle Einstellungen durchsuchen";
 "settings.main.search_library.title" = "Suche & Bibliothek";
 "settings.main.sing.title" = "Karaoke";
 "settings.main.sound" = "Audio, Wiedergabe & Vibrationen";
@@ -3964,6 +3968,8 @@
 "settings.nowplayingbar.device_button.title" = "Gerätetaste im minimierten Zustand";
 "settings.nowplayingbar.expand.subtitle" = "Aus: nur ganz oben auf der Seite oder beim Tippen auf einen Tab";
 "settings.nowplayingbar.expand.title" = "Beim Hochscrollen erweitern";
+"settings.nowplayingbar.fluid.subtitle" = "Die Farben des Covers des laufenden Titels fließen hinter dem Miniplayer";
+"settings.nowplayingbar.fluid.title" = "Fließende Coverfarben";
 "settings.nowplayingbar.hide_connect.title" = "Gerätetaste ausblenden";
 "settings.nowplayingbar.hide_device_button.subtitle" = "Im vollständigen Mini-Player";
 "settings.nowplayingbar.hide_device_button.title" = "Gerätetaste";

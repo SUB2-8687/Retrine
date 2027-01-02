@@ -3,6 +3,7 @@
 #import "RadioDirectory.h"
 #import "RadioArtwork.h"
 #import "RadioNowPlaying.h"
+#import "RadioMusic.h"
 #import "Redesigned/Navbar/Navbar.h"
 #import "Redesigned/NowPlayingBar/NowPlayingBar.h"
 #import "Redesigned/Theme/AppLook.h"
@@ -221,17 +222,24 @@ UIView *SGRRadioHomeShelf(void) {
     return [[SGRRadioShelf alloc] initWithFrame:CGRectMake(0, 0, 0, SGRActionHeight + 18 * SGRGrid)];
 }
 
-@interface SGRRadioBrowser () <UIScrollViewDelegate, UITextFieldDelegate>
+@interface SGRRadioBrowser () <UIScrollViewDelegate, UITextFieldDelegate, UIGestureRecognizerDelegate>
 @property (nonatomic) BOOL fromHome;
 @end
 
 static SGRRadioQuery *query;
-static CGFloat lastOffset;
+static BOOL lastListing;
+static CGFloat lastOffset, lastShelfOffset;
+static NSArray<SGRStation *> *lastCatalog;
 
 @implementation SGRRadioBrowser {
-    UIScrollView *_filters, *_scopes, *_grid;
+    UIScrollView *_filters, *_scopes;
+    SGRRadioMusicPage *_grid;
+    SGRRadioButtonRow *_bar;
+    UIButton *_back, *_list;
+    BOOL _listing;
+    CGFloat _shelfOffset;
     NSArray<UIButton *> *_chips;
-    NSArray<SGRStationCard *> *_cards;
+    NSArray<SGRStationItem *> *_cards;
     NSArray<SGRStation *> *_catalog;
     UILabel *_title, *_heading;
     UIButton *_done, *_local, *_country, *_language, *_region;
@@ -245,7 +253,6 @@ static CGFloat lastOffset;
     UIButton *chip = [UIButton buttonWithType:UIButtonTypeSystem];
     [chip setTitle:title forState:UIControlStateNormal];
     chip.accessibilityLabel = title;
-    chip.titleLabel.font = SGCategoryCappedFont(UIFontTextStyleSubheadline, UIFontWeightSemibold, UIContentSizeCategoryLarge);
     [rail addSubview:chip];
     return chip;
 }
@@ -254,37 +261,53 @@ static CGFloat lastOffset;
     [super viewDidLoad];
     self.view.accessibilityIdentifier = @"radio.browser";
     self.view.backgroundColor = SGRNeutralField();
-    _title = label(self.view, UIFontTextStyleLargeTitle, UIFontWeightBold);
-    _title.text = SGL(@"radio.title", @"Radio");
-    _done = button(self.view, @"xmark", SGL(@"common.done", @"Done"), self, @selector(close));
+    _bar = [SGRRadioButtonRow new];
+    [self.view addSubview:_bar];
+    _title = label(_bar, UIFontTextStyleLargeTitle, UIFontWeightBold);
+    _title.adjustsFontSizeToFitWidth = YES;
+    _title.accessibilityTraits = UIAccessibilityTraitHeader;
+    _back = button(_bar, @"chevron.backward", SGL(@"menu.dropdown.back", @"Back"), self, @selector(back));
+    _list = button(_bar, @"list.bullet", SGL(@"radio.stations", @"Stations"), self, @selector(listAll));
+    _done = button(_bar, @"xmark", SGL(@"common.done", @"Done"), self, @selector(close));
     _done.hidden = !self.fromHome;
     if (!query) query = [SGRRadioQuery new];
-    _catalog = SGRStations(SGRRadioAll);
+    _catalog = lastCatalog ?: SGRStations(SGRRadioAll);
     _pending = [NSMutableSet set];
-    _grid = [UIScrollView new];
+    _listing = lastListing;
+    _shelfOffset = lastShelfOffset;
+    _grid = [SGRRadioMusicPage new];
+    __weak typeof(self) weakSelf = self;
+    _grid.open = ^(SGRRadioFilter filter) { [weakSelf openFilter:filter]; };
     _grid.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever;
     _grid.delegate = self;
     _grid.keyboardDismissMode = UIScrollViewKeyboardDismissModeOnDrag;
     _grid.accessibilityIdentifier = @"radio.grid";
     [self.view addSubview:_grid];
+    UIScreenEdgePanGestureRecognizer *swipe = [[UIScreenEdgePanGestureRecognizer alloc] initWithTarget:self action:@selector(swiped:)];
+    swipe.edges = SGRRightToLeft(self.view) ? UIRectEdgeRight : UIRectEdgeLeft;
+    swipe.delegate = self;
+    [self.view addGestureRecognizer:swipe];
     _search = [UISearchTextField new];
-    _search.font = SGCategoryCappedFont(UIFontTextStyleBody, UIFontWeightRegular, UIContentSizeCategoryLarge);
     _search.placeholder = SGL(@"radio.search", @"Search stations");
     _search.accessibilityLabel = _search.placeholder;
     _search.delegate = self;
     _search.text = query.search;
+    _search.attributedPlaceholder = [[NSAttributedString alloc] initWithString:_search.placeholder
+        attributes:@{NSForegroundColorAttributeName: SGRPageSecondary()}];
     [_search addTarget:self action:@selector(searchChanged) forControlEvents:UIControlEventEditingChanged];
-    [self.view addSubview:_search];
-    _scopes = [UIScrollView new];
+    [_bar addSubview:_search];
+    _scopes = [SGRRadioScroll new];
     _scopes.showsHorizontalScrollIndicator = NO;
+    _scopes.scrollsToTop = NO;
     [_grid addSubview:_scopes];
     _local = [self chip:SGL(@"radio.local", @"Local") rail:_scopes];
     [_local addTarget:self action:@selector(local) forControlEvents:UIControlEventTouchUpInside];
     _country = [self chip:nil rail:_scopes];
     _region = [self chip:nil rail:_scopes];
     _language = [self chip:nil rail:_scopes];
-    _filters = [UIScrollView new];
+    _filters = [SGRRadioScroll new];
     _filters.showsHorizontalScrollIndicator = NO;
+    _filters.scrollsToTop = NO;
     [_grid addSubview:_filters];
     NSMutableArray *chips = [NSMutableArray array];
     for (NSInteger index = SGRRadioAll; index < SGRRadioFilterCount; index++) {
@@ -295,6 +318,8 @@ static CGFloat lastOffset;
     }
     _chips = chips;
     _heading = label(_grid, UIFontTextStyleHeadline, UIFontWeightBold);
+    _heading.accessibilityTraits = UIAccessibilityTraitHeader;
+    _heading.numberOfLines = 0;
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(refresh:) name:SGRRadioDidChange object:nil];
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(refresh:) name:SGRRadioPlacementChanged object:nil];
     for (NSString *name in @[SGRRadioBarDidChange, SGPlayerBarMovedNotification])
@@ -312,7 +337,10 @@ static CGFloat lastOffset;
 
 - (void)viewWillDisappear:(BOOL)animated {
     [super viewWillDisappear:animated];
+    lastListing = _listing;
     lastOffset = _grid.contentOffset.y;
+    lastShelfOffset = _shelfOffset;
+    lastCatalog = _catalog;
     [_search resignFirstResponder];
 }
 
@@ -328,6 +356,33 @@ static CGFloat lastOffset;
 
 - (void)scrollToTop {
     [_grid setContentOffset:CGPointZero animated:!SGRReduceMotion()];
+}
+
+- (BOOL)gestureRecognizerShouldBegin:(UIGestureRecognizer *)gesture { return !_back.hidden; }
+
+- (void)swiped:(UIScreenEdgePanGestureRecognizer *)swipe {
+    if (swipe.state != UIGestureRecognizerStateEnded) return;
+    CGFloat way = SGRRightToLeft(self.view) ? -1 : 1;
+    if (way * [swipe translationInView:self.view].x >= SGRGlassCircleSize && way * [swipe velocityInView:self.view].x >= 0) [self back];
+}
+
+- (BOOL)accessibilityPerformEscape {
+    if (_back.hidden) return NO;
+    [self back];
+    return YES;
+}
+
+- (void)back {
+    [_search resignFirstResponder];
+    _search.text = query.search = nil;
+    _listing = NO;
+    query.filter = SGRRadioAll;
+    [self updateCards];
+    [self.view layoutIfNeeded];
+    [_filters scrollRectToVisible:_chips.firstObject.frame animated:!SGRReduceMotion()];
+    CGFloat end = MAX(0, _grid.contentSize.height + _grid.contentInset.bottom - _grid.bounds.size.height);
+    _grid.contentOffset = CGPointMake(0, MIN(_shelfOffset, end));
+    UIAccessibilityPostNotification(UIAccessibilityScreenChangedNotification, _title);
 }
 
 - (void)discover {
@@ -358,12 +413,14 @@ static CGFloat lastOffset;
 }
 
 - (void)searchChanged {
+    if (_back.hidden) _shelfOffset = _grid.contentOffset.y;
     query.search = _search.text;
     _grid.contentOffset = CGPointZero;
     [self updateCards];
 }
 
 - (void)changed {
+    _shelfOffset = 0;
     _grid.contentOffset = CGPointZero;
     [self reload];
     [self discover];
@@ -423,28 +480,35 @@ static CGFloat lastOffset;
 }
 
 - (void)showStations:(NSArray<SGRStation *> *)matches {
-    NSMutableDictionary<NSString *, SGRStationCard *> *previous = [NSMutableDictionary dictionaryWithCapacity:_cards.count];
-    for (SGRStationCard *card in _cards) previous[card.station.stationID] = card;
+    NSMutableDictionary<NSString *, SGRStationItem *> *previous = [NSMutableDictionary dictionaryWithCapacity:_cards.count];
+    for (SGRStationItem *card in _cards) previous[card.station.stationID] = card;
     NSMutableArray *cards = [NSMutableArray array];
     for (SGRStation *entry in matches) {
-        SGRStationCard *card = previous[entry.stationID];
-        if (card) {
-            [previous removeObjectForKey:entry.stationID];
-            [card configure:entry stations:matches];
-        } else {
-            card = [[SGRStationCard alloc] initWithStation:entry stations:matches];
+        SGRStationItem *card = previous[entry.stationID];
+        if (card) [previous removeObjectForKey:entry.stationID];
+        else {
+            card = [[SGRStationItem alloc] initWithStyle:SGRStationRow];
             [_grid addSubview:card];
         }
+        [card configure:entry stations:matches];
+        card.last = entry == matches.lastObject;
         [cards addObject:card];
     }
-    for (SGRStationCard *card in previous.objectEnumerator) [card removeFromSuperview];
+    for (SGRStationItem *card in previous.objectEnumerator) [card removeFromSuperview];
     _cards = cards;
 }
 
 - (void)updateCards {
     for (UIButton *chip in _chips) [self style:chip selected:chip.tag == query.filter];
     NSArray<SGRStation *> *matches = [query matches:_catalog];
-    [self showStations:matches];
+    BOOL listing = _listing || query.search.length;
+    _back.hidden = !listing;
+    _list.hidden = listing;
+    _title.text = !listing ? SGL(@"radio.title", @"Radio") :
+        query.filter ? SGRRadioFilterName(query.filter) : SGL(@"radio.stations", @"Stations");
+    [_grid show:listing ? @[] : matches];
+    [self showStations:listing ? matches : @[]];
+    _heading.hidden = matches.count && (!listing || (!query.filter && ![matches.firstObject.countryCode isEqual:query.localCountry]));
     _heading.text = !matches.count ? SGL(@"radio.empty", @"No stations found") :
         [matches.firstObject.countryCode isEqual:query.localCountry] ? SGL(@"radio.local_first", @"Local stations first") :
         SGL(@"radio.stations", @"Stations");
@@ -452,11 +516,24 @@ static CGFloat lastOffset;
 }
 
 - (void)filter:(UIButton *)selected {
-    query.filter = selected.tag;
-    if (!CGRectIsEmpty(selected.frame))
-        [_filters scrollRectToVisible:CGRectInset(selected.frame, -SGRSideMargin, 0) animated:!SGRReduceMotion()];
+    if (selected.tag == SGRRadioAll && !query.search.length) {
+        if (_back.hidden) [self scrollToTop];
+        else [self back];
+        return;
+    }
+    [self openFilter:selected.tag];
+}
+
+- (void)listAll { [self openFilter:SGRRadioAll]; }
+
+- (void)openFilter:(SGRRadioFilter)filter {
+    if (_back.hidden) _shelfOffset = _grid.contentOffset.y;
+    _listing = YES;
+    query.filter = filter;
+    [_filters scrollRectToVisible:CGRectInset(_chips[filter].frame, -SGRSideMargin, 0) animated:!SGRReduceMotion()];
     _grid.contentOffset = CGPointZero;
     [self updateCards];
+    UIAccessibilityPostNotification(UIAccessibilityScreenChangedNotification, _title);
 }
 
 - (void)refresh:(NSNotification *)note {
@@ -469,20 +546,36 @@ static CGFloat lastOffset;
 }
 
 - (void)scrollViewDidScroll:(UIScrollView *)scrollView {
-    for (SGRStationCard *card in _cards) if (CGRectIntersectsRect(_grid.bounds, card.frame)) [card loadImage];
+    [_grid loadImages];
+    CGRect near = CGRectInset(_grid.bounds, 0, -2 * _grid.bounds.size.height);
+    for (SGRStationItem *card in _cards) {
+        if (CGRectIntersectsRect(_grid.bounds, card.frame)) [card loadImage];
+        else if (!CGRectIntersectsRect(near, card.frame)) [card unloadImage];
+    }
 }
 
 - (void)layoutRail:(UIScrollView *)rail chips:(NSArray *)chips y:(CGFloat)y {
-    CGFloat side = SGRGlassCircleSize, x = SGRSideMargin;
+    CGFloat side = SGRGlassCircleSize;
     rail.frame = CGRectMake(0, y, _grid.bounds.size.width, side);
     CGFloat available = MAX(0, _grid.bounds.size.width - 2 * SGRSideMargin);
+    BOOL rtl = SGRRightToLeft(self.view);
+    BOOL atStart = rtl && rail.contentOffset.x + rail.bounds.size.width >= rail.contentSize.width;
+    CGFloat x = SGRSideMargin;
     for (UIButton *chip in chips) {
+        chip.titleLabel.font = SGCategoryCappedFont(UIFontTextStyleSubheadline, UIFontWeightSemibold, UIContentSizeCategoryLarge);
         CGFloat width = MIN(available, ceil(chip.intrinsicContentSize.width) + 4 * SGRGrid);
         chip.frame = CGRectMake(x, 0, width, side);
         chip.layer.cornerRadius = SGRLookNow().square || SGCurrentVisualMode() == SGModePixelCity ? 2 : side/2;
         x += width + SGRGrid;
     }
-    rail.contentSize = CGSizeMake(x + SGRSideMargin - SGRGrid, side);
+    CGFloat content = MAX(rail.bounds.size.width, x + SGRSideMargin - SGRGrid);
+    if (rtl) for (UIButton *chip in chips) {
+        CGRect frame = chip.frame;
+        frame.origin.x = content - CGRectGetMaxX(frame);
+        chip.frame = frame;
+    }
+    rail.contentSize = CGSizeMake(content, side);
+    if (atStart) rail.contentOffset = CGPointMake(content - rail.bounds.size.width, 0);
 }
 
 - (void)viewDidLayoutSubviews {
@@ -492,12 +585,24 @@ static CGFloat lastOffset;
     CGFloat left = CGRectGetMinX(bounds), top = CGRectGetMinY(bounds) + SGRSideMargin;
     CGFloat w = bounds.size.width, margin = SGRSideMargin, gap = SGRGrid, side = SGRGlassCircleSize;
     CGFloat inner = MAX(0, w - 2 * margin);
-    _title.frame = CGRectMake(left + margin, top, MAX(0, inner - side), side);
-    _done.frame = CGRectMake(CGRectGetMaxX(bounds) - margin - side, top, side, side);
-    static char closeGlass, miniGlass;
+    BOOL rtl = SGRRightToLeft(self.view);
+    _bar.frame = CGRectMake(left, top, w, 2 * side + gap);
+    CGFloat leading = _back.hidden ? 0 : side + gap;
+    CGFloat trailing = (_done.hidden ? 0 : side + gap) + (_list.hidden ? 0 : side + gap);
+    _title.font = SGCategoryCappedFont(_back.hidden ? UIFontTextStyleLargeTitle : UIFontTextStyleTitle2, UIFontWeightBold, UIContentSizeCategoryExtraLarge);
+    _title.frame = CGRectMake(margin + (rtl ? trailing : leading), 0, MAX(0, inner - leading - trailing), side);
+    _back.frame = CGRectMake(rtl ? w - margin - side : margin, 0, side, side);
+    _done.frame = CGRectMake(rtl ? margin : w - margin - side, 0, side, side);
+    _list.frame = CGRectMake(rtl ? margin + trailing - side - gap : w - margin - trailing + gap, 0, side, side);
+    static char closeGlass, miniGlass, backGlass, listGlass;
     if (!_done.hidden) SGRGlassInside(_done, &closeGlass, side);
-    _search.frame = CGRectMake(left + margin, CGRectGetMaxY(_title.frame) + gap, inner, side);
-    CGFloat gridTop = CGRectGetMaxY(_search.frame) + margin, bottom = CGRectGetMaxY(bounds);
+    if (!_back.hidden) SGRGlassInside(_back, &backGlass, side);
+    if (!_list.hidden) SGRGlassInside(_list, &listGlass, side);
+    _search.font = SGCategoryCappedFont(UIFontTextStyleBody, UIFontWeightRegular, UIContentSizeCategoryLarge);
+    _search.textColor = SGRPrimary();
+    _search.backgroundColor = SGRReduceTransparency() ? SGRSolidGlassFill() : SGRFlatControlFill();
+    _search.frame = CGRectMake(margin, side + gap, inner, side);
+    CGFloat gridTop = CGRectGetMaxY(_bar.frame) + margin, bottom = CGRectGetMaxY(bounds);
     BOOL hosted = NO;
     UIWindow *window = self.view.window;
     if (window && !self.presentingViewController) {
@@ -527,17 +632,17 @@ static CGFloat lastOffset;
     _grid.contentInset = UIEdgeInsetsMake(0, 0, CGRectGetMaxY(bounds) - bottom + margin + (_controls ? controlHeight : 0), 0);
     [self layoutRail:_scopes chips:@[_local, _country, _region, _language] y:0];
     [self layoutRail:_filters chips:_chips y:side + gap];
-    _heading.frame = CGRectMake(margin, CGRectGetMaxY(_filters.frame) + margin, inner, ceil(_heading.font.lineHeight));
-    NSInteger columns = MAX(1, floor((inner + gap) / (18 * gap + gap)));
-    CGFloat cell = (inner + gap) / columns - gap, y = CGRectGetMaxY(_heading.frame) + gap;
-    NSInteger column = 0;
-    for (SGRStationCard *card in _cards) {
-        BOOL featured = card == _cards.firstObject && query.filter == SGRRadioAll;
-        card.frame = CGRectMake(margin + column * (cell + gap), y, featured ? inner : cell, (featured ? 22 : 19) * gap);
-        if (featured || ++column == columns || card == _cards.lastObject) {
-            y = CGRectGetMaxY(card.frame) + gap;
-            column = 0;
-        }
+    CGFloat y = CGRectGetMaxY(_filters.frame) + margin;
+    if (!_heading.hidden) {
+        _heading.font = SGCategoryCappedFont(UIFontTextStyleHeadline, UIFontWeightBold, UIContentSizeCategoryExtraLarge);
+        _heading.frame = CGRectMake(margin, y, inner, ceil([_heading sizeThatFits:CGSizeMake(inner, CGFLOAT_MAX)].height));
+        y = CGRectGetMaxY(_heading.frame) + gap;
+    }
+    y = [_grid layoutShelvesAt:y];
+    CGFloat height = [SGRStationItem heightOf:SGRStationRow width:inner];
+    for (SGRStationItem *card in _cards) {
+        card.frame = CGRectMake(margin, y, inner, height);
+        y += height;
     }
     _grid.contentSize = CGSizeMake(w, y);
     if (_restoring) {

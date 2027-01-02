@@ -1079,6 +1079,8 @@
 "settings.appearance.scroll_veil.title" = "Rozostřit cover arty při posouvání";
 "settings.appearance.scrolled_title.subtitle" = "Zobrazí malý název mezi tlačítky Zpět a Více u playlistů, alb, interpretů a profilů";
 "settings.appearance.scrolled_title.title" = "Název stránky při posouvání";
+"settings.appearance.song_color.subtitle" = "Jak výrazně stránky přebírají barvu právě přehrávané skladby.";
+"settings.appearance.song_color.title" = "Barva skladby";
 "settings.appearance.swatch.apple_music.spoken" = "Červená Apple Music";
 "settings.appearance.swatch.aqua" = "Akvamarínová";
 "settings.appearance.swatch.aqua.spoken" = "Akvamarínová";
@@ -2265,6 +2267,7 @@
 "radio.indie" = "Indie";
 "radio.jazz" = "Jazz";
 "radio.live" = "Živě";
+"radio.live_radio" = "Poslouchat živé rádio";
 "radio.lofi" = "Lo-fi";
 "radio.pause" = "Pozastavit";
 "radio.paused" = "Pozastaveno";
@@ -3274,6 +3277,7 @@
 "settings.main.proxy.paused" = "Pozastaveno (offline)";
 "settings.main.proxy.waiting" = "Čeká se na odemknutí";
 "settings.main.screens.header" = "Obrazovky";
+"settings.main.search_all.title" = "Hledat ve všech nastaveních";
 "settings.main.search_library.title" = "Hledání a knihovna";
 "settings.main.sing.title" = "Karaoke";
 "settings.main.sound" = "Zvuk, přehrávání a vibrace";
@@ -3421,6 +3425,8 @@ Copyright (c) GD Studio (README neuvádí rok)
 "settings.nowplayingbar.device_button.title" = "Tlačítko zařízení při minimalizaci";
 "settings.nowplayingbar.expand.subtitle" = "Vypnuto: jen úplně nahoře na stránce nebo po klepnutí na panel";
 "settings.nowplayingbar.expand.title" = "Rozbalit při posouvání nahoru";
+"settings.nowplayingbar.fluid.subtitle" = "Barvy obalu právě přehrávané skladby plynule proudí za minipřehrávačem";
+"settings.nowplayingbar.fluid.title" = "Plynulé barvy obalu";
 "settings.nowplayingbar.hide_connect.title" = "Skrýt tlačítko zařízení";
 "settings.nowplayingbar.hide_device_button.subtitle" = "V plném miniaturním přehrávači";
 "settings.nowplayingbar.hide_device_button.title" = "Tlačítko zařízení";

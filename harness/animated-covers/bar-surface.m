@@ -3,6 +3,8 @@
 #define SGRedesignedUI() NO
 #define SGRGlassEffect CoverFixtureBarGlassEffect
 #import "Bar.gen.m"
+NSNotificationName const SGRNowPlayingArtworkDidChangeNotification = @"harness.artwork";
+BOOL SGRPlaceBarFluid(UIView *pane, CGFloat radius) { return NO; }
 NSString *const SGRRadioDidChange = @"harness.radio";
 UIView *SGRRadioMiniPlayer(UIView *existing) { return nil; }
 #undef SGRGlassEffect

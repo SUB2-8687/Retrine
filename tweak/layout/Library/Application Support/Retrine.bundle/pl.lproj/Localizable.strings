@@ -647,6 +647,7 @@
 "radio.indie" = "Indie";
 "radio.jazz" = "Jazz";
 "radio.live" = "Na żywo";
+"radio.live_radio" = "Słuchaj radia na żywo";
 "radio.lofi" = "Lo-fi";
 "radio.pause" = "Wstrzymaj";
 "radio.paused" = "Wstrzymano";
@@ -1000,6 +1001,8 @@
 "settings.appearance.scroll_veil.title" = "Rozmywaj okładki przy przewijaniu";
 "settings.appearance.scrolled_title.subtitle" = "Pokazuje mały tytuł między Wstecz a Więcej na playlistach, albumach, wykonawcach i profilach";
 "settings.appearance.scrolled_title.title" = "Tytuł strony po przewinięciu";
+"settings.appearance.song_color.subtitle" = "Jak mocno strony przejmują kolor odtwarzanego utworu.";
+"settings.appearance.song_color.title" = "Kolor utworu";
 "settings.appearance.swatch.apple_music.spoken" = "Czerwień Apple Music";
 "settings.appearance.swatch.aqua" = "Morski";
 "settings.appearance.swatch.aqua.spoken" = "Morski";
@@ -3166,6 +3169,7 @@
 "settings.main.proxy.paused" = "Wstrzymano (offline)";
 "settings.main.proxy.waiting" = "Oczekiwanie na odblokowanie";
 "settings.main.screens.header" = "Ekrany";
+"settings.main.search_all.title" = "Szukaj we wszystkich ustawieniach";
 "settings.main.search_library.title" = "Szukaj i Biblioteka";
 "settings.main.sing.title" = "Karaoke";
 "settings.main.sound" = "Dźwięk, odtwarzanie i wibracje";
@@ -3310,6 +3314,8 @@ Przeniesione z niego na stronę Premium, reklamy i prywatność: Ukryj reklamy (
 "settings.nowplayingbar.device_button.title" = "Przycisk urządzenia po zminimalizowaniu";
 "settings.nowplayingbar.expand.subtitle" = "Wył.: tylko na górze strony lub po dotknięciu karty";
 "settings.nowplayingbar.expand.title" = "Rozwijaj przy przewijaniu w górę";
+"settings.nowplayingbar.fluid.subtitle" = "Kolory okładki odtwarzanego utworu płyną za miniodtwarzaczem";
+"settings.nowplayingbar.fluid.title" = "Płynne kolory okładki";
 "settings.nowplayingbar.hide_connect.title" = "Ukryj przycisk urządzenia";
 "settings.nowplayingbar.hide_device_button.subtitle" = "Na pełnym miniodtwarzaczu";
 "settings.nowplayingbar.hide_device_button.title" = "Przycisk urządzenia";

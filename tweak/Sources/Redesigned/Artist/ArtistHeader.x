@@ -1373,8 +1373,7 @@ static void applyContent(UIView *header, UIView *container, SGRHeaderInfo *info,
     BOOL named = SGRArtistURI(page, more.accessibilityIdentifier) != nil;
     // The Music app's row: Info where shuffle was. Spotify's shuffle stays in its concealed row, for Play's hold.
     [info showLeadingSymbol:@"info" label:SGL(@"settings.artist.hide.about.title", @"About") action:!named ? nil : ^{
-        NSString *uri = SGRArtistPageArtist(weakPage, NULL);
-        if (uri) SGOpenSpotifyURI([NSURL URLWithString:[uri stringByAppendingString:@":about"]]);
+        SGROpenArtistAbout(weakPage);
     }];
     [info showShuffle:nil play:play trailing:follow trailingFallback:nil playColor:fieldColor];
     artistBindHold(info, header, play, shuffle, more.accessibilityIdentifier);

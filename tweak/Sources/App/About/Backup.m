@@ -57,6 +57,8 @@
 #import "Redesigned/Navbar/BarTint.h"
 #import "Redesigned/Navbar/Navbar.h"
 #import "Redesigned/NowPlayingBar/NowPlayingBar.h"
+#import "Redesigned/NowPlayingBar/BarFluid.h"
+#import "Redesigned/Pages/SongWash.h"
 #import "Redesigned/Radio/RadioPlacement.h"
 #import "Redesigned/Lyrics/LyricsLook.h"
 #import "Redesigned/Theme/SGRThemeStore.h"
@@ -628,6 +630,9 @@ static BOOL importable(NSString *key, id value, NSDictionary *registered, NSDict
     if ([key isEqual:SGRKeyBarTitleLines]) return SGBackgroundValidNumber(value, SGRBarTitleLinesTwo);
     if ([key isEqual:SGRKeyBarArtistPosition]) return SGBackgroundValidNumber(value, SGRBarArtistBeside);
     if ([key isEqual:SGRKeyBarButtonSize]) return SGBackgroundValidNumber(value, SGRBarButtonSizeLarge);
+    if ([key isEqual:SGRKeySongColorStrength]) return SGBackgroundValidNumber(value, 100);
+    if ([key isEqual:SGRKeyBarFluid])
+        return [value isKindOfClass:NSNumber.class] && CFGetTypeID((__bridge CFTypeRef)value) == CFBooleanGetTypeID();
     if ([key isEqual:SGRKeyNavbarCollapsedLink] || [key isEqual:SGRHideBarCover])
         return [value isEqual:@0] || [value isEqual:@1];
     if ([key isEqual:SGRKeyLandscapeTurnMode]) return SGBackgroundValidNumber(value, SGRLandscapeTurnNever);
@@ -934,6 +939,8 @@ static NSError *importSettings(NSDictionary *settings, NSUserDefaults *store, NS
         else [store removeObjectForKey:SGKeyAutoMixImported];
         SGReloadTrackColors();
         SGDSPReloadTrackPresets();
+        [NSNotificationCenter.defaultCenter postNotificationName:SGRKeyMiniTintMode object:nil];
+        [NSNotificationCenter.defaultCenter postNotificationName:SGRKeySongColorStrength object:nil];
         [NSNotificationCenter.defaultCenter postNotificationName:SGArtistAIChanged object:nil];
     }
     SGLog(@"import: set %lu keys, skipped %lu", (unsigned long)(settings.count - skipped), (unsigned long)skipped);

@@ -25,6 +25,7 @@
 #import "Redesigned/Search/SearchKeyboard.h"
 #import "Redesigned/Kit/SGRAccent.h"
 #import "Redesigned/Pages/SGRDrawer.h"
+#import "Redesigned/Pages/SongWash.h"
 #import "Settings/SGPageTheme.h"
 #import "Redesigned/Player/Player.h"
 #import "Redesigned/Player/PlayerBackgroundSheet.h"
@@ -32,6 +33,7 @@
 #import "Redesigned/Navbar/Navbar.h"
 #import "Redesigned/Navbar/BarTint.h"
 #import "Redesigned/NowPlayingBar/NowPlayingBar.h"
+#import "Redesigned/NowPlayingBar/BarFluid.h"
 #import "Shared/Player/EpisodeStep.h"
 #import "Shared/WebRemote/WebRemote.h"
 #import "Shared/MusicRecognition/MusicRecognition.h"
@@ -156,7 +158,7 @@ static NSArray *canonicalPlace(NSArray *place) {
               [@[SGRKeyNavbarMinimize, SGRKeyNavbarExpandOnScrollUp, SGRKeyBarInlineConnect, SGRKeyBarInlineArtist,
                  SGRKeyBarArtists, SGRKeyBarTrackDepth, SGRKeyBarControls, SGRKeyBarInlineControls, SGRKeyBarInlineTrackDepth,
                  SGRKeyBarCompact, SGRKeyBarArtworkShape,
-                 SGRKeyBarMotion, SGRKeyMiniTintMode, SGRKeyMiniTint, SGRHideBarConnect, SGRHideBarProgress,
+                 SGRKeyBarMotion, SGRKeyBarFluid, SGRKeyMiniTintMode, SGRKeyMiniTint, SGRHideBarConnect, SGRHideBarProgress,
                  SGHideListeningBanner] containsObject:child]))
         prefix = @[@"page.tabbar.redesigned"];
     else if ([root isEqual:@"page.ads"] && child &&
@@ -275,14 +277,14 @@ static NSArray *canonicalPlace(NSArray *place) {
 }
 - (void)viewDidLoad {
     [super viewDidLoad];
-    [self leadWithPreview:[SGRootHeader new] below:nil];
+    if (!self.fieldOnTop) [self leadWithPreview:[SGRootHeader new] below:nil];
 }
 - (BOOL)previewStays { return NO; }
 @end
 
-static SGRootSettingsPage *modSettingsPage(void) {
+static SGRootSettingsPage *modSettingsPage(BOOL searchAll) {
     // Opening the page is the only thing that asks; the cache keeps it to once every six hours.
-    SGCheckForUpdate(NO);
+    if (!searchAll) SGCheckForUpdate(NO);
     NSMutableArray<SGModSection *> *sections = [NSMutableArray array];
     NSMutableArray<NSArray *> *looked = [NSMutableArray array];
     // A build the lock screen cannot open leads the page, above the tweaks: it is the one thing here
@@ -293,6 +295,18 @@ static SGRootSettingsPage *modSettingsPage(void) {
     // A free Apple ID's week runs out with no warning from iOS, so its date waits here too, not only under Mod.
     if (SGSigningWeekLong()) [warnings addObject:SGWithSymbol(SGSigningExpiryRow(), @"clock.badge.exclamationmark")];
     if (warnings.count) [sections addObject:SGSection(nil, warnings)];
+
+    NSString *searchTitle = SGL(@"settings.main.search_all.title", @"Search all settings");
+    __block __weak SGRootSettingsPage *weakPage;
+    if (!searchAll) {
+        SGModRow *entry = SGActionRow(searchTitle, nil, ^{
+            SGShowPage(weakPage, modSettingsPage(YES));
+        });
+        entry.actionStyle = SGActionStylePlain;
+        entry.opens = YES;
+        entry.searchExcluded = YES;
+        [sections addObject:SGSection(nil, @[SGWithTile(entry, @"magnifyingglass", UIColor.systemGrayColor)])];
+    }
 
     UIColor *look = UIColor.systemIndigoColor, *screen = SGColorRGB(0x0A78F0), *sound = SGColorRGB(0xE0305A);
     NSMutableArray *tabs = [NSMutableArray arrayWithObjects:SGL(@"settings.search.tabbar.keywords", @"navigation bar tabs bottom"),
@@ -307,6 +321,16 @@ static SGRootSettingsPage *modSettingsPage(void) {
         ^UIViewController *{ return SGLayoutChoicePage(NO); });
     layout.visible = ^BOOL { return SGRedesignedUIStored(); };
     layout.value = ^NSString *{ return layouts[SGRStoredLayout()]; };
+    SGModRow *strength = SGSliderRow(SGL(@"settings.appearance.song_color.title", @"Song color"),
+        SGL(@"settings.appearance.song_color.subtitle", @"How strongly the pages take the color of the song that plays."), 0, 100, 5,
+        ^double { return SGInt(SGRKeySongColorStrength, 0); },
+        ^(double value) {
+            SGSetInt(SGRKeySongColorStrength, (NSInteger)value);
+            SGRSongColorChanged();
+        }, ^NSString *(double value) { return [NSString stringWithFormat:@"%.0f%%", value]; });
+    strength.visible = layout.visible;
+    strength.searchIdentifier = SGRKeySongColorStrength;
+    SGWithTile(strength, @"paintbrush.fill", look);
     SGModRow *power = SGSwitchRow(SGL(@"settings.main.optimized.title", @"Optimized mode"),
         SGL(@"settings.main.optimized.detail", @"Reduce visual effects when your device warms up or enters Low Power Mode. Music and synced lyrics keep playing."),
         SGKeyOptimizeLowPower);
@@ -315,6 +339,7 @@ static SGRootSettingsPage *modSettingsPage(void) {
     [sections addObject:SGNotedSection(SGL(@"settings.main.look.header", @"Look & navigation"), @[
         SGRedesignedUIRow(),
         SGMusicPresetRow(),
+        SGAppliesAtOnce(strength),
         foundBy(layout, SGRKeyHomeLayout, [layouts componentsJoinedByString:@" "]),
         foundByLook(looked, pageRow(SGL(@"settings.main.appearance.title", @"Appearance"), @"paintpalette.fill", look, ^UIViewController *{ return SGAppearancePage(); }),
                 @"appearance",
@@ -522,11 +547,13 @@ static SGRootSettingsPage *modSettingsPage(void) {
             flags,
             mod,
     ])];
-    SGRootSettingsPage *page = [[SGRootSettingsPage alloc] initWithTitle:@"Retrine" intro:nil sections:sections footer:nil];
-    __weak SGRootSettingsPage *weakPage = page;
+    SGRootSettingsPage *page = [[SGRootSettingsPage alloc] initWithTitle:searchAll ? searchTitle : @"Retrine" intro:nil sections:sections footer:nil];
+    weakPage = page;
     flags.value = ^NSString *{ return [weakPage flagOverrideSummary]; };
     page.tiles = YES;
     page.searchable = YES;
+    page.fieldOnTop = searchAll;
+    page.focusSearchOnAppear = searchAll;
     SGSettingsIndexMovesWith(page, ^NSArray *(NSArray *place) { return canonicalPlace(place); });
     // The page can stay open as Redesigned UI is flipped and the root is not rebuilt (the restart can be put off), so
     // the search names these rows again whenever it reads the page, with the page each of them opens.
@@ -651,7 +678,7 @@ static UIViewController *settingsListIn(UIViewController *page, Class kind) {
 }
 
 static void showModSettings(UIViewController *owner) {
-    SGRootSettingsPage *page = modSettingsPage();
+    SGRootSettingsPage *page = modSettingsPage(NO);
     if (SGRedesignedUI()) {
         UINavigationController *nav = owner.navigationController;
         UIViewController *source = nav.topViewController ?: owner;
@@ -831,6 +858,8 @@ static SGModSettingsRow *attachDrawerRow(UICollectionView *list) {
 %end
 
 %ctor {
+    [NSNotificationCenter.defaultCenter addObserverForName:SGRKeySongColorStrength object:nil queue:NSOperationQueue.mainQueue
+        usingBlock:^(NSNotification *note) { SGRSongColorChanged(); }];
     lastOptimized = SGOptimizedModeActive();
     for (NSString *name in @[NSProcessInfoPowerStateDidChangeNotification, NSProcessInfoThermalStateDidChangeNotification,
                              UIApplicationDidBecomeActiveNotification]) {

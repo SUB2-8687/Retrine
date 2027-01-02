@@ -41,6 +41,7 @@ typedef NS_ENUM(NSInteger, SGActionStyle) {
 @property (nonatomic, copy) void (^whenPageReady)(dispatch_block_t ready);
 @property (nonatomic, copy) NSString *(^value)(void);
 @property (nonatomic, copy) void (^action)(void);
+@property (nonatomic) BOOL opens;   // An action that navigates shows a disclosure chevron.
 @property (nonatomic) SGActionStyle actionStyle;
 @property (nonatomic, copy) NSString *warning;
 @property (nonatomic, copy) void (^changed)(BOOL on);   // after the switch is stored; the page reloads
@@ -159,6 +160,8 @@ typedef NS_ENUM(NSInteger, SGActionStyle) {
 // A search field floats above the player and finds rows on this page and the pages its rows open.
 // Set before the page loads; the page's intro, if any, gives way to the field.
 @property (nonatomic) BOOL searchable;
+@property (nonatomic) BOOL fieldOnTop;
+@property (nonatomic) BOOL focusSearchOnAppear;
 // The first row showing with this title is scrolled to the middle and lit for a moment: at once when the page is
 // on screen, else as it appears.
 - (void)revealRowTitled:(NSString *)title;

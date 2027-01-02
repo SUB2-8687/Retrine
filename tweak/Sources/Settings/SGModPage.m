@@ -776,6 +776,10 @@ static void markRestartRows(NSArray<SGModSection *> *sections, BOOL page) {
     [super viewDidAppear:animated];
     if (_reveal) [self scrollToReveal];
     [self lightRevealed];
+    if (self.focusSearchOnAppear) {
+        self.focusSearchOnAppear = NO;
+        [SGSettingsSearchField(self).field becomeFirstResponder];
+    }
 }
 
 - (void)viewIsAppearing:(BOOL)animated {

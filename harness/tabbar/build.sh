@@ -67,7 +67,8 @@ xcrun -sdk iphonesimulator clang -target $(uname -m)-apple-ios17.0-simulator -fo
     "$SRC"/Shared/ShaderPort/SGPortRenderer.m "$SRC"/Shared/ShaderPort/SGPortLine.m \
     -framework Metal -framework CoreText -framework ImageIO -framework CoreMotion -framework Accelerate \
     -framework CoreMedia -framework CoreVideo -framework AVFoundation \
-    "$SRC"/Redesigned/Radio/RadioBrowser.m "$SRC"/Redesigned/Radio/RadioPlayer.m "$SRC"/Redesigned/Radio/RadioCatalog.m \
+    "$SRC"/Redesigned/Radio/RadioBrowser.m "$SRC"/Redesigned/Radio/RadioMusic.m \
+    "$SRC"/Redesigned/Radio/RadioPlayer.m "$SRC"/Redesigned/Radio/RadioCatalog.m \
     "$SRC"/Redesigned/Radio/RadioNowPlaying.m "$SRC"/Redesigned/Radio/RadioLayout.m "$SRC"/Redesigned/Radio/RadioArtwork.m -framework AVKit \
     "$SRC"/Core/SGTopController.m \
     -framework UIKit -framework IOKit -framework QuartzCore -framework CoreGraphics -framework CoreImage -framework Foundation \

@@ -23,6 +23,8 @@
 #import <objc/runtime.h>
 #import "Shared/AnimatedArtwork/SGArtworkSources.h"
 #import "Shared/ArtistProfile/SGArtistFollow.h"
+#import "Shared/Navigation/Links.h"
+#import "Shared/SpotifyControls/SGControlActivation.h"
 #import "Core/SGViewTree.h"
 #import "Redesigned/Theme/SGRTheme.h"
 #import "Redesigned/Kit/SGRAccent.h"
@@ -86,6 +88,16 @@ static inline SGRArtistLikedStyle SGRArtistLikedStyleNow(void) {
 #define SGRArtistLikedRowDidUpdate @"SGRArtistLikedRowDidUpdate"
 // ArtistHeader.x. Nil until the header has laid out on this page.
 NSString *SGRArtistPageArtist(UIView *page, NSString **name);
+static inline BOOL SGROpenArtistAbout(UIView *page) {
+    NSString *artist = page ? SGRArtistPageArtist(page, NULL) : nil;
+    if (!artist) return NO;
+    NSURL *about = [NSURL URLWithString:[artist stringByAppendingString:@":about"]];
+    if (SGOpenSpotifyURI(about)) return YES;
+    UIView *card = SGFirstView(page, ^BOOL(UIView *view) {
+        return [view.accessibilityIdentifier hasPrefix:@"Components.UI.CreatorBiographyCard"];
+    });
+    return card && SGRActivate(card);
+}
 @interface SGRArtistLikedSnapshot : NSObject
 @property (nonatomic, copy) NSString *artist;
 @property (nonatomic, copy) NSString *label;

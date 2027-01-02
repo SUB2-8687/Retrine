@@ -13,6 +13,7 @@
 #import "Redesigned/Radio/RadioStream.h"
 #import "Redesigned/Radio/RadioDirectory.h"
 #import "Redesigned/Kit/SGRRestyle.h"
+#import "Redesigned/NowPlayingBar/BarFluid.h"
 #import "Shared/AppBackground/SGAppBackgroundStore.h"
 #import "../harness-fail.h"
 
@@ -134,6 +135,7 @@ void SGHarnessSetCovered(BOOL covered) {
 }
 CGRect SGRSettledPlayerRect(UIWindow *window) { return sgHarnessCovered ? window.bounds : CGRectNull; }
 BOOL SGRPlayerLandscapeCovers(UIWindow *window) { return NO; }
+BOOL SGRPlaceBarFluid(UIView *pane, CGFloat radius) { return NO; }
 @interface SGRLook : NSObject
 @property (nonatomic) BOOL square;
 @property (nonatomic) UIColor *barInk, *barDim;

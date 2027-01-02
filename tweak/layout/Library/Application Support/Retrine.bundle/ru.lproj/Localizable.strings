@@ -1272,6 +1272,8 @@
 "settings.appearance.scroll_veil.title" = "Размытие обложек при прокрутке";
 "settings.appearance.scrolled_title.subtitle" = "Показывать компактный заголовок между «Назад» и «Ещё» в плейлистах, альбомах, у исполнителей и в профилях";
 "settings.appearance.scrolled_title.title" = "Заголовок страницы при прокрутке";
+"settings.appearance.song_color.subtitle" = "Насколько сильно страницы перенимают цвет играющего трека.";
+"settings.appearance.song_color.title" = "Цвет трека";
 "settings.appearance.theme.header" = "Тема";
 "settings.appearance.title" = "Внешний вид";
 
@@ -2366,6 +2368,7 @@
 "radio.indie" = "Инди";
 "radio.jazz" = "Джаз";
 "radio.live" = "В эфире";
+"radio.live_radio" = "Слушать радио в эфире";
 "radio.lofi" = "Лоу-фай";
 "radio.pause" = "Пауза";
 "radio.paused" = "На паузе";
@@ -3337,6 +3340,7 @@
 "settings.main.proxy.paused" = "Пауза (офлайн)";
 "settings.main.proxy.waiting" = "Ожидание разблокировки";
 "settings.main.screens.header" = "Экраны";
+"settings.main.search_all.title" = "Поиск по всем настройкам";
 "settings.main.search_library.title" = "Поиск и Медиатека";
 "settings.main.sing.title" = "Караоке";
 "settings.main.tabbar.title" = "Панель вкладок";
@@ -3480,6 +3484,8 @@
 "settings.nowplayingbar.device_button.title" = "Кнопка устройств при сворачивании";
 "settings.nowplayingbar.expand.subtitle" = "Если выкл.: только вверху страницы или при нажатии на вкладку";
 "settings.nowplayingbar.expand.title" = "Разворачивать при прокрутке вверх";
+"settings.nowplayingbar.fluid.subtitle" = "Цвета обложки играющего трека плавно перетекают за мини-плеером";
+"settings.nowplayingbar.fluid.title" = "Плавные цвета обложки";
 "settings.nowplayingbar.hide_connect.title" = "Скрыть кнопку устройств";
 "settings.nowplayingbar.hide_device_button.subtitle" = "На полном мини-плеере";
 "settings.nowplayingbar.hide_device_button.title" = "Кнопка устройств";

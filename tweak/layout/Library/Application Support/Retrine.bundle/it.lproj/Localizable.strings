@@ -800,6 +800,7 @@
 "radio.jazz" = "Jazz";
 
 "radio.live" = "Live";
+"radio.live_radio" = "Ascolta la radio in diretta";
 
 "radio.lofi" = "Lo-fi";
 
@@ -1173,6 +1174,8 @@
 "settings.appearance.scroll_veil.title" = "Sfoca copertine allo scorrimento";
 "settings.appearance.scrolled_title.subtitle" = "Mostra il titolo piccolo tra Indietro e Altro su playlist, album, artisti e profili";
 "settings.appearance.scrolled_title.title" = "Titolo pagina allo scorrimento";
+"settings.appearance.song_color.subtitle" = "Quanto intensamente le pagine assumono il colore del brano in riproduzione.";
+"settings.appearance.song_color.title" = "Colore del brano";
 "settings.appearance.swatch.apple_music.spoken" = "Rosso Apple Music";
 "settings.appearance.swatch.aqua" = "Acqua";
 "settings.appearance.swatch.aqua.spoken" = "Acqua";
@@ -3541,6 +3544,7 @@
 "settings.main.proxy.paused" = "In pausa (offline)";
 "settings.main.proxy.waiting" = "In attesa di sblocco";
 "settings.main.screens.header" = "Schermate";
+"settings.main.search_all.title" = "Cerca in tutte le impostazioni";
 "settings.main.search_library.title" = "Cerca e Libreria";
 "settings.main.sing.title" = "Karaoke";
 "settings.main.sound" = "Audio, riproduzione e vibrazioni";
@@ -3686,6 +3690,8 @@
 "settings.nowplayingbar.device_button.title" = "Pulsante dispositivo quando ridotto";
 "settings.nowplayingbar.expand.subtitle" = "Disattivo: solo in cima alla pagina o toccando un pannello";
 "settings.nowplayingbar.expand.title" = "Espandi scorrendo verso l'alto";
+"settings.nowplayingbar.fluid.subtitle" = "I colori della copertina del brano in riproduzione scorrono dietro il mini player";
+"settings.nowplayingbar.fluid.title" = "Colori fluidi della copertina";
 "settings.nowplayingbar.hide_connect.title" = "Nascondi il pulsante dispositivo";
 "settings.nowplayingbar.hide_device_button.subtitle" = "Sul mini lettore completo";
 "settings.nowplayingbar.hide_device_button.title" = "Pulsante dispositivo";

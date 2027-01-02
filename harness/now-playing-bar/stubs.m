@@ -9,6 +9,7 @@
 #import "Redesigned/Kit/SGRPress.h"
 #import "Redesigned/Kit/SGRRepaint.h"
 #import "Redesigned/Navbar/Navbar.h"
+#import "Redesigned/NowPlayingBar/BarFluid.h"
 #import "Shared/Player/PlayerState.h"
 #import "Shared/Fonts/Fonts.h"
 
@@ -19,6 +20,7 @@ __weak UIView *sgr_nowPlayingRoot;
 NSHashTable<UIView *> *sgr_nowPlayingPainted;
 
 BOOL SGRedesignedUI(void) { return YES; }
+BOOL SGRPlaceBarFluid(UIView *pane, CGFloat radius) { return NO; }
 BOOL harnessLegacyBar;
 BOOL SGRedesignAvailable(void) { return !harnessLegacyBar; }
 NSString *SGL(NSString *key, NSString *english) { return english; }

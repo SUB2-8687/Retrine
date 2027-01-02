@@ -37,6 +37,7 @@ void SGDSPReloadTrackPresets(void) {}
 #import "Redesigned/Kit/SGRField.h"
 #import "Redesigned/Kit/SGRPlayingColour.h"
 #import "Redesigned/Navbar/BarTint.h"
+#import "Redesigned/NowPlayingBar/BarFluid.h"
 #import "../tabbar/tint-pixel.h"
 #import "Redesigned/Navbar/TabBarLegacy.h"
 #import "Redesigned/Player/PlayerTheme.h"
@@ -45,6 +46,9 @@ void SGDSPReloadTrackPresets(void) {}
 static BOOL sg_cdEnabled;
 static UIView *cdIn(UIView *tilt) { return nil; }
 CGFloat SGRPlayerCoverScale(void) { return 1; }
+BOOL SGRPlaceBarFluid(UIView *pane, CGFloat radius) { return NO; }
+void SGRCopyBarFluid(UIView *pane, UIView *copy) {}
+void SGRShapeBarFluid(UIView *copy, CGFloat radius) {}
 #import "bar-colors.inc"
 #import "Redesigned/Library/Library.h"
 #import "Redesigned/Home/Home.h"

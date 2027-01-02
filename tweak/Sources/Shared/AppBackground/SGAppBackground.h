@@ -12,6 +12,8 @@ static inline BOOL SGBackgroundLayer(CALayer *layer) {
 }
 
 extern CGColorRef (*SGBackgroundPaint)(CALayer *layer, CGColorRef color);
+extern UIView *(^SGBackgroundMakeBacking)(void);
+void SGBackgroundBackingDidChange(void);
 CGColorRef SGBackgroundUnderlyingFill(UIView *view);
 void SGBackgroundRefreshRoot(UIView *root);
 

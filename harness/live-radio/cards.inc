@@ -1,18 +1,17 @@
-@interface SGRStationCard : NSObject
+typedef NS_ENUM(NSInteger, SGRStationStyle) { SGRStationRow };
+
+@interface SGRStationItem : NSObject
 @property (nonatomic) SGRStation *station;
 @property (nonatomic) NSArray *stations;
-@property (nonatomic) BOOL attached;
+@property (nonatomic) BOOL attached, last;
 @end
 
-@implementation SGRStationCard
+@implementation SGRStationItem
 - (void)configure:(SGRStation *)station stations:(NSArray *)stations {
     self.station = station;
     self.stations = stations;
 }
-- (instancetype)initWithStation:(SGRStation *)station stations:(NSArray *)stations {
-    if ((self = [super init])) [self configure:station stations:stations];
-    return self;
-}
+- (instancetype)initWithStyle:(SGRStationStyle)style { return [super init]; }
 - (void)removeFromSuperview { self.attached = NO; }
 @end
 
@@ -20,10 +19,10 @@
 @end
 
 @implementation SGRRadioBrowser {
-    NSArray<SGRStationCard *> *_cards;
+    NSArray<SGRStationItem *> *_cards;
     __weak SGRRadioBrowser *_grid;
 }
-- (void)addSubview:(SGRStationCard *)card { card.attached = YES; }
+- (void)addSubview:(SGRStationItem *)card { card.attached = YES; }
 #include "show-stations.inc"
 
 - (void)checkSearch {
@@ -32,13 +31,13 @@
     NSArray *stations = SGRStations(SGRRadioAmbient);
     query.search = @"Ambient";
     [self showStations:[query matches:stations]];
-    HARNESS_CHECK(_cards.count == 2);
-    SGRStationCard *modern = [_cards.firstObject.station.name isEqual:@"Ambient Modern"] ? _cards.firstObject : _cards.lastObject;
-    SGRStationCard *other = modern == _cards.firstObject ? _cards.lastObject : _cards.firstObject;
+    HARNESS_CHECK(_cards.count == 2 && !_cards.firstObject.last && _cards.lastObject.last);
+    SGRStationItem *modern = [_cards.firstObject.station.name isEqual:@"Ambient Modern"] ? _cards.firstObject : _cards.lastObject;
+    SGRStationItem *other = modern == _cards.firstObject ? _cards.lastObject : _cards.firstObject;
     for (NSString *text in @[@"Ambient M", @"Ambient Mo"]) {
         query.search = text;
         [self showStations:[query matches:stations]];
-        HARNESS_CHECK(_cards.count == 1 && _cards.firstObject == modern && modern.attached && !other.attached);
+        HARNESS_CHECK(_cards.count == 1 && _cards.firstObject == modern && modern.attached && modern.last && !other.attached);
         HARNESS_CHECK(modern.stations.count == 1 && modern.stations.firstObject == modern.station);
     }
     SGRStation *updated = [[SGRStation alloc] initWithID:modern.station.stationID name:@"Ambient Modern HD"

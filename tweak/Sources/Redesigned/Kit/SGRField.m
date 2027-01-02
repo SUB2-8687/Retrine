@@ -4,6 +4,7 @@
 #include <stdatomic.h>
 #import "SGRField.h"
 #import "SGRActivity.h"
+#import "Redesigned/Pages/SongWash.h"
 #if SG_CLOVER
 #import "Redesigned/ShaderPort/SGRShaderPlayer.h"
 #endif
@@ -197,6 +198,8 @@ SGRArtworkField *SGRPageFieldIn(UIView *page, const void *key, NSString *pageNam
         field.bleed = kPageBleed;
         field.accentPage = page;
         field.mainColor = YES;
+        SGRSongWash *wash = [NSClassFromString(@"SGRSongWash") washIn:field];
+        wash.foot = YES;
         objc_setAssociatedObject(page, key, field, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
         SGLog(@"redesign %@: field on the page %.0fx%.0f", pageName, page.bounds.size.width, page.bounds.size.height);
     }

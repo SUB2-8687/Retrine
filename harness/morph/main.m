@@ -9,6 +9,7 @@
 #import "PlayerCoverCD.h"
 #import "Core/SGGlass.h"
 #import "Core/SGPowerMode.h"
+#import "Redesigned/NowPlayingBar/BarFluid.h"
 #import "Redesigned/Theme/AppLook.h"
 #import "Redesigned/Theme/LookKit.h"
 
@@ -139,6 +140,8 @@ UIView *SGRInlineGlassSource(CGFloat *shift) {
     return sg_pane;
 }
 void SGRRestoreInlineGlass(void) { sg_pane.hidden = NO; }
+void SGRCopyBarFluid(UIView *pane, UIView *copy) {}
+void SGRShapeBarFluid(UIView *copy, CGFloat radius) {}
 BOOL SGHidden(NSString *key) { return getenv("MORPH_MUSIC") && strcmp(getenv("MORPH_MUSIC"), "1") == 0; }
 static BOOL sg_pullUp = YES;
 BOOL SGEnabled(NSString *key) {

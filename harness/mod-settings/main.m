@@ -771,7 +771,7 @@ static void rowChecks(SGModPage *root) {
     }];
     HARNESS_CHECK(look != NSNotFound);
     NSArray<SGModRow *> *rows = root.sections[look].rows;
-    HARNESS_CHECK(rows.count == 6);
+    HARNESS_CHECK(rows.count == 7);
     SGModRow *power = nil;
     for (SGModRow *row in rows) {
         HARNESS_CHECK([row.tint isEqual:UIColor.systemIndigoColor]);

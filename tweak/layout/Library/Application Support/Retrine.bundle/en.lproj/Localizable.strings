@@ -932,6 +932,7 @@
 "radio.language" = "Language";
 
 "radio.live" = "Live";
+"radio.live_radio" = "Listen to Live Radio";
 
 "radio.local" = "Local";
 
@@ -1301,6 +1302,8 @@
 "settings.appearance.scroll_veil.title" = "Blur covers on scroll";
 "settings.appearance.scrolled_title.subtitle" = "Show the small title between Back and More on playlists, albums, artists and profiles";
 "settings.appearance.scrolled_title.title" = "Page title when scrolled";
+"settings.appearance.song_color.subtitle" = "How strongly the pages take the color of the song that plays.";
+"settings.appearance.song_color.title" = "Song color";
 "settings.appearance.swatch.apple_music.spoken" = "Apple Music red";
 "settings.appearance.swatch.aqua" = "Aqua";
 "settings.appearance.swatch.aqua.spoken" = "Aqua";
@@ -3815,6 +3818,7 @@
 "settings.main.proxy.paused" = "Paused (offline)";
 "settings.main.proxy.waiting" = "Waiting for unlock";
 "settings.main.screens.header" = "Screens";
+"settings.main.search_all.title" = "Search all settings";
 "settings.main.search_library.title" = "Search & Library";
 "settings.main.sing.title" = "Karaoke";
 "settings.main.sound" = "Audio, playback & vibrations";
@@ -3985,6 +3989,8 @@
 "settings.nowplayingbar.device_button.title" = "Device button when minimized";
 "settings.nowplayingbar.expand.subtitle" = "Off: only at the top of the page or on a tap on a tab";
 "settings.nowplayingbar.expand.title" = "Expand on scroll up";
+"settings.nowplayingbar.fluid.subtitle" = "The colors of the playing song's cover flow behind the mini player";
+"settings.nowplayingbar.fluid.title" = "Fluid cover colors";
 "settings.nowplayingbar.hide_connect.title" = "Hide the device button";
 "settings.nowplayingbar.hide_device_button.subtitle" = "On the full mini player";
 "settings.nowplayingbar.hide_device_button.title" = "Device button";

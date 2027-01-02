@@ -317,7 +317,7 @@ static void checkRadioFilters(UIViewController *owner, UIStackView *row, UITabBa
     radioPick(browser, @"Language", @"ko");
     radioPick(browser, @"Region", @"서울");
     radioTap(browser, @"Focus");
-    HARNESS_CHECK(viewsNamed(browser, @"SGRStationCard").count == 1);
+    HARNESS_CHECK(viewsNamed(browser, @"SGRStationItem").count == 1);
     UISearchTextField *search = (id)SGFirstView(browser, ^BOOL(UIView *v) { return [v isKindOfClass:UISearchTextField.class]; });
     search.text = @"CBS";
     [search sendActionsForControlEvents:UIControlEventEditingChanged];
@@ -338,7 +338,7 @@ static void checkRadioFilters(UIViewController *owner, UIStackView *row, UITabBa
             selectItem(bar, index);
             HarnessWhen(@"retap scrolls to top", ^BOOL { return grid.contentOffset.y == 0; }, ^{
                 radioTap(browser, @"Jazz");
-                HARNESS_CHECK(viewsNamed(browser, @"SGRStationCard").count == 2);
+                HARNESS_CHECK(viewsNamed(browser, @"SGRStationItem").count == 2);
                 radioTap(browser, @"WWOZ New Orleans");
                 HARNESS_CHECK(SGRRadioPlayer.shared.state == SGRRadioBuffering);
                 HarnessWhen(@"now playing metadata", ^BOOL {
@@ -391,7 +391,7 @@ static void checkRadio(UIViewController *owner) {
         }, ^{
             UIView *browser = radioView(owner.view, @"radio.browser");
             HARNESS_CHECK(!owner.presentedViewController && bar.selectedItem == bar.items[index]);
-            HARNESS_CHECK(viewsNamed(browser, @"SGRStationCard").count > 2);
+            HARNESS_CHECK(viewsNamed(browser, @"SGRStationItem").count > 2);
             revisitRadio(bar, index, browser, @"Online FM", ^{
                 revisitRadio(bar, index, browser, @"Refreshed FM", ^{
                     checkRadioFilters(owner, row, bar, index, browser, saved, split);

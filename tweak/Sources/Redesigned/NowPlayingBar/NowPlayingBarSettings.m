@@ -5,6 +5,7 @@
 #import "Redesigned/Navbar/Navbar.h"
 #import "Redesigned/Navbar/BarTint.h"
 #import "Redesigned/Player/PlayerTrackMotion.h"
+#import "BarFluid.h"
 #import "NowPlayingBar.h"
 
 // Keep Spotify's collection observer and action alive for live preset changes, even for legacy off overrides.
@@ -36,6 +37,10 @@ NSArray<SGModRow *> *SGRNowPlayingBarRows(UIWindow *window) {
     color.swatch = ^UIColor *{ return SGColorRGB(SGRMiniTintRGB()); };
     color.searchIdentifier = SGRKeyMiniTint;
     color.visible = ^BOOL { return SGInt(SGRKeyMiniTintMode, SGRMiniTintDefault) == SGRMiniTintCustom; };
+    SGModRow *fluid = SGAppliesAtOnce(SGOptionRow(SGL(@"settings.nowplayingbar.fluid.title", @"Fluid cover colors"),
+        SGL(@"settings.nowplayingbar.fluid.subtitle", @"The colors of the playing song's cover flow behind the mini player"), SGRKeyBarFluid));
+    fluid.changed = ^(BOOL on) { [NSNotificationCenter.defaultCenter postNotificationName:SGRKeyMiniTintMode object:nil]; };
+    fluid.visible = ^BOOL { return SGInt(SGRKeyMiniTintMode, SGRMiniTintDefault) != SGRMiniTintCustom; };
     // The tab bar reads the switch as each scroll goes; a bar minimized when it goes off grows back at once.
     SGModRow *minimize = SGSwitchRow(SGL(@"settings.nowplayingbar.minimize.title", @"Minimize while scrolling"), SGL(@"settings.nowplayingbar.minimize.subtitle", @"Between two tabs as a page scrolls down"), SGRKeyNavbarMinimize);
     minimize.changed = ^(BOOL on) {
@@ -133,7 +138,7 @@ NSArray<SGModRow *> *SGRNowPlayingBarRows(UIWindow *window) {
         cover,
         shape,
         moving,
-        tint, color,
+        tint, color, fluid,
         device,
         progress,
         SGShownRow(SGL(@"settings.nowplayingbar.listening_banner.title", @"“Listening on” banner"), nil, SGHideListeningBanner),

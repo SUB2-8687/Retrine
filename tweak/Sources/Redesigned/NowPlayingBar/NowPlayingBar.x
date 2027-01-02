@@ -33,6 +33,8 @@
 #import "Shared/LaunchAnimation/SGLaunchAnimation.h"
 #import "Settings/SGPageStyle.h"
 #import "Redesigned/Theme/AppLook.h"
+#import "Redesigned/Kit/SGRBridges.h"
+#import "BarFluid.h"
 #import "BarSwipe.h"
 #import "Shared/Player/TrackArtists.h"
 #import "Redesigned/Kit/SGRAnimatedCovers.h"
@@ -100,6 +102,7 @@ static void refreshMiniTint(void) {
     if (!pane) return;
     UIUserInterfaceStyle style = SGRBarStyle();
     if (pane.overrideUserInterfaceStyle != style) pane.overrideUserInterfaceStyle = style;
+    BOOL fluid = SGRPlaceBarFluid(pane, sg_glassRadius);
     if (SGRLookNow()) return;
     if (SGRUsesCustomTabSurface()) {
         SGRPlaceBarFilm(pane, nil, sg_glassRadius, NO);
@@ -116,7 +119,7 @@ static void refreshMiniTint(void) {
     UIColor *color = mode == SGRMiniTintCustom ? SGColorRGB(SGRMiniTintRGB()) :
                      mode == SGRMiniTintArtwork ? SGRPalette.playingColour : SGAccentWash(0.10);
     UIColor *film = mode == SGRMiniTintDefault && color && !SGRThemeEnabled() ? color : SGRBarFilmColor(color);
-    SGRPlaceBarFilm(pane, film, sg_glassRadius, NO);
+    SGRPlaceBarFilm(pane, fluid ? nil : film, sg_glassRadius, NO);
 }
 static __weak UIView *sg_cardArtwork;
 static __weak UIView *sg_hiddenCover;
@@ -3165,6 +3168,7 @@ static SGRBarOptionsWatcher *sg_optionsWatcher;
         [sgr_nowPlayingRoot setNeedsLayout];
     }];
     for (NSString *name in @[SGRKeyMiniTintMode, SGRPlayingColourDidChangeNotification, SGAccentWashDidChangeNotification,
+                             SGRNowPlayingArtworkDidChangeNotification, UIAccessibilityDarkerSystemColorsStatusDidChangeNotification,
                              UIAccessibilityReduceTransparencyStatusDidChangeNotification]) {
         [NSNotificationCenter.defaultCenter addObserverForName:name object:nil queue:NSOperationQueue.mainQueue
             usingBlock:^(NSNotification *note) { refreshMiniTint(); }];

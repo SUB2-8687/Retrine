@@ -732,6 +732,7 @@
 "radio.language" = "語言";
 
 "radio.live" = "直播";
+"radio.live_radio" = "收聽直播電台";
 
 "radio.local" = "本機";
 
@@ -1051,6 +1052,8 @@
 "settings.appearance.scroll_veil.title" = "捲動時模糊封面";
 "settings.appearance.scrolled_title.subtitle" = "在播放清單、專輯、藝人和個人資料頁，於「返回」和「更多」之間顯示小標題";
 "settings.appearance.scrolled_title.title" = "捲動時的頁面標題";
+"settings.appearance.song_color.subtitle" = "頁面採用正在播放歌曲顏色的程度。";
+"settings.appearance.song_color.title" = "歌曲顏色";
 "settings.appearance.swatch.apple_music.spoken" = "Apple Music 紅";
 "settings.appearance.swatch.aqua" = "水藍";
 "settings.appearance.swatch.aqua.spoken" = "水藍";
@@ -3507,6 +3510,7 @@
 "settings.main.proxy.paused" = "已暫停（離線）";
 "settings.main.proxy.waiting" = "等待解鎖";
 "settings.main.screens.header" = "介面";
+"settings.main.search_all.title" = "搜尋所有設定";
 "settings.main.search_library.title" = "搜尋與音樂庫";
 "settings.main.sing.title" = "Karaoke";
 "settings.main.sound" = "音訊、播放與震動";
@@ -3660,6 +3664,8 @@
 "settings.nowplayingbar.device_button.title" = "最小化時的裝置按鈕";
 "settings.nowplayingbar.expand.subtitle" = "關閉：僅在頁面頂部或輕點分頁時";
 "settings.nowplayingbar.expand.title" = "向上捲動時展開";
+"settings.nowplayingbar.fluid.subtitle" = "正在播放歌曲的封面顏色在迷你播放器後方流動";
+"settings.nowplayingbar.fluid.title" = "流動封面顏色";
 "settings.nowplayingbar.hide_connect.title" = "隱藏裝置按鈕";
 "settings.nowplayingbar.hide_device_button.subtitle" = "在完整的迷你播放器上";
 "settings.nowplayingbar.hide_device_button.title" = "裝置按鈕";

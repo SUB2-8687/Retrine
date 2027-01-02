@@ -1272,6 +1272,8 @@
 "settings.appearance.scroll_veil.title" = "滚动时模糊封面";
 "settings.appearance.scrolled_title.subtitle" = "在歌单、专辑、艺人和个人资料页，于“返回”和“更多”之间显示小标题";
 "settings.appearance.scrolled_title.title" = "滚动时的页面标题";
+"settings.appearance.song_color.subtitle" = "页面采用正在播放歌曲颜色的程度。";
+"settings.appearance.song_color.title" = "歌曲颜色";
 "settings.appearance.theme.header" = "主题";
 "settings.appearance.title" = "外观";
 
@@ -2366,6 +2368,7 @@
 "radio.indie" = "独立";
 "radio.jazz" = "爵士";
 "radio.live" = "直播";
+"radio.live_radio" = "收听直播电台";
 "radio.lofi" = "低保真";
 "radio.pause" = "暂停";
 "radio.paused" = "已暂停";
@@ -3336,6 +3339,7 @@
 "settings.main.proxy.paused" = "已暂停（离线）";
 "settings.main.proxy.waiting" = "等待解锁";
 "settings.main.screens.header" = "界面";
+"settings.main.search_all.title" = "搜索所有设置";
 "settings.main.search_library.title" = "搜索与音乐库";
 "settings.main.sing.title" = "卡拉 OK";
 "settings.main.tabbar.title" = "标签栏";
@@ -3478,6 +3482,8 @@
 "settings.nowplayingbar.device_button.title" = "收起时显示设备按钮";
 "settings.nowplayingbar.expand.subtitle" = "关闭时：仅在页面顶部或轻点标签页时展开";
 "settings.nowplayingbar.expand.title" = "向上滚动时展开";
+"settings.nowplayingbar.fluid.subtitle" = "正在播放歌曲的封面颜色在迷你播放器后方流动";
+"settings.nowplayingbar.fluid.title" = "流动封面颜色";
 "settings.nowplayingbar.hide_connect.title" = "隐藏设备按钮";
 "settings.nowplayingbar.hide_device_button.subtitle" = "在完整播放条上";
 "settings.nowplayingbar.hide_device_button.title" = "设备按钮";

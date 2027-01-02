@@ -81,6 +81,7 @@ void SGRRadioArtwork(SGRStation *station, BOOL thumbnail, void (^display)(UIImag
     UIImage *fallback = [cache objectForKey:key];
     if (!fallback) {
         fallback = cover(station, side);
+        fallback.accessibilityIdentifier = SGRRadioStandIn;
         [cache setObject:fallback forKey:key cost:side * side * 4];
     }
     display(fallback);

@@ -157,6 +157,11 @@ static UIView *dress(UIView *host, const void *pane) {
             });
         }];
     _owner = page;
+    if (page.fieldOnTop) {
+        UIView *spacer = [[UIView alloc] initWithFrame:CGRectMake(0, 0, page.tableView.bounds.size.width, kBarHeight + 2 * kBarGap)];
+        spacer.userInteractionEnabled = NO;
+        page.tableView.tableHeaderView = spacer;
+    }
     page.tableView.accessibilityIdentifier = @"retrine.settings.root";
     page.tableView.keyboardDismissMode = UIScrollViewKeyboardDismissModeOnDrag;
     _bar = [SGModSearchBar new];
@@ -253,7 +258,7 @@ static UIView *dress(UIView *host, const void *pane) {
 // no such player: the native look, an iPad's width, a phone on its side.
 - (CGFloat)searchWidthIn:(UIView *)host {
     CGFloat width = host.bounds.size.width;
-    if (host.traitCollection.horizontalSizeClass == UIUserInterfaceSizeClassCompact
+    if (!self.owner.fieldOnTop && host.traitCollection.horizontalSizeClass == UIUserInterfaceSizeClassCompact
         && host.traitCollection.verticalSizeClass != UIUserInterfaceSizeClassCompact) {
         CGRect row = SGPlayerBarRow ? SGPlayerBarRow(host) : CGRectNull;
         if (!CGRectIsNull(row)) {
@@ -266,6 +271,15 @@ static UIView *dress(UIView *host, const void *pane) {
     return MIN(width - 2 * MAX(16, MAX(margins.left, margins.right)), kBarWidest);
 }
 
+- (CGFloat)searchTopIn:(UIView *)host {
+    UITableView *table = self.owner.tableView;
+    CGFloat top = CGRectGetMinY([table convertRect:table.bounds toView:host]) + table.adjustedContentInset.top;
+    UINavigationController *nav = self.owner.navigationController;
+    UINavigationBar *bar = nav.navigationBar;
+    CGFloat foot = bar.window && !nav.navigationBarHidden ? CGRectGetMaxY([bar convertRect:bar.bounds toView:host]) : host.safeAreaInsets.top;
+    return MAX(top, foot);
+}
+
 - (void)placeSearch {
     UIView *host = _bar.superview;
     if (!host) return;
@@ -276,7 +290,8 @@ static UIView *dress(UIView *host, const void *pane) {
         x = (room.width - width) / 2;
     }
     if (width <= 0) return;
-    CGRect frame = CGRectMake(x, room.height - [self liftOver:_floatingRoom] - kBarHeight, width, kBarHeight);
+    CGFloat y = self.owner.fieldOnTop ? [self searchTopIn:host] + kBarGap / 2 : room.height - [self liftOver:_floatingRoom] - kBarHeight;
+    CGRect frame = CGRectMake(x, y, width, kBarHeight);
     if (!CGRectEqualToRect(_bar.frame, frame)) _bar.frame = frame;
     [self placeNone];
 }
@@ -284,6 +299,13 @@ static UIView *dress(UIView *host, const void *pane) {
 // In the middle of what the field, and the keyboard under it, leave of the results.
 - (void)placeNone {
     if (!self.tableView.backgroundView || !_bar.superview) return;
+    if (self.owner.fieldOnTop) {
+        CGSize size = self.tableView.bounds.size;
+        CGFloat under = kBarHeight + 2 * kBarGap;
+        CGFloat bottom = MAX(_keyboardTop, self.tableView.adjustedContentInset.bottom);
+        _none.frame = CGRectMake(0, under, size.width, MAX(0, size.height - under - bottom));
+        return;
+    }
     CGRect bar = [_bar.superview convertRect:_bar.frame toView:self.tableView], bounds = self.tableView.bounds;
     _none.frame = CGRectMake(0, 0, bounds.size.width, MAX(0, CGRectGetMinY(bar) - CGRectGetMinY(bounds)));
 }
@@ -319,11 +341,11 @@ static UIView *dress(UIView *host, const void *pane) {
     CGFloat covered = !hiding && CGRectGetMaxY(frame) >= CGRectGetMaxY(visible) - 1 ? MAX(0, CGRectGetMaxY(visible) - CGRectGetMinY(frame)) : 0;
     if (covered == _keyboardTop) return;
     _keyboardTop = covered;
+    [self updateSettingsInsets];
     UIViewAnimationOptions curve = [note.userInfo[UIKeyboardAnimationCurveUserInfoKey] unsignedIntegerValue] << 16;
     [UIView animateWithDuration:[note.userInfo[UIKeyboardAnimationDurationUserInfoKey] doubleValue] delay:0
                         options:curve | UIViewAnimationOptionBeginFromCurrentState | UIViewAnimationOptionAllowUserInteraction
                      animations:^{ [self placeSearch]; } completion:nil];
-    [self updateSettingsInsets];
 }
 
 - (void)updateSettingsInsets {
@@ -333,9 +355,11 @@ static UIView *dress(UIView *host, const void *pane) {
     SGHideRestartBar(self.owner, self.active);   // the search field and the keyboard take its place
     _barsRoom = SGBarBottomInsetForView(table, &_floatingRoom);
     UITableView *results = self.tableView;
+    BOOL above = self.owner.fieldOnTop;
     if (self.active) {
         CGRect page = [table convertRect:table.bounds toView:results.superview];
-        results.frame = UIEdgeInsetsInsetRect(page, UIEdgeInsetsMake(table.adjustedContentInset.top, 0, 0, 0));
+        CGFloat from = above ? [self searchTopIn:results.superview] - CGRectGetMinY(page) : table.adjustedContentInset.top;
+        results.frame = UIEdgeInsetsInsetRect(page, UIEdgeInsetsMake(from, 0, 0, 0));
         SGFitPageColumn(self);
         results.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentAlways;
         table = results;
@@ -343,8 +367,10 @@ static UIView *dress(UIView *host, const void *pane) {
     SGPlaceRestartBar(table, _floatingRoom);
     UIEdgeInsets inset = table.contentInset;
     // Less what the system adds: the safe area, and the keyboard while it is up.
-    CGFloat bottom = MAX(0, [self liftOver:_barsRoom] + kBarHeight + kBarGap - (table.adjustedContentInset.bottom - inset.bottom));
-    if (inset.bottom == bottom) return;
+    CGFloat bottom = MAX(0, [self liftOver:_barsRoom] + (above ? 0 : kBarHeight + kBarGap) - (table.adjustedContentInset.bottom - inset.bottom));
+    CGFloat top = above && self.active ? kBarHeight + kBarGap : inset.top;
+    if (inset.bottom == bottom && inset.top == top) return;
+    inset.top = top;
     inset.bottom = bottom;
     table.contentInset = inset;
     table.verticalScrollIndicatorInsets = inset;
@@ -473,7 +499,7 @@ static UIView *dress(UIView *host, const void *pane) {
 - (void)showResults {
     _reloadScheduled = NO;
     _reloadToken++;
-    BOOL newQuery = ![(_shownQuery ?: @"") isEqualToString:_query ?: @""];
+    BOOL newQuery = (self.owner.fieldOnTop && !_shownQuery) || ![(_shownQuery ?: @"") isEqualToString:_query ?: @""];
     _shownQuery = [_query copy];
     NSArray<SGSettingsHit *> *nextHits;
     NSArray<SGSettingsHit *> *nextRecents;
