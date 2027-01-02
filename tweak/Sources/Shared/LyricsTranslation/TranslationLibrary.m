@@ -1,4 +1,5 @@
 #import "TranslationLibrary.h"
+#import "Shared/LyricsTranslation/SGStorageErrorText.h"
 #import "Core/SGCore.h"
 #import "Core/SGGlass.h"
 #import "Settings/SGPage.h"
@@ -48,7 +49,7 @@ typedef NS_ENUM(NSInteger, SGLibraryAction) {
     [self presentViewController:controller animated:YES completion:nil];
 }
 - (void)message:(NSString *)message {
-    UIAlertController *alert = [UIAlertController alertControllerWithTitle:self.title message:message preferredStyle:UIAlertControllerStyleAlert];
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:self.title message:SGStorageErrorText(message) preferredStyle:UIAlertControllerStyleAlert];
     [alert addAction:[UIAlertAction actionWithTitle:SGL(@"common.ok", @"OK") style:UIAlertActionStyleCancel handler:nil]];
     [self show:alert];
 }
@@ -236,7 +237,7 @@ typedef NS_ENUM(NSInteger, SGLibraryAction) {
                 SGSavedImport(url, replace.boolValue, NO, ^(NSDictionary *report, NSError *failure) {
                     NSString *result = [NSString stringWithFormat:SGL(@"settings.translation.library.importresult", @"%lu of %lu records committed.%@"),
                         [report[@"completed"] unsignedLongValue], (unsigned long)[report[@"records"] count],
-                        failure ? [@"\n" stringByAppendingString:failure.localizedDescription] : @""];
+                        failure ? [@"\n" stringByAppendingString:SGStorageErrorText(failure.localizedDescription)] : @""];
                     [self message:result]; [self reload];
                 });
             }]];

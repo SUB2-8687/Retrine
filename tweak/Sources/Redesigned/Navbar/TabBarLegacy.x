@@ -13,6 +13,10 @@
 #import "Redesigned/Kit/SGRTokens.h"
 #import <UIKit/UIGestureRecognizerSubclass.h>
 
+// The gap between a tab's icon and its name. A configuration's image padding is 0 until set, which stood the 10 pt name
+// right under the icon.
+static const CGFloat SGRLegacyTabImagePadding = 6;
+
 @class SGRLegacyTabButton;
 @interface SGRLegacyPlatterView ()
 - (void)track:(CGPoint)point;
@@ -401,6 +405,7 @@
                 config = [UIButtonConfiguration plainButtonConfiguration];
                 config.image = image;
                 config.imagePlacement = NSDirectionalRectEdgeTop;
+                config.imagePadding = SGRLegacyTabImagePadding;
                 config.baseForegroundColor = color;
                 if (item.title.length) {
                     UIFont *font = [UIFont systemFontOfSize:10 weight:UIFontWeightSemibold];

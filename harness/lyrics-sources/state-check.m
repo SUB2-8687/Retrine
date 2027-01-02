@@ -355,6 +355,7 @@ NSNotificationName const SGImportedLRCDidChangeNotification = @"harness.imported
 @implementation SGModRow
 @end
 NSString *SGL(NSString *key, NSString *english) { return english; }
+NSString *SGLanguage(void) { return @"en"; }
 // Older comparison trees do not define this helper in SongMatch.m.
 __attribute__((weak)) NSString *SGLyricsLeadArtist(NSString *artist) { return artist; }
 static BOOL sg_testTranslations;

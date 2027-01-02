@@ -3,6 +3,7 @@
 #import "WordStudy.h"
 #import "Shared/LyricsSources/LyricsSources.h"
 #import "Redesigned/Kit/SGRTokens.h"
+#import "Shared/LyricsSources/SGCreditDisplay.h"
 
 static const CGFloat kDimScale = 0.98;
 static const NSTimeInterval kPlacementSeconds = 0.9, kCascadeStepSeconds = 0.05, kCascadeMaxSeconds = 0.3;
@@ -477,7 +478,7 @@ static NSString *breakName(NSInteger line, NSArray<SGKaraokeLine *> *lines) {
 - (void)creditTo:(NSString *)source {
     _creditSource = source;
     BOOL shown = source.length && (_crediting || SGLyricsCreditRequired(source));
-    NSString *text = shown ? [NSString stringWithFormat:SGL(@"settings.lyrics.credit.from", @"Lyrics from %@"), source] : nil;
+    NSString *text = shown ? [NSString stringWithFormat:SGL(@"settings.lyrics.credit.from", @"Lyrics from %@"), SGLyricsCreditDisplay(source)] : nil;
     _creditLinks = shown ? SGLyricsCreditLinks(source) : nil;
     _credit.accessibilityTraits = _creditLinks.count ? UIAccessibilityTraitLink : UIAccessibilityTraitStaticText;
     if (text == _credit.text || [text isEqualToString:_credit.text]) return;

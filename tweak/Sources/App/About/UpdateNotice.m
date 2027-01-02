@@ -220,7 +220,7 @@ static UIView *changeCard(void) {
 - (void)update {
     [self dismissViewControllerAnimated:YES completion:^{
         UIViewController *top = SGTopController();
-        if (top.viewIfLoaded.window && !top.presentedViewController) SGShowPage(top, SGUpdatePage());
+        if (top.viewIfLoaded.window && !top.presentedViewController) SGShowPageBuilt(top, ^UIViewController *{ return SGUpdatePage(); });
     }];
 }
 @end

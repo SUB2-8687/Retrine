@@ -12,6 +12,7 @@
 #import "Core/SGDataRoot.h"
 #import "Settings/SGPageStyle.h"
 #import "Settings/SGModPage.h"
+#import "Settings/SGPage.h"
 #import "About.h"
 #import "ReportFolder.h"
 #import "SGBugTrimPage.h"
@@ -822,9 +823,11 @@ enum {
         if (!page->_deleted) [self.navigationController popToViewController:page animated:YES];
         return;
     }
-    SGReportPage *page = [[SGReportPage alloc] initWithReport:identifier];
-    [page applyMeta:entry[@"meta"]];
-    [self.navigationController pushViewController:page animated:YES];
+    SGPushPageBuilt(self.navigationController, ^UIViewController *{
+        SGReportPage *page = [[SGReportPage alloc] initWithReport:identifier];
+        [page applyMeta:entry[@"meta"]];
+        return page;
+    });
 }
 
 // ---- the table ----

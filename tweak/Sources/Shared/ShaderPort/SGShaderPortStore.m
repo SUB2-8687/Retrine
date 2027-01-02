@@ -547,10 +547,10 @@ static SGPortShader *nativeCard(NSString *identifier, NSString *title) {
 
 static NSArray<SGPortShader *> *builtins(void) {
     static NSArray *shaders;
+    static SGPortShader *card;
     static dispatch_once_t once;
     dispatch_once(&once, ^{
-        SGPortShader *card = [SGPortShader new];
-        card.name = SGL(@"clover.library.lyrics", @"Synced lyrics (built-in)");
+        card = [SGPortShader new];
         card.identifier = @"builtin:lyrics";
         card.spot = SGShaderPortSpotLockScreen;
         card.lockStyle = @{};
@@ -561,6 +561,10 @@ static NSArray<SGPortShader *> *builtins(void) {
                     nativeCard(@"Duotone", SGL(@"settings.clover.duotone", @"Duotone")),
                     nativeCard(@"Newspaper", SGL(@"settings.clover.newspaper", @"Newspaper"))];
     });
+    // Named in the language the mod has now, every time: the card is in the cached library too, which a language
+    // change does not scan again.
+    NSString *name = SGL(@"clover.library.lyrics", @"Synced lyrics (built-in)");
+    if (![card.name isEqualToString:name]) card.name = name;
     return shaders;
 }
 
@@ -677,7 +681,8 @@ static NSArray<SGPortShader *> *loadedLibrary(void) {
 }
 
 NSArray<SGPortShader *> *SGShaderPortLibrary(void) {
-    return loadedLibrary() ?: builtins();
+    NSArray<SGPortShader *> *builtin = builtins();  // keeps the built-in card's name in the current language
+    return loadedLibrary() ?: builtin;
 }
 
 BOOL SGShaderPortLibraryLoading(void) {

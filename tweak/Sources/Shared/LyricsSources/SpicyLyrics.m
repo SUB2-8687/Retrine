@@ -359,14 +359,14 @@ NSTimeInterval SGSpicyLyricsWait(NSHTTPURLResponse *reply, NSDate *now) {
 
 // What a refusal's error code means, short enough for the source's row.
 static NSString *refusalReason(NSString *code) {
-    if ([code isEqualToString:@"origin_not_allowed"] || [code isEqualToString:@"origins_not_configured"]) return @"Key rejected: allow No origin header";
-    if ([code isEqualToString:@"application_paused"]) return @"Key rejected: paused";
-    if ([code isEqualToString:@"key_revoked"]) return @"Key rejected: revoked";
-    if ([code isEqualToString:@"key_not_found"] || [code isEqualToString:@"key_malformed"] || [code isEqualToString:@"malformed_authorization"]) return @"Key rejected: not found";
+    if ([code isEqualToString:@"origin_not_allowed"] || [code isEqualToString:@"origins_not_configured"]) return SGL(@"settings.lyricssources.spicy.status.no_origin", @"Key rejected: allow No origin header");
+    if ([code isEqualToString:@"application_paused"]) return SGL(@"settings.lyricssources.spicy.status.paused", @"Key rejected: paused");
+    if ([code isEqualToString:@"key_revoked"]) return SGL(@"settings.lyricssources.spicy.status.revoked", @"Key rejected: revoked");
+    if ([code isEqualToString:@"key_not_found"] || [code isEqualToString:@"key_malformed"] || [code isEqualToString:@"malformed_authorization"]) return SGL(@"settings.lyricssources.spicy.status.not_found", @"Key rejected: not found");
     for (NSString *word in @[@"suspended", @"disabled", @"deleted"]) {
-        if ([code containsString:word]) return @"Key rejected: disabled";
+        if ([code containsString:word]) return SGL(@"settings.lyricssources.spicy.status.disabled", @"Key rejected: disabled");
     }
-    return @"Key rejected";
+    return SGL(@"settings.lyricssources.spicy.status.refused", @"Key rejected");
 }
 
 NSString *SGSpicyLyricsStatus(void) {

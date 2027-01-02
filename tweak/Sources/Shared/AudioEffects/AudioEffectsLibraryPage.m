@@ -75,6 +75,18 @@ static UITableViewCell *actionCell(UITableView *table, NSString *title, NSString
 
 // A page of this file whose section 0 is the effect's error: one red row while there is one, nothing
 // otherwise, the row coming and going without the page reloading.
+// AudioEffectsFiles.m reports these in English; they are worded in the app language where they are shown.
+static NSString *fileErrorText(NSString *message) {
+    if (!message) return message;
+    NSDictionary<NSString *, NSString *> *texts = @{
+        @"Choose a regular text file of at most 1 MiB.":
+            SGL(@"settings.audioeffects.library.error.regular_file", @"Choose a regular text file of at most 1 MiB."),
+        @"The audio effects library is unavailable.":
+            SGL(@"settings.audioeffects.library.error.unavailable", @"The audio effects library is unavailable."),
+    };
+    return texts[message] ?: message;
+}
+
 @interface SGDSPErrorPage : SGPage
 @property (nonatomic, copy) NSString *errorKey;
 @end
@@ -291,7 +303,7 @@ static UITableViewCell *actionCell(UITableView *table, NSString *title, NSString
         dispatch_async(dispatch_get_main_queue(), ^{
             if (!name) {
                 SGDSPAfterImportDialog(self, picker, ^{
-                    if (current()) SGPresentInformation(self, SGL(@"settings.audioeffects.library.importerror.title", @"Could Not Import the File"), error.localizedDescription);
+                    if (current()) SGPresentInformation(self, SGL(@"settings.audioeffects.library.importerror.title", @"Could Not Import the File"), fileErrorText(error.localizedDescription));
                 });
                 return;
             }

@@ -26,6 +26,7 @@
 #import <CoreText/CoreText.h>
 #import <math.h>
 #import <stdatomic.h>
+#import "Shared/LyricsSources/SGCreditDisplay.h"
 
 NSNotificationName const SGLyricsPiPDidChangeNotification = @"spotifyglass.lyrics.pip.didChange";
 static const double kPiPClockDriftSeconds = 0.05;
@@ -1164,7 +1165,7 @@ static NSArray *stylePreferences(void) {
     }
     if (!links.count) return;
     // Return to Spotify first; never launch an uploader's URL merely because PiP was restored.
-    UIAlertController *alert = [UIAlertController alertControllerWithTitle:credit message:nil preferredStyle:UIAlertControllerStyleAlert];
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:SGLyricsCreditDisplay(credit) message:nil preferredStyle:UIAlertControllerStyleAlert];
     __weak UIWindow *window = _window;
     [alert addAction:[UIAlertAction actionWithTitle:SGL(@"settings.lyrics.pip.credit_links", @"View source credits")
         style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {

@@ -697,6 +697,13 @@ static void showModSettings(UIViewController *owner) {
             source = stack[stack.count - 2];
         page.searchOrigin = settingsListIn(source, NSClassFromString(@"_TtC21Browse_BrowsePageImpl24BrowsePageViewController"));
     }
+    // Rebuilt after a language change; the fresh page still knows the Browse page it was opened over.
+    __weak UIViewController *origin = page.searchOrigin;
+    SGSetPageRebuild(page, ^UIViewController *{
+        SGRootSettingsPage *fresh = modSettingsPage();
+        fresh.searchOrigin = origin;
+        return fresh;
+    });
     SGShowPage(owner, page);
     UINavigationController *sheet = page.navigationController;
     if (page.searchOrigin && sheet && sheet != owner.navigationController) {

@@ -1,6 +1,7 @@
 #import "SGRKaraokeViewPrivate.h"
 #import "LyricsText.h"
 #import "TranslationStatusView.h"
+#import "Shared/LyricsTranslation/SGStorageErrorText.h"
 #import "Shared/LyricsSources/LyricsSources.h"
 #import "Shared/Lyrics/KaraokeTiming.h"
 #import "Settings/SGPageStyle.h"
@@ -195,7 +196,7 @@ static NSArray<SGKaraokeLine *> *withoutMade(NSArray<SGKaraokeLine *> *lines) {
     SGLyricsDeleteTranslationWithCompletion(track, language, ^(NSError *error) {
         if (error) {
             UIAlertController *alert = [UIAlertController alertControllerWithTitle:SGL(@"settings.lyricstools.menu.translation.remove", @"Remove Translation")
-                message:error.localizedDescription preferredStyle:UIAlertControllerStyleAlert];
+                message:SGStorageErrorText(error.localizedDescription) preferredStyle:UIAlertControllerStyleAlert];
             [alert addAction:[UIAlertAction actionWithTitle:SGL(@"common.ok", @"OK") style:UIAlertActionStyleCancel handler:nil]];
             SGPresentDark(alert);
             [SGTopController() presentViewController:alert animated:YES completion:nil];

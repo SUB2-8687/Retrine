@@ -599,6 +599,7 @@ static UIView *dress(UIView *host, const void *pane) {
     UINavigationController *nav = owner.navigationController;
     if (nav ? nav.topViewController != owner : !owner.viewIfLoaded.window) return;
     UIViewController *page = hit.open ? hit.open() : nil;
+    if (page && hit.open) SGSetPageRebuild(page, hit.open);
     if (!page) {
         [owner revealRowTitled:hit.title identifier:hit.place.lastObject];
         return;

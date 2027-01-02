@@ -335,10 +335,14 @@ typedef NS_ENUM(NSInteger, SGNavbarSection) {
     } else if (path.section == SGNavbarSectionSplit && path.row) {
         if (path.row == 2) [self.navigationController pushViewController:SGTapActionsSettingsPage(SGNavbarShownTabs(), ^{ SGRefreshTabBar(); }) animated:YES];
     } else if (path.section == SGNavbarSectionSplit) {
-        SGSplitTabsPage *page = [SGSplitTabsPage new];
-        page.entries = _entries;
-        page.split = _split;
-        [self.navigationController pushViewController:page animated:YES];
+        NSArray *entries = _entries;
+        NSMutableArray *split = _split;
+        SGPushPageBuilt(self.navigationController, ^UIViewController *{
+            SGSplitTabsPage *page = [SGSplitTabsPage new];
+            page.entries = entries;
+            page.split = split;
+            return page;
+        });
     } else if (path.section == SGNavbarSectionReset) {
         [self reset];
     }

@@ -12,16 +12,24 @@
 // (docs/tweaks.md, Localization).
 #import <Foundation/Foundation.h>
 
-// 0 or absent: System; 1: English; 2: Korean; 3: Spanish; 4: Vietnamese; 5: Russian; 6: Simplified Chinese; 7: Czech; 8: Ukrainian; 9: Polish; 10: Italian; 11: Traditional Chinese; 12: German. Read once per launch.
+// 0 or absent: System; 1: English; 2: Korean. A selection is applied immediately.
 #define SGKeyLanguage @"spotifyglass.language"
 
 NSBundle *SGResourceBundle(void);
 
 // The English is a format argument, so clang checks a stringWithFormat: against it.
-NSString *SGL(NSString *key, NSString *english) NS_FORMAT_ARGUMENT(2);
+// Posted on the main queue after the selected localization tables have been reloaded.
+FOUNDATION_EXPORT NSNotificationName const SGLanguageDidChangeNotification;
 
-// The language the mod's screens are in this launch: an .lproj of the bundle's, or "en".
+NSString *SGL(NSString *key, NSString *english) NS_FORMAT_ARGUMENT(2);
+// Stores a language selection and reloads the translation tables. Returns NO when the selection was already active.
+BOOL SGSetLanguageChoice(NSInteger choice);
+
+// The language the mod's screens currently use: an .lproj of the bundle's, or "en".
 NSString *SGLanguage(void);
+NSLocale *SGLanguageLocale(void);
+NSString *SGLDuration(NSTimeInterval seconds, NSCalendarUnit units);
+NSString *SGLTimeSaved(NSTimeInterval seconds);
 NSArray<NSString *> *SGClassicModeTitles(void);
 // That language with the phone's region, for dates, numbers and lengths of time.
 NSLocale *SGLanguageLocale(void);

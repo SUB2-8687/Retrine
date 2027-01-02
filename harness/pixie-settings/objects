@@ -15,7 +15,7 @@ cc = ["xcrun", "--sdk", "iphonesimulator", "clang", "-target", platform.machine(
       "-isysroot", sdk, "-fobjc-arc", "-std=gnu11", "-g", *fixture_includes(out)]
 sources = ["UI/PixieManagerSettings.m", "UI/PixiePageController.m", "UI/Localization.m",
            "UI/ArtistDownloadComponents.m", "Library/OfflineLibraryUI.m", "Library/OfflineLibraryChrome.m",
-           "Library/OfflineLibraryProgress.m", "UI/RetrineLook.m"]
+           "Library/OfflineLibraryProgress.m", "UI/RetrineLook.m", "UI/RetrineStyle.m"]
 subprocess.run([*cc, "-dynamiclib", *(pixie / "src" / name for name in sources), pixie / "tests/admitted_host.c",
                 here / "pixie-stubs.m", "-framework", "UIKit", "-framework", "QuartzCore", "-framework", "CoreGraphics",
                 "-framework", "Foundation", "-o", out / "ModSettingsHarness.app/pixie.dylib"], check=True)

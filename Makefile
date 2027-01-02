@@ -30,6 +30,8 @@ NO_PLUGINS ?= 0
 NO_PLUGINS_ARG := $(if $(filter 1,$(NO_PLUGINS)),--no-plugins,)
 ICON_PACK ?=
 ICON_PACK_ARG := $(if $(ICON_PACK),--icon-pack "$(ICON_PACK)",)
+STRIP_LANGUAGES ?= 0
+STRIP_LANGUAGES_ARG := $(if $(filter 1,$(STRIP_LANGUAGES)),--strip-languages,)
 
 # A local install is renamed and re-iconed so it is told apart from the released app on the home
 # screen.
@@ -38,11 +40,11 @@ DEV_ICON ?= docs/icon.png
 
 .PHONY: build release install quick trees session log flags check check-harnesses
 build:    ## FLEX + glass IPA into out/
-	./scripts/pipeline.sh $${IPA:+"$$IPA"} $(PIXIE_ARG) $(NO_PLUGINS_ARG) $(ICON_PACK_ARG)
+	./scripts/pipeline.sh $${IPA:+"$$IPA"} $(PIXIE_ARG) $(NO_PLUGINS_ARG) $(ICON_PACK_ARG) $(STRIP_LANGUAGES_ARG)
 release:  ## Pixie IPA by default (PIXIE=0 to exclude), no FLEX; PREBUILT=<kit dir> assembles from a prebuilt kit (Linux too)
-	./scripts/pipeline.sh $${IPA:+"$$IPA"} --no-flex $(PIXIE_ARG) $(NO_PLUGINS_ARG) $(ICON_PACK_ARG) $${PREBUILT:+--prebuilt "$$PREBUILT"}
+	./scripts/pipeline.sh $${IPA:+"$$IPA"} --no-flex $(PIXIE_ARG) $(NO_PLUGINS_ARG) $(ICON_PACK_ARG) $(STRIP_LANGUAGES_ARG) $${PREBUILT:+--prebuilt "$$PREBUILT"}
 install:  ## build, sign with your certificate, push to the phone on USB (FLEX=1 to take FLEX too)
-	./scripts/pipeline.sh $${IPA:+"$$IPA"} --install $(FLEX_ARG) $(PIXIE_ARG) $(NO_PLUGINS_ARG) $(ICON_PACK_ARG) --name "$(DEV_NAME)" --icon "$(DEV_ICON)" -o out/spoti.dev.ipa
+	./scripts/pipeline.sh $${IPA:+"$$IPA"} --install $(FLEX_ARG) $(PIXIE_ARG) $(NO_PLUGINS_ARG) $(ICON_PACK_ARG) $(STRIP_LANGUAGES_ARG) --name "$(DEV_NAME)" --icon "$(DEV_ICON)" -o out/spoti.dev.ipa
 quick:    ## a tweak-only change into the app the last build made: rebuild, sign, install in seconds
 	./scripts/quick.sh
 check:    ## source checks and SDK compatibility

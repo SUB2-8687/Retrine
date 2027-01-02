@@ -1,4 +1,5 @@
 #import "Core/SGCore.h"
+#import "Core/SGLocalize.h"
 #import "Settings/SGPageStyle.h"
 #import "About.h"
 #import "App/Onboarding/Onboarding.h"
@@ -117,9 +118,16 @@ static void confirmClearKeychain(void) {
     [SGTopController() presentViewController:alert animated:YES completion:nil];
 }
 
-static void showStorageAction(SGModPage *page, NSString *title) {
-    [page revealRowTitled:title];
-    SGShowPage(SGTopController(), page);
+// The page is built by a block the language switch can run again, so it is rebuilt in the new language while it is
+// open. The row is lit only the first time the page is built.
+static void showStorageAction(UIViewController *(^build)(void), NSString *title) {
+    __block BOOL first = YES;
+    SGShowPageBuilt(SGTopController(), ^UIViewController *{
+        UIViewController *page = build();
+        if (first) [(SGModPage *)page revealRowTitled:title];
+        first = NO;
+        return page;
+    });
 }
 
 static NSString *artistLogoUsage(void) {
@@ -248,15 +256,17 @@ SGModPage *SGStoragePage(void) {
     }), SGActionStyleErase);
     SGModRow *cacheLimit = SGNeedsRestart(SGSwitchRow(SGL(@"settings.mod.storage.limit", @"Show cache size limit"), nil, SGKeyShowCacheLimit));
     SGModRow *storage = SGActionRow(SGL(@"settings.mod.storage.open", @"Open Spotify storage settings"), nil, ^{
+        // App/StorageSettings.x sets the page this opens in Retrine's type from its first frame.
+        [NSNotificationCenter.defaultCenter postNotificationName:@"SGStoragePageRequested" object:nil];
         SGOpenSpotifyURI([NSURL URLWithString:@"spotify:config:storage"]);
     });
     storage.searchIdentifier = @"action.spotifyStorage";
     SGModRow *lyrics = SGDeleteSavedLyricsRow(^{
-        showStorageAction((SGModPage *)SGLyricsSettingsPage(), SGL(@"settings.lyrics.offline.delete", @"Delete saved lyrics"));
+        showStorageAction(^UIViewController *{ return SGLyricsSettingsPage(); }, SGL(@"settings.lyrics.offline.delete", @"Delete saved lyrics"));
     });
     NSString *erase = SGL(@"settings.stats.action.erase", @"Erase listening history");
     SGModRow *history = SGEraseRow(erase, nil, ^{
-        showStorageAction((SGModPage *)SGListeningStatsPage(), erase);
+        showStorageAction(^UIViewController *{ return SGListeningStatsPage(); }, erase);
     });
     return [[SGModPage alloc] initWithTitle:SGL(@"settings.mod.storage.title", @"Storage") intro:nil sections:@[
         SGNotedSection(@"Spotify", @[cacheLimit, storage],
@@ -278,18 +288,21 @@ UIViewController *SGAboutPage(void) {
     SGModRow *language = SGChoiceRow(SGL(@"settings.mod.language.title", @"Language"), nil, SGKeyLanguage,
         @[SGL(@"settings.mod.language.system", @"System"),
           SGL(@"settings.mod.language.english", @"English"),
-          SGL(@"settings.mod.language.korean", @"한국어"),
-          SGL(@"settings.mod.language.spanish", @"Español"),
-          SGL(@"settings.mod.language.vietnamese", @"Tiếng Việt"),
-          SGL(@"settings.mod.language.russian", @"Русский"),
-          SGL(@"settings.mod.language.chinese", @"简体中文"),
-          SGL(@"settings.mod.language.czech", @"Čeština"),
-          SGL(@"settings.mod.language.ukrainian", @"Українська"),
-          SGL(@"settings.mod.language.polish", @"Polski"),
-          SGL(@"settings.mod.language.italian", @"Italiano"),
-          SGL(@"settings.mod.language.chinese_traditional", @"繁體中文"),
-          SGL(@"settings.mod.language.german", @"Deutsch")], 0);
-    language.needsRestart = YES;
+          SGL(@"settings.mod.language.korean", @"한국어")], 0);
+    language.choiceFooter = SGL(@"settings.mod.language.footer", @"When you change the language, it takes effect immediately. You do not need to restart the app.");
+    language.appliesAtOnce = YES;   // applied as it is picked: the restart bar does not come up for it
+    __block BOOL languageChanged = NO;
+    language.chosen = ^(NSInteger index) { languageChanged = SGSetLanguageChoice(index); };
+    language.chosenAfterDismiss = ^(NSInteger index) {
+        if (!languageChanged) return;
+        SGModPage *aboutPage = owner;
+        UINavigationController *navigation = aboutPage.navigationController;
+        if (!navigation) return;
+        // The choice is already stored and SGLocalize has loaded its new table. Every page on the stack that
+        // knows how it was built (the settings root, About and each page between or after them) is built again
+        // in the new language, in place and without animation, so no screen waits for a restart.
+        SGRebuildPagesForLanguage(navigation);
+    };
     SGModRow *reset = SGWithSymbol(SGEraseRow(SGL(@"settings.mod.reset.title", @"Reset all settings"), nil, ^{ confirmReset(); }), @"trash");
     // Reset all removes the settings; the keys live in the Keychain, which it leaves alone, so this takes them.
     SGModRow *clearKeys = SGEraseRow(SGL(@"settings.mod.keychain.delete.title", @"Delete saved keys"),
@@ -316,7 +329,7 @@ UIViewController *SGAboutPage(void) {
         SGStatRow(@"Spotify", ^NSString *{ return spotify; }), nil];
     SGModRow *signedUntil = SGSigningExpiryRow();
     if (signedUntil) [build addObject:signedUntil];
-    SGModPage *page = [[SGModPage alloc] initWithTitle:SGL(@"settings.mod.title", @"Mod") intro:nil sections:@[
+    SGModPage *page = [[SGModPage alloc] initWithTitle:SGL(@"settings.main.about", @"About") intro:nil sections:@[
         SGSection(nil, build),
         SGSection(nil, links),
         SGNotedSection(nil, @[language], language.choiceFooter),

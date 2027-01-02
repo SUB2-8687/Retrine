@@ -5,6 +5,7 @@
 #import "Shared/LocalFiles/LocalFiles.h"
 #import "Settings/SGPageStyle.h"
 #import "Headers/SPTPlayer.h"
+#import "SGCreditDisplay.h"
 
 static NSMutableDictionary<NSString *, NSString *> *sg_credits;
 static SGLyricsRecency sg_creditOrder;
@@ -127,7 +128,7 @@ void SGLyricsForgetCredit(NSString *trackID) {
     NSMutableArray<UIAction *> *actions = [NSMutableArray array];
     for (SGLyricsLink *link in self.links) {
         NSURL *url = link.url;
-        [actions addObject:[UIAction actionWithTitle:link.title image:nil identifier:nil handler:^(UIAction *action) {
+        [actions addObject:[UIAction actionWithTitle:SGLyricsCreditLinkDisplay(link.title) image:nil identifier:nil handler:^(UIAction *action) {
             [UIApplication.sharedApplication openURL:url options:@{} completionHandler:nil];
         }]];
     }

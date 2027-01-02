@@ -653,12 +653,12 @@ static NSString *statusLine(void) {
         return;
     }
     if (path.section == 0 && path.row > 0) {
-        [self.navigationController pushViewController:self.sg_searchPageRows[path.row-1].page() animated:YES];
+        SGPushPageBuilt(self.navigationController, self.sg_searchPageRows[path.row-1].page);
         return;
     }
     SGDSPRow *row = [self rowAt:path];
     if (!row) return;
-    if (row.kind == SGDSPRowPage) [self.navigationController pushViewController:row.page() animated:YES];
+    if (row.kind == SGDSPRowPage) SGPushPageBuilt(self.navigationController, row.page);
 }
 
 - (BOOL)tableView:(UITableView *)table shouldHighlightRowAtIndexPath:(NSIndexPath *)path {

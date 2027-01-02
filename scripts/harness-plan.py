@@ -232,6 +232,7 @@ HARNESSES = [
      "builders": ["harness/mod-settings/build.sh"],
      "inputs": ["NativeDownloads/tools/settings_fixture.py", "NativeDownloads/src/UI/PixieManagerSettings.m",
                 "NativeDownloads/src/UI/PixiePageController.m", "NativeDownloads/src/UI/RetrineLook.m",
+                "NativeDownloads/src/UI/RetrineStyle.m",
                 "NativeDownloads/src/UI/Localization.m", "NativeDownloads/src/UI/ArtistDownloadComponents.m",
                 "NativeDownloads/src/Library/OfflineLibraryUI.m", "NativeDownloads/src/Library/OfflineLibraryChrome.m",
                 "NativeDownloads/src/Library/OfflineLibraryProgress.m"],

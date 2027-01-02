@@ -841,7 +841,7 @@ static void deleteFamily(NSDictionary *target, dispatch_block_t done) {
     } else if (path.section == SGFontFree && path.row < (NSInteger)_free.count) {
         chooseFont(SGAppFontLibrary, _free[(NSUInteger)path.row].identifier);
     } else if (path.section == SGFontFree) {
-        SGShowPage(self, self.sg_searchPageRows.firstObject.page());
+        SGShowPageBuilt(self, self.sg_searchPageRows.firstObject.page);
         return;
     } else if (path.row == 0 && _displayedImport) {
         chooseFont(SGAppFontCustom, nil);

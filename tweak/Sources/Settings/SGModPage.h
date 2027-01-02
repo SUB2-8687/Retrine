@@ -85,6 +85,8 @@ typedef NS_ENUM(NSInteger, SGActionStyle) {
 @property (nonatomic, copy) UIImage *(^choiceThumbnail)(NSUInteger index);
 @property (nonatomic, copy) NSString *choiceFooter;   // under a choice row's list
 @property (nonatomic, copy) void (^chosen)(NSInteger index);
+// Runs after the choice page has popped and its parent is visible again.
+@property (nonatomic, copy) void (^chosenAfterDismiss)(NSInteger index);
 // A slider row's (SGSliderRow): its range and step, and the blocks that read its number, store one and
 // write one out.
 @property (nonatomic) double minimum, maximum, step;
@@ -190,12 +192,12 @@ SGModRow *SGKillRow(NSString *title, NSString *key);   // forces a flag Spotify 
 SGModRow *SGShownFlagRow(NSString *title, NSString *key);
 SGModRow *SGStatRow(NSString *title, NSString *(^value)(void));
 SGModRow *SGActionRow(NSString *title, NSString *subtitle, void (^action)(void));
+SGModRow *SGExplainRow(SGModRow *row, NSString *title, NSString *(^text)(void));
 SGModRow *SGEraseRow(NSString *title, NSString *subtitle, void (^action)(void));
 SGModRow *SGWithStyle(SGModRow *row, SGActionStyle style);
 // Red, with a warning symbol: something is wrong and tapping the row says what to do about it.
 SGModRow *SGWarningRow(NSString *title, NSString *subtitle, void (^action)(void));
 // A tap on `row` reads `text` out in a popover, in place of an action of its own.
-SGModRow *SGExplainRow(SGModRow *row, NSString *title, NSString *(^text)(void));
 SGModRow *SGPageRow(NSString *title, UIViewController *(^page)(void));
 // name of the current one out and opens a list of them, a checkmark against that one.
 SGModRow *SGChoiceRow(NSString *title, NSString *subtitle, NSString *key, NSArray<NSString *> *choices, NSInteger fallback);
