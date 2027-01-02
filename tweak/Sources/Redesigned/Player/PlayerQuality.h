@@ -1,19 +1,13 @@
 // The streaming quality menu on the redesigned player's audio quality badge (PlayerQualityMenu.x, #699/#709).
 #import <UIKit/UIKit.h>
 #import "Core/SGLocalize.h"
+#import "Shared/Player/AudioQualityRules.h"
 
 // Spotify's streaming quality setting, as its page stores it (seen on 9.1.90 and 9.2.10): 0 automatic, then the levels
 // of the file playing from low on. nil for a number that nothing is known of.
 static inline NSString *SGRQualitySettingName(NSInteger setting) {
-    switch (setting) {
-    case 0: return SGL(@"player.audio_quality.setting.automatic", @"Automatic");
-    case 1: return SGL(@"player.audio_quality.tier.low", @"Low");
-    case 2: return SGL(@"player.audio_quality.tier.normal", @"Normal");
-    case 3: return SGL(@"player.audio_quality.tier.high", @"High");
-    case 4: return SGL(@"player.audio_quality.tier.very_high", @"Very high");
-    case 5: return SGL(@"player.audio_quality.tier.lossless", @"Lossless");
-    default: return nil;
-    }
+    if (!setting) return SGL(@"player.audio_quality.setting.automatic", @"Automatic");
+    return setting <= 5 ? SGAudioTierName(SGAudioTierForBitrateLevel(setting)) : nil;
 }
 
 // What the menu offers. `account` is the account's "audio-quality", by which Spotify's page locks Very High. Lossless is only
@@ -24,6 +18,11 @@ static inline NSArray<NSNumber *> *SGRQualityChoices(NSString *account, NSIntege
         if (stored == more || (more == 4 && account.integerValue >= 1)) [choices addObject:@(more)];
     }
     return choices;
+}
+
+typedef struct { BOOL known, online, cellular; } SGRQualityConnection;
+static inline BOOL SGRQualityUsesConnection(SGRQualityConnection current, BOOL offeredCellular) {
+    return current.known && current.online && current.cellular == offeredCellular;
 }
 
 UIMenu *SGRQualityMenu(void);
@@ -37,10 +36,6 @@ void SGRQualityTakenUp(NSInteger setting);
 void SGRQualityStored(NSInteger setting, BOOL cellular);
 // The pick was for a connection that is no longer the one in use.
 void SGRQualityForgetPick(void);
-// No network: the song could not be loaded again, so the pick waits for the next one.
-void SGRQualityWaitForNext(void);
-// Watches for that while a pick waits (PlayerQualityMenu.x).
-void SGRQualityWatchConnection(BOOL on, BOOL cellular);
 // What it holds, answered on the main thread: the levels for the connection in use, and Spotify's page. Only the page, and why,
 // while Data Saver holds the level or Spotify plays on another device.
 void SGRQualityOffer(void (^answer)(NSArray<UIMenuElement *> *sections));

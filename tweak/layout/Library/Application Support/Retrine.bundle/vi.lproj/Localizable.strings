@@ -809,10 +809,13 @@
 
 "player.audio_quality.about_kbps" = "Khoảng %ld kbps";
 "player.audio_quality.accessibility" = "Chất lượng âm thanh, %@";
+"player.audio_quality.approx_kbps" = "≈%ld kbps";
 "player.audio_quality.badge.high" = "Chất lượng cao";
 "player.audio_quality.badge.low" = "Chất lượng thấp";
 "player.audio_quality.badge.normal" = "Chất lượng bình thường";
 "player.audio_quality.badge.very_high" = "Chất lượng cao nhất";
+"player.audio_quality.bitrate" = "Tốc độ bit";
+"player.audio_quality.bits" = "%ld-bit";
 "player.audio_quality.bits_rate" = "%ld-bit/%@";
 "player.audio_quality.footnote" = "Đang phát · Spotify %@";
 "player.audio_quality.hardware_rate" = "Đầu ra";
@@ -840,6 +843,11 @@
 "player.audio_quality.tier.normal" = "Bình thường";
 "player.audio_quality.tier.very_high" = "Rất cao";
 "player.audio_quality.title" = "Chất lượng âm thanh";
+"player.audio_quality.toast.changed.cellular" = "Chất lượng phát trực tuyến qua dữ liệu di động trong cài đặt Spotify hiện là %@.";
+"player.audio_quality.toast.changed.wifi" = "Chất lượng phát trực tuyến qua Wi-Fi trong cài đặt Spotify hiện là %@.";
+"player.audio_quality.toast.kept.cellular" = "Phát trực tuyến qua dữ liệu di động vẫn ở mức %@.";
+"player.audio_quality.toast.kept.title" = "Spotify đã giữ nguyên chất lượng";
+"player.audio_quality.toast.kept.wifi" = "Phát trực tuyến qua Wi-Fi vẫn ở mức %@.";
 "player.audio_quality.yes" = "Có";
 "player.automix.crossfading" = "Chuyển mờ";
 "player.automix.crossfading.accessibility" = "Đang chuyển mờ sang bài tiếp theo";

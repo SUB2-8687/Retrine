@@ -10,6 +10,7 @@ NSString *SGL(NSString *key, NSString *english) { return english; }
 NSString *SGURIString(id uri) { return uri; }
 BOOL SGPlayerPlaybackIsLocal(void) { return local; }
 BOOL SGPlayerPlaybackIsRemote(void) { return remote; }
+BOOL SGHoldStreamQuality(void) { return NO; }
 static void checkDetails(void) { invalidations++; }
 
 @interface LayoutUnit : UIView
@@ -120,6 +121,8 @@ int main(void) {
 
         // #699/#704/#709 streaming quality menu rules & touch constants.
         REQUIRE([SGRQualitySettingName(0) isEqual:@"Automatic"]);
+        REQUIRE([SGRQualitySettingName(1) isEqual:@"Low"]);
+        REQUIRE([SGRQualitySettingName(2) isEqual:@"Normal"]);
         REQUIRE([SGRQualitySettingName(3) isEqual:@"High"]);
         REQUIRE([SGRQualitySettingName(4) isEqual:@"Very high"]);
         REQUIRE([SGRQualitySettingName(5) isEqual:@"Lossless"]);
@@ -131,6 +134,18 @@ int main(void) {
         // Premium account (audio-quality >= 1): includes Very High; Lossless only when stored.
         REQUIRE([SGRQualityChoices(@"1", 3) isEqual:(@[@0, @1, @2, @3, @4])]);
         REQUIRE([SGRQualityChoices(@"1", 5) isEqual:(@[@0, @1, @2, @3, @4, @5])]);
+        for (NSNumber *connection in @[@NO, @YES]) {
+            BOOL offered = connection.boolValue;
+            SGRQualityConnection current = {0};
+            REQUIRE(!SGRQualityUsesConnection(current, offered));
+            current = (SGRQualityConnection){YES, YES, offered};
+            REQUIRE(SGRQualityUsesConnection(current, offered));
+            current.online = NO;
+            REQUIRE(!SGRQualityUsesConnection(current, offered));
+            current.online = YES;
+            current.cellular = !offered;
+            REQUIRE(!SGRQualityUsesConnection(current, offered));
+        }
         REQUIRE(SGRChipReach.bottom == 23 && SGRChipOverControls == 10);
 
         puts("PASS mutable quality report, duplicate, absent vs zero, remote handoff, inactive deferral and quality menu rules");

@@ -14,8 +14,8 @@
 //
 // The two looks word and place it differently. The native look's: Spotify's names of the tiers, a glyph before the
 // lossless ones only, centered on the times' middle, and details of rows (tier, sample rates, resampled, source). The
-// redesign's, as the Music app draws its own: a waveform before every tier, the Music app's words ("High Quality",
-// SGAudioTierBadgeName), its text on the times' baseline, and details as one summary (SGAudioTierRateText,
+// redesign's: a waveform before the bitrate or lossless rate (SGAudioTierShownRateText),
+// its text on the times' baseline, and details as one summary (SGAudioTierRateText,
 // SGAudioTierSummary, SGAudioTierFootnote) under the glyph and the tier.
 #import <UIKit/UIKit.h>
 #import "AudioQualityRules.h"
@@ -61,6 +61,8 @@ UIView *SGAudioQualityShownBadge(UIView *unitView);
 SGAudioTier SGAudioQualityCurrentTier(void);
 // Re-lays out open badges (e.g. when a pending "Next: …" pick changes).
 void SGAudioQualityRefresh(void);
+NSUInteger SGAudioQualityPickerRevision(void);
+void SGAudioQualityNotePicked(void);
 // Connects the redesigned badge to its quality menu, pending-next text, chorus-room check, and stack touch router.
 void SGAudioQualitySetRedesignedMenu(UIMenu *(*makeMenu)(void), NSString *(*nextText)(void),
                                      BOOL (*fitsBeside)(UIView *unit, CGFloat width, CGFloat room),

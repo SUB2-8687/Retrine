@@ -678,10 +678,13 @@
 
 "player.audio_quality.about_kbps" = "Etwa %ld kbit/s";
 "player.audio_quality.accessibility" = "Audioqualität, %@";
+"player.audio_quality.approx_kbps" = "≈%ld kbit/s";
 "player.audio_quality.badge.high" = "Hohe Qualität";
 "player.audio_quality.badge.low" = "Niedrige Qualität";
 "player.audio_quality.badge.normal" = "Normale Qualität";
 "player.audio_quality.badge.very_high" = "Höchste Qualität";
+"player.audio_quality.bitrate" = "Bitrate";
+"player.audio_quality.bits" = "%ld-Bit";
 "player.audio_quality.bits_rate" = "%ld-Bit/%@";
 "player.audio_quality.footnote" = "Aktuelle Wiedergabe · Spotify %@";
 "player.audio_quality.hardware_rate" = "Ausgabe";
@@ -719,6 +722,11 @@
 "player.audio_quality.tier.normal" = "Normal";
 "player.audio_quality.tier.very_high" = "Sehr hoch";
 "player.audio_quality.title" = "Audioqualität";
+"player.audio_quality.toast.changed.cellular" = "Die Streaming-Qualität über Mobilfunk in den Spotify-Einstellungen ist jetzt %@.";
+"player.audio_quality.toast.changed.wifi" = "Die Streaming-Qualität über WLAN in den Spotify-Einstellungen ist jetzt %@.";
+"player.audio_quality.toast.kept.cellular" = "Streaming über Mobilfunk bleibt bei %@.";
+"player.audio_quality.toast.kept.title" = "Spotify hat die Qualität beibehalten";
+"player.audio_quality.toast.kept.wifi" = "Streaming über WLAN bleibt bei %@.";
 "player.audio_quality.yes" = "Ja";
 
 "player.automix.crossfading" = "Überblenden";

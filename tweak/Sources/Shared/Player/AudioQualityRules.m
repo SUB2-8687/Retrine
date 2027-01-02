@@ -66,20 +66,37 @@ static const long kLowKbps = 24, kNormalKbps = 96, kHighKbps = 160, kVeryHighKbp
 static const long long kLosslessHz = 44100;
 static const long kLosslessBits = 16, kLossless24Bits = 24;
 
-NSString *SGAudioTierRateText(SGAudioTier tier, long long playingHz) {
-    long kbps = 0, bits = 0;
+static long bitrateOrDepth(SGAudioTier tier) {
     switch (tier) {
-        case SGAudioTierNone: return nil;
-        case SGAudioTierLow: kbps = kLowKbps; break;
-        case SGAudioTierNormal: kbps = kNormalKbps; break;
-        case SGAudioTierHigh: kbps = kHighKbps; break;
-        case SGAudioTierVeryHigh: kbps = kVeryHighKbps; break;
-        case SGAudioTierLossless: bits = kLosslessBits; break;
-        case SGAudioTierLossless24: bits = kLossless24Bits; break;
+        case SGAudioTierNone: return 0;
+        case SGAudioTierLow: return kLowKbps;
+        case SGAudioTierNormal: return kNormalKbps;
+        case SGAudioTierHigh: return kHighKbps;
+        case SGAudioTierVeryHigh: return kVeryHighKbps;
+        case SGAudioTierLossless: return kLosslessBits;
+        case SGAudioTierLossless24: return kLossless24Bits;
     }
-    if (kbps) return [NSString stringWithFormat:SGL(@"player.audio_quality.about_kbps", @"About %ld kbps"), kbps];
+    return 0;
+}
+
+NSString *SGAudioTierBitrateText(SGAudioTier tier) {
+    long value = bitrateOrDepth(tier);
+    if (!value) return nil;
+    NSString *format = SGAudioTierIsLossless(tier) ? SGL(@"player.audio_quality.bits", @"%ld-bit")
+                                                   : SGL(@"player.audio_quality.approx_kbps", @"≈%ld kbps");
+    return [NSString stringWithFormat:format, value];
+}
+
+NSString *SGAudioTierShownRateText(SGAudioTier tier, long long playingHz) {
+    return SGAudioTierIsLossless(tier) ? SGAudioTierRateText(tier, playingHz) : SGAudioTierBitrateText(tier);
+}
+
+NSString *SGAudioTierRateText(SGAudioTier tier, long long playingHz) {
+    long value = bitrateOrDepth(tier);
+    if (!value) return nil;
+    if (!SGAudioTierIsLossless(tier)) return [NSString stringWithFormat:SGL(@"player.audio_quality.about_kbps", @"About %ld kbps"), value];
     NSString *rate = SGAudioSampleRateText(playingHz > 0 ? playingHz : kLosslessHz);
-    return [NSString stringWithFormat:SGL(@"player.audio_quality.bits_rate", @"%ld-bit/%@"), bits, rate];
+    return [NSString stringWithFormat:SGL(@"player.audio_quality.bits_rate", @"%ld-bit/%@"), value, rate];
 }
 
 NSString *SGAudioTierSummary(SGAudioTier tier) {

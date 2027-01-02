@@ -8,6 +8,8 @@
 - (NSInteger)audioPlayBitrateNonMetered;
 - (void)setAudioPlayBitrate:(NSInteger)level;
 - (void)setAudioPlayBitrateNonMetered:(NSInteger)level;
+- (BOOL)audioAllowDowngrade;
+- (void)setAudioAllowDowngrade:(BOOL)on;
 - (BOOL)audioAutomix;
 - (void)setAudioAutomix:(BOOL)on;
 - (BOOL)audioCrossfade;

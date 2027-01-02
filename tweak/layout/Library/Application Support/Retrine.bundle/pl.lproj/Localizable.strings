@@ -506,10 +506,13 @@
 "menu.track_discover_hint" = "Otwórz ⋯ obok utworu na albumie lub playliście, aby wyświetlić tutaj jego opcje.";
 "player.audio_quality.about_kbps" = "Około %ld kbps";
 "player.audio_quality.accessibility" = "Jakość dźwięku, %@";
+"player.audio_quality.approx_kbps" = "≈%ld kbps";
 "player.audio_quality.badge.high" = "Wysoka jakość";
 "player.audio_quality.badge.low" = "Niska jakość";
 "player.audio_quality.badge.normal" = "Normalna jakość";
 "player.audio_quality.badge.very_high" = "Najwyższa jakość";
+"player.audio_quality.bitrate" = "Przepływność";
+"player.audio_quality.bits" = "%ld-bit";
 "player.audio_quality.bits_rate" = "%ld-bit/%@";
 "player.audio_quality.footnote" = "Teraz odtwarzane · Spotify %@";
 "player.audio_quality.hardware_rate" = "Wyjście";
@@ -537,6 +540,11 @@
 "player.audio_quality.tier.normal" = "Normalna";
 "player.audio_quality.tier.very_high" = "Bardzo wysoka";
 "player.audio_quality.title" = "Jakość dźwięku";
+"player.audio_quality.toast.changed.cellular" = "Jakość odtwarzania przez sieć komórkową w ustawieniach Spotify to teraz %@.";
+"player.audio_quality.toast.changed.wifi" = "Jakość odtwarzania przez Wi-Fi w ustawieniach Spotify to teraz %@.";
+"player.audio_quality.toast.kept.cellular" = "Odtwarzanie przez sieć komórkową pozostaje na poziomie %@.";
+"player.audio_quality.toast.kept.title" = "Spotify zachowało swoją jakość";
+"player.audio_quality.toast.kept.wifi" = "Odtwarzanie przez Wi-Fi pozostaje na poziomie %@.";
 "player.audio_quality.yes" = "Tak";
 "player.automix.crossfading" = "Płynne przejście";
 "player.automix.crossfading.accessibility" = "Płynne przejście do następnego utworu";

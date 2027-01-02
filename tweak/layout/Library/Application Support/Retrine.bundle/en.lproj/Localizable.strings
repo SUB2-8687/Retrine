@@ -717,10 +717,13 @@
 
 "player.audio_quality.about_kbps" = "About %ld kbps";
 "player.audio_quality.accessibility" = "Audio quality, %@";
+"player.audio_quality.approx_kbps" = "≈%ld kbps";
 "player.audio_quality.badge.high" = "High Quality";
 "player.audio_quality.badge.low" = "Low Quality";
 "player.audio_quality.badge.normal" = "Normal Quality";
 "player.audio_quality.badge.very_high" = "Highest Quality";
+"player.audio_quality.bitrate" = "Bitrate";
+"player.audio_quality.bits" = "%ld-bit";
 "player.audio_quality.bits_rate" = "%ld-bit/%@";
 "player.audio_quality.footnote" = "Playing now · Spotify %@";
 "player.audio_quality.hardware_rate" = "Output";
@@ -758,6 +761,11 @@
 "player.audio_quality.tier.normal" = "Normal";
 "player.audio_quality.tier.very_high" = "Very high";
 "player.audio_quality.title" = "Audio Quality";
+"player.audio_quality.toast.changed.cellular" = "Cellular streaming quality in Spotify's settings is now %@.";
+"player.audio_quality.toast.changed.wifi" = "Wi-Fi streaming quality in Spotify's settings is now %@.";
+"player.audio_quality.toast.kept.cellular" = "Cellular streaming stays at %@.";
+"player.audio_quality.toast.kept.title" = "Spotify kept its quality";
+"player.audio_quality.toast.kept.wifi" = "Wi-Fi streaming stays at %@.";
 "player.audio_quality.yes" = "Yes";
 
 "player.automix.crossfading" = "Crossfading";

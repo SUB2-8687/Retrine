@@ -66,6 +66,16 @@ int main(void) {
                    SGAudioTierBadgeName(tier), SGAudioTierRateText(tier, 0)]);
         }
         check([SGAudioTierRateText(SGAudioTierLossless24, 48000) isEqualToString:@"24-bit/48 kHz"], @"a lossless rate reported is the one read");
+        NSArray *bitrates = @[@"≈24 kbps", @"≈96 kbps", @"≈160 kbps", @"≈320 kbps", @"16-bit", @"24-bit"];
+        for (NSInteger level = 1; level <= 6; ++level) {
+            SGAudioTier tier = SGAudioTierForBitrateLevel(level);
+            NSString *rate = bitrates[level - 1];
+            check([SGAudioTierBitrateText(tier) isEqual:rate], rate);
+            if (level <= 4) check([SGAudioTierShownRateText(tier, 48000) isEqual:rate], rate);
+        }
+        check([SGAudioTierShownRateText(SGAudioTierLossless, 0) isEqual:@"16-bit/44.1 kHz"], @"default lossless badge");
+        check([SGAudioTierShownRateText(SGAudioTierLossless24, 48000) isEqual:@"24-bit/48 kHz"], @"reported lossless badge");
+        check(!SGAudioTierBitrateText(SGAudioTierNone) && !SGAudioTierShownRateText(SGAudioTierNone, 48000), @"no tier has no rate");
         check([SGAudioTierFootnote(SGAudioTierVeryHigh) isEqualToString:@"Playing now · Spotify Very high"], @"the footnote names Spotify's own tier");
         check(!SGAudioTierBadgeName(SGAudioTierNone) && !SGAudioTierRateText(SGAudioTierNone, 44100) && !SGAudioTierSummary(SGAudioTierNone)
               && !SGAudioTierFootnote(SGAudioTierNone), @"no tier has no words");

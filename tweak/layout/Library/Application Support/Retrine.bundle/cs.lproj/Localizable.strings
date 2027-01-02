@@ -609,10 +609,13 @@
 
 "player.audio_quality.about_kbps" = "Asi %ld kb/s";
 "player.audio_quality.accessibility" = "Kvalita zvuku, %@";
+"player.audio_quality.approx_kbps" = "≈%ld kb/s";
 "player.audio_quality.badge.high" = "Vysoká kvalita";
 "player.audio_quality.badge.low" = "Nízká kvalita";
 "player.audio_quality.badge.normal" = "Normální kvalita";
 "player.audio_quality.badge.very_high" = "Nejvyšší kvalita";
+"player.audio_quality.bitrate" = "Datový tok";
+"player.audio_quality.bits" = "%ldbit";
 "player.audio_quality.bits_rate" = "%ldbit/%@";
 "player.audio_quality.footnote" = "Právě hraje · Spotify %@";
 "player.audio_quality.hardware_rate" = "Výstup";
@@ -640,6 +643,11 @@
 "player.audio_quality.tier.normal" = "Normální";
 "player.audio_quality.tier.very_high" = "Velmi vysoká";
 "player.audio_quality.title" = "Kvalita zvuku";
+"player.audio_quality.toast.changed.cellular" = "Kvalita streamování přes mobilní data v nastavení Spotify je nyní %@.";
+"player.audio_quality.toast.changed.wifi" = "Kvalita streamování přes Wi-Fi v nastavení Spotify je nyní %@.";
+"player.audio_quality.toast.kept.cellular" = "Streamování přes mobilní data zůstává na %@.";
+"player.audio_quality.toast.kept.title" = "Spotify zachovalo svou kvalitu";
+"player.audio_quality.toast.kept.wifi" = "Streamování přes Wi-Fi zůstává na %@.";
 "player.audio_quality.yes" = "Ano";
 
 "player.automix.crossfading" = "Prolíná se";

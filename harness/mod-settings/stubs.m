@@ -136,6 +136,7 @@ void SGImportSettings(UIViewController *presenter) {}
 void SGShareDiagnostics(UIViewController *presenter) {}
 void SGAutoMixApply(BOOL on) {}
 void SGLosslessLowerQuality(BOOL lower) {}
+void SGForgetStreamQualityPick(void) {}
 void SGAudioQualitySettingChanged(void) {}
 void SGAudioQualityRefresh(void) {}
 BOOL SGGeminiForgetKey(void) { return YES; }

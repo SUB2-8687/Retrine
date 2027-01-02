@@ -238,6 +238,11 @@ NSString *SGAccountAttribute(NSString *key) { return nil; }
 SPTCoreProductState *SGProductState(void) { return nil; }
 dispatch_queue_t SGSpotifyPreferencesQueue(void) { return dispatch_get_main_queue(); }
 SPTPreferences *SGSpotifyPreferences(void) { return nil; }
+BOOL SGHoldStreamQuality(void) { return NO; }
+NSInteger SGPickConnectionQuality(NSInteger level, BOOL cellular) { return -1; }
+BOOL SGStreamQualityLowered(void) { return NO; }
+BOOL SGStreamQualityWriting(void) { return NO; }
+void SGExternalStreamQualityChanged(NSInteger level, BOOL cellular) {}
 SGSpotifyBlends SGSpotifyKeptBlends(void) { return (SGSpotifyBlends){0}; }
 dispatch_block_t SGSpotifyMetadataRequest(NSString *path, NSData *body, SGSpotifyMetadataReply done) {
     if (done) done(nil, 0, nil);

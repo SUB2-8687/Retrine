@@ -2,6 +2,7 @@
 // reports come through PlayerState.x.
 #import "Core/SGCore.h"
 #import "Settings/SGPageStyle.h"
+#import "Shared/Lossless/LosslessQuality.h"
 #import "AudioQuality.h"
 #import "PlayerEvents.h"
 #import "PlayerState.h"
@@ -82,7 +83,10 @@ static void ensureQualityActivityObserver(void) {
             [NSNotificationCenter.defaultCenter addObserverForName:name object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *note) {
                 BOOL active = [note.name isEqual:UIApplicationDidBecomeActiveNotification];
                 sg_inactive = !active;
-                if (active) flushQualityPresentation();
+                if (active) {
+                    SGHoldStreamQuality();
+                    flushQualityPresentation();
+                }
             }];
         }
     });
@@ -186,8 +190,17 @@ void SGAudioQualitySettingChanged(void) {
 }
 
 - (void)playerStateDidChange:(SPTPlayerState *)state {
+    static NSString *last;
+    NSString *track = SGURIString(state.track.URI);
+    if (track == last || [track isEqualToString:last]) return;
+    last = [track copy];
+    SGHoldStreamQuality();
 }
 @end
+
+static NSUInteger sg_pickerRevision;
+NSUInteger SGAudioQualityPickerRevision(void) { return sg_pickerRevision; }
+void SGAudioQualityNotePicked(void) { ++sg_pickerRevision; }
 
 #pragma mark - the details
 
@@ -384,6 +397,7 @@ static __weak SGAudioQualityPanel *sg_panel;
     NSMutableArray<UIView *> *rows = [NSMutableArray arrayWithObject:title];
     for (UIView *row in @[
         [self rowNamed:SGL(@"player.audio_quality.quality", @"Quality") value:SGAudioTierName(_shown.tier)] ?: NSNull.null,
+        [self rowNamed:SGL(@"player.audio_quality.bitrate", @"Bitrate") value:SGAudioTierIsLossless(_shown.tier) ? nil : SGAudioTierBitrateText(_shown.tier)] ?: NSNull.null,
         [self rowNamed:SGL(@"player.audio_quality.playing_rate", @"Sample rate") value:SGAudioSampleRateText(_shown.playingHz)] ?: NSNull.null,
         [self rowNamed:SGL(@"player.audio_quality.hardware_rate", @"Output") value:SGAudioSampleRateText(_shown.hardwareHz)] ?: NSNull.null,
         [self rowNamed:SGL(@"player.audio_quality.resampled", @"Resampled") value:rates ? yesNo(_shown.resampled) : nil] ?: NSNull.null,
@@ -515,6 +529,7 @@ static NSAttributedString *atmosAttributedText(NSString *text, UIFont *font, UIC
 
 // Drawn rather than built of labels: a look that walks the time unit's labels (the native look's time font) leaves it be.
 @interface SGAudioQualityBadge : UIButton
+@property (nonatomic, readonly) long long hz;
 @property (nonatomic, readonly) SGAudioTier tier;
 @property (nonatomic, readonly) SGAudioQualityTransitionStatus status;
 @property (nonatomic, copy, readonly) NSString *overrideText;
@@ -591,8 +606,10 @@ static NSAttributedString *atmosAttributedText(NSString *text, UIFont *font, UIC
 - (void)showTier:(SGAudioTier)tier status:(SGAudioQualityTransitionStatus)status overrideText:(NSString *)overrideText dolbyAtmos:(BOOL)dolbyAtmos {
     BOOL sameOverride = overrideText == _overrideText || [overrideText isEqualToString:_overrideText];
     BOOL wantsMenu = _redesigned && !status && sg_makeRedesignedMenu != NULL;
-    if (tier == _tier && status == _status && sameOverride && dolbyAtmos == _dolbyAtmos && (self.showsMenuAsPrimaryAction == wantsMenu)) return;
+    if (tier == _tier && status == _status && sameOverride && dolbyAtmos == _dolbyAtmos && self.showsMenuAsPrimaryAction == wantsMenu &&
+        (!SGAudioTierIsLossless(tier) || _hz == sg_shown.playingHz)) return;
     _tier = tier;
+    _hz = sg_shown.playingHz;
     _status = status;
     _overrideText = [overrideText copy];
     _dolbyAtmos = dolbyAtmos;
@@ -625,7 +642,7 @@ static NSAttributedString *atmosAttributedText(NSString *text, UIFont *font, UIC
     if (_status == SGAudioQualityTransitionStatusMixing) return SGL(@"player.automix.mixing", @"Mixing");
     if (_status == SGAudioQualityTransitionStatusCrossfading) return SGL(@"player.automix.crossfading", @"Crossfading");
     if (_overrideText.length) return _overrideText;
-    return _redesigned ? SGAudioTierBadgeName(_tier) : SGAudioTierName(_tier);
+    return _redesigned ? SGAudioTierShownRateText(_tier, _hz) : SGAudioTierName(_tier);
 }
 
 - (CGFloat)pixelScale {
@@ -940,7 +957,7 @@ static void placeBadge(UIView *unit, BOOL redesigned, CGFloat timesDrop, UILabel
         if (redesigned && !sg_status && sg_nextText) {
             NSString *next = sg_nextText();
             if (next.length) {
-                CGFloat normalWidth = [badge widthForText:overrideText ?: SGAudioTierBadgeName(tier) dolbyAtmos:dolbyAtmos];
+                CGFloat normalWidth = [badge widthForText:overrideText ?: SGAudioTierShownRateText(tier, sg_shown.playingHz) dolbyAtmos:dolbyAtmos];
                 CGFloat nextWidth = [badge widthForText:next dolbyAtmos:NO];
                 if (nextWidth <= room && (played || !sg_fitsBeside || sg_fitsBeside(unit, nextWidth, room) || !sg_fitsBeside(unit, normalWidth, room))) {
                     overrideText = next;
@@ -949,7 +966,8 @@ static void placeBadge(UIView *unit, BOOL redesigned, CGFloat timesDrop, UILabel
             }
         }
         BOOL sameOverride = overrideText == badge.overrideText || [overrideText isEqualToString:badge.overrideText];
-        BOOL retitled = sg_status != badge.status || tier != badge.tier || !sameOverride || dolbyAtmos != badge.dolbyAtmos;
+        BOOL retitled = sg_status != badge.status || tier != badge.tier || !sameOverride || dolbyAtmos != badge.dolbyAtmos ||
+            (SGAudioTierIsLossless(tier) && badge.hz != sg_shown.playingHz);
         void (^retitle)(void) = ^{
             [badge showTier:tier status:sg_status overrideText:overrideText dolbyAtmos:dolbyAtmos];
             CGSize size = [badge sizeThatFits:CGSizeZero];

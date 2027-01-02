@@ -882,10 +882,13 @@
 
 "player.audio_quality.about_kbps" = "约 %ld kbps";
 "player.audio_quality.accessibility" = "音质，%@";
+"player.audio_quality.approx_kbps" = "≈%ld kbps";
 "player.audio_quality.badge.high" = "高音质";
 "player.audio_quality.badge.low" = "低音质";
 "player.audio_quality.badge.normal" = "标准音质";
 "player.audio_quality.badge.very_high" = "最高音质";
+"player.audio_quality.bitrate" = "比特率";
+"player.audio_quality.bits" = "%ld 位";
 "player.audio_quality.bits_rate" = "%ld 位/%@";
 "player.audio_quality.footnote" = "正在播放 · Spotify %@";
 "player.audio_quality.hardware_rate" = "输出";
@@ -913,6 +916,11 @@
 "player.audio_quality.tier.normal" = "标准";
 "player.audio_quality.tier.very_high" = "极高";
 "player.audio_quality.title" = "音质";
+"player.audio_quality.toast.changed.cellular" = "Spotify 设置中蜂窝网络下的流媒体音质现已设为 %@。";
+"player.audio_quality.toast.changed.wifi" = "Spotify 设置中 Wi-Fi 下的流媒体音质现已设为 %@。";
+"player.audio_quality.toast.kept.cellular" = "蜂窝网络下的流媒体音质仍为 %@。";
+"player.audio_quality.toast.kept.title" = "Spotify 保留了原音质";
+"player.audio_quality.toast.kept.wifi" = "Wi-Fi 下的流媒体音质仍为 %@。";
 "player.audio_quality.yes" = "是";
 "player.automix.crossfading" = "交叉淡入淡出";
 "player.automix.crossfading.accessibility" = "正在交叉淡入淡出至下一首歌";

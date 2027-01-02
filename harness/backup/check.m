@@ -71,6 +71,7 @@ void SGDSPApply(NSString *effect) {}
 static id oldOverride;
 void SGAutoMixApply(BOOL on) {}
 void SGLosslessLowerQuality(BOOL lower) {}
+void SGForgetStreamQualityPick(void) {}
 id SGForcedFlagValue(NSString *key) { return oldOverride; }
 SGFlagCatalog SGGetFlagCatalog(void) {
     static const SGFlagDef fixture[] = {{"bad", SGFlagBool, 0, 0, 1}};
@@ -445,6 +446,21 @@ static void checkPresetBackups(NSUserDefaults *store, NSString *suite) {
     [store setPersistentDomain:counter forName:suite];
     importSettings(audio, store, counter);
     HARNESS_CHECK([[store persistentDomainForName:suite] isEqual:localAudio]);
+    for (NSString *pickedQuality in @[@"spotifyglass.player.audioQuality.level", @"spotifyglass.player.audioQuality.cellular",
+                                      @"spotifyglass.player.audioQuality.wifi"]) {
+        for (NSNumber *level in @[@1, @5]) {
+            NSDictionary *pick = @{pickedQuality: level};
+            [store removePersistentDomainForName:suite];
+            importSettings(exportSettings(pick), store, @{});
+            HARNESS_CHECK([[store persistentDomainForName:suite] isEqual:pick]);
+            for (id invalid in @[@YES, @0, @6, @2.5, @3.0, @"4"]) {
+                NSDictionary *bad = @{pickedQuality: invalid};
+                HARNESS_CHECK(!exportSettings(bad).count);
+                importSettings(bad, store, pick);
+                HARNESS_CHECK([[store persistentDomainForName:suite] isEqual:pick]);
+            }
+        }
+    }
     NSDictionary *mix = @{SGKeyPlayerStageAtmos: @YES, @"spotifyglass.sing.model": @3, @"spotifyglass.sing.part": @2,
                           @"spotifyglass.sing.drums": @0.25, @"spotifyglass.sing.stage.venue": @0,
                           @"spotifyglass.sing.stage.head": @NO, @"spotifyglass.sing.stage.bass.angle": @42};
@@ -1244,12 +1260,15 @@ static void runChecks(UIWindowScene *scene) {
         for (NSString *field in SGStageLayoutRanges()) stagePreset[field] = SGStageLayoutRanges()[field].firstObject;
         [defaults setObject:stagePreset forKey:SGStagePresetKey(0)];
         [defaults setInteger:SGStageSeatBalcony forKey:SGKeyStageSeat];
+        [defaults setInteger:3 forKey:SGKeyPickedCellularQuality];
+        [defaults setInteger:4 forKey:SGKeyPickedWifiQuality];
         id save = [NSNotificationCenter.defaultCenter addObserverForName:SGWillRestartNotification object:nil queue:nil usingBlock:^(NSNotification *note) {
             [defaults setObject:@{@"track":@"pending"} forKey:@"spotifyglass.lastTrack"];
         }];
         resetAll();
         [NSNotificationCenter.defaultCenter removeObserver:save];
         HARNESS_CHECK(restartCount == 1 && ![defaults objectForKey:@"spotifyglass.lastTrack"]);
+        HARNESS_CHECK(![defaults objectForKey:SGKeyPickedCellularQuality] && ![defaults objectForKey:SGKeyPickedWifiQuality]);
         HARNESS_CHECK([[defaults dictionaryForKey:SGKeyVitrineDJMemory] isEqual:djHistory] && ![defaults objectForKey:SGKeyVitrineDJ]);
         HARNESS_CHECK([defaults boolForKey:SGKeyStock] && [defaults boolForKey:SGKeyOnboardingSeen]);
         HARNESS_CHECK([[defaults stringForKey:SGKeyWhatsNewSeen] isEqual:@"1.0.0"]);

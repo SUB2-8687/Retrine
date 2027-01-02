@@ -85,6 +85,7 @@ static void reconcileWhenLoaded(NSTimeInterval delay) {
             if (!SGHidden(SGKeyLossless)) SGLosslessLowerQuality(NO);
             else SGLosslessPreferencesReady();
             SGAutoMixReconcile();
+            SGHoldStreamQuality();
             if (SGHidden(SGKeyVitrineDJ)) SGSpotifyReadBlends();
         });
     });

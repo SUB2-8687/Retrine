@@ -3993,7 +3993,7 @@ static void logLandscape(NSString *step, BOOL wantAlone) {
             SGRHarnessReport(state);
             [screen.view layoutIfNeeded];
             UIView *badge = SGAudioQualityShownBadge(screen.view);
-            HARNESS_CHECK([[badge valueForKey:@"text"] isEqual:@"Lossless"] && badge.superview == [screen valueForKey:@"controls"]);
+            HARNESS_CHECK([[badge valueForKey:@"text"] isEqual:@"16-bit/44.1 kHz"] && badge.superview == [screen valueForKey:@"controls"]);
             HARNESS_CHECK([badge accessibilityActivate]);
         }],
         @[PLAYER_GATE([landscapeScreen().presentedViewController isKindOfClass:NSClassFromString(@"SGAudioQualityPanel")] &&
@@ -8501,7 +8501,7 @@ static id recordGlassStyle(id self, SEL _cmd, NSInteger style) {
           detail:[NSString stringWithFormat:@"badge %.2f, elapsed %.2f", badgeBaseline(), baseline]];
     [self expect:CGRectGetMinY(badge.frame) - track >= 8 step:@"the badge clear of the bar"
           detail:[NSString stringWithFormat:@"%.1f pt under it (want 8 or more)", CGRectGetMinY(badge.frame) - track]];
-    [self expect:[badge.accessibilityLabel isEqualToString:@"Audio quality, High Quality"] step:@"the badge's words" detail:badge.accessibilityLabel];
+    [self expect:[badge.accessibilityLabel isEqualToString:@"Audio quality, ≈160 kbps"] step:@"the badge's words" detail:badge.accessibilityLabel];
     [UIView performWithoutAnimation:^{
         SGSetEnabled(SGKeyPlayerStageAtmos, YES);
         SGAudioQualityRefresh();
@@ -8519,7 +8519,7 @@ static id recordGlassStyle(id self, SEL _cmd, NSInteger style) {
         checkAtmosLockup(badge);
         SGRHarnessStage(NO, NO);
         [unit layoutIfNeeded];
-        HARNESS_CHECK([badge.accessibilityLabel isEqual:@"Audio quality, High Quality"] && ![[badge valueForKey:@"dolbyAtmos"] boolValue]);
+        HARNESS_CHECK([badge.accessibilityLabel isEqual:@"Audio quality, ≈160 kbps"] && ![[badge valueForKey:@"dolbyAtmos"] boolValue]);
         HARNESS_CHECK(fabs(badge.bounds.size.height - 55 / 3.0) < 0.2 && fabs(badgeBaseline() - baseline) <= 0.5);
         HARNESS_CHECK(abs(drawnAlphas(badge, @[[NSValue valueWithCGPoint:CGPointMake(30, 4)]]).firstObject.intValue - 17) <= 2);
         SGRHarnessStage(YES, YES);
@@ -8534,7 +8534,7 @@ static id recordGlassStyle(id self, SEL _cmd, NSInteger style) {
         SGSetEnabled(SGKeyPlayerStageAtmos, NO);
         SGAudioQualityRefresh();
         [unit layoutIfNeeded];
-        HARNESS_CHECK([SGAudioQualityShownBadge(unit).accessibilityLabel isEqual:@"Audio quality, High Quality"]);
+        HARNESS_CHECK([SGAudioQualityShownBadge(unit).accessibilityLabel isEqual:@"Audio quality, ≈160 kbps"]);
         HARNESS_CHECK(![[badge valueForKey:@"dolbyAtmos"] boolValue]);
     }];
     // Issue #27, the Music app's (iOS 26, 3x): 55 px tall, corners of a 14 px circle (the pixel 4 px in from a corner

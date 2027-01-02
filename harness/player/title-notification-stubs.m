@@ -63,6 +63,7 @@ void SGTitleHarnessClearState(void) {
     for (id<SGPlayerStateObserver> observer in observers.allObjects) [observer playerStateDidChange:nil];
 }
 SPTPlayerState *SGPlayerState(void) { return state; }
+BOOL SGHoldStreamQuality(void) { return NO; }
 void SGTitleHarnessQuality(NSInteger bitrate) {
     ((LandscapeState *)state).bitrateLevel = bitrate;
     for (id<SGPlayerStateObserver> observer in observers.allObjects)

@@ -80,7 +80,10 @@ static uint64_t serial, currentToken, reservedEpoch, epoch = 1, revision;
 static dispatch_block_t storeChanged, onReserveBeforeEpoch, onReserveAfterEpoch;
 static void schedule(dispatch_queue_t q, dispatch_block_t b);
 
+static BOOL allowDowngrade;
 @implementation _TtC31Preferences_CorePreferencesImpl28SPTPreferencesImplementation
+- (BOOL)audioAllowDowngrade { return allowDowngrade; }
+- (void)setAudioAllowDowngrade:(BOOL)on { allowDowngrade = on; }
 - (NSInteger)playbackSpeed { return loaded ? 100 : 0; }
 - (NSInteger)audioPlayBitrate { return cell; }
 - (NSInteger)audioPlayBitrateNonMetered { return wifi; }
@@ -298,10 +301,12 @@ static Timer *reconcileTimer, *retryTimer;
 #import "SGSourceEvents.inc"
 #undef _logos_register_hook
 #undef NSTimer
-#undef NSProcessInfo
+#define dispatch_after(when, queue, block) schedule(queue, block)
 #define standardUserDefaults fixtureDefaults
 #import "LosslessQuality.inc"
 #undef standardUserDefaults
+#undef dispatch_after
+#undef NSProcessInfo
 #undef dispatch_async
 
 static void report(void) {
@@ -333,6 +338,148 @@ static void fireRetry(double seconds) {
     retryTimer = nil;
     t.block(t);
     drain();
+}
+
+static void pickedQuality(void) {
+    NSUserDefaults *defaults = NSUserDefaults.fixtureDefaults;
+    allowDowngrade = YES;
+    cell = 3; wifi = 5;
+    for (NSNumber *invalid in @[@0, @(-1), @6]) {
+        SGPickStreamQuality(invalid.integerValue);
+        HARNESS_CHECK(![defaults objectForKey:SGKeyPickedQuality] && !SGHoldStreamQuality());
+        HARNESS_CHECK(cell == 3 && wifi == 5 && allowDowngrade);
+    }
+    SGPickStreamQuality(4);
+    HARNESS_CHECK(SGPickedStreamQuality() == 4 && cell == 4 && wifi == 4 && !allowDowngrade);
+    for (NSNumber *delay in @[@0.3, @0.7, @1.5, @2.5]) {
+        now += delay.doubleValue;
+        wifi = 2;
+        step(mainQ);
+        HARNESS_CHECK(wifi == 4);
+    }
+    now += 1.1;
+    cell = 2;
+    HARNESS_CHECK(!SGHoldStreamQuality() && !SGPickedStreamQuality() && cell == 2 && wifi == 4);
+
+    SGLosslessLowerQuality(YES);
+    HARNESS_CHECK(SGStreamQualityLowered());
+    SGPickStreamQuality(5);
+    drain();
+    HARNESS_CHECK(cell == 1 && wifi == 1 && SGPickedStreamQuality() == 5);
+    SGLosslessLowerQuality(NO);
+    HARNESS_CHECK(!SGStreamQualityLowered() && cell == 5 && wifi == 5);
+
+    SGPickStreamQuality(1);
+    now += 0.1;
+    SGPickStreamQuality(3);
+    cell = 2;
+    step(mainQ);
+    HARNESS_CHECK(cell == 2 && SGPickedStreamQuality() == 3);
+    SGForgetStreamQualityPick();
+    drain();
+    HARNESS_CHECK(!SGPickedStreamQuality() && cell == 2);
+    now += 7;
+    [defaults setInteger:4 forKey:SGKeyPickedQuality];
+    HARNESS_CHECK(SGHoldStreamQuality() && cell == 4 && wifi == 4);
+    SGPickStreamQuality(0);
+    drain();
+    HARNESS_CHECK(!SGPickedStreamQuality());
+    cell = 3; wifi = 5;
+}
+
+static void connectionQuality(void) {
+    NSUserDefaults *defaults = NSUserDefaults.fixtureDefaults;
+    allowDowngrade = YES;
+    HARNESS_CHECK(SGPickConnectionQuality(2, YES) == 2 && cell == 2 && wifi == 5 && !allowDowngrade);
+    allowDowngrade = YES;
+    HARNESS_CHECK(SGPickConnectionQuality(4, NO) == 4 && cell == 2 && wifi == 4 && !allowDowngrade);
+    drain();
+    NSNumber *cellPick = [defaults objectForKey:SGKeyPickedCellularQuality];
+    NSNumber *wifiPick = [defaults objectForKey:SGKeyPickedWifiQuality];
+    HARNESS_CHECK([cellPick isEqual:@2] && [wifiPick isEqual:@4]);
+    SGForgetStreamQualityPick();
+    HARNESS_CHECK(![defaults objectForKey:SGKeyPickedCellularQuality] && ![defaults objectForKey:SGKeyPickedWifiQuality]);
+    now += 10;
+    [defaults setObject:cellPick forKey:SGKeyPickedCellularQuality];
+    [defaults setObject:wifiPick forKey:SGKeyPickedWifiQuality];
+    cell = wifi = 0;
+    allowDowngrade = YES;
+    HARNESS_CHECK(SGHoldStreamQuality() && cell == 2 && wifi == 4 && !allowDowngrade);
+    now += 7;
+    cell = 3;
+    HARNESS_CHECK(!SGHoldStreamQuality() && cell == 3 && ![defaults objectForKey:SGKeyPickedCellularQuality]);
+    HARNESS_CHECK(SGHoldStreamQuality() && wifi == 4);
+    HARNESS_CHECK(SGPickConnectionQuality(2, YES) == 2);
+    HARNESS_CHECK(SGPickConnectionQuality(0, NO) == 0 && cell == 2 && wifi == 0);
+    HARNESS_CHECK(![defaults objectForKey:SGKeyPickedWifiQuality]);
+    wifi = 3;
+    drain();
+    HARNESS_CHECK(SGHoldStreamQuality() && cell == 2 && wifi == 3);
+
+    SGLosslessLowerQuality(YES);
+    HARNESS_CHECK(SGPickConnectionQuality(4, YES) == 4 && cell == 1 && wifi == 1);
+    HARNESS_CHECK(([[defaults arrayForKey:SGKeyLosslessSavedQuality] isEqual:@[@4, @3]]));
+    HARNESS_CHECK(SGPickConnectionQuality(5, NO) == 5);
+    drain();
+    HARNESS_CHECK(cell == 1 && wifi == 1 && SGStreamQualityLowered());
+    SGLosslessLowerQuality(NO);
+    HARNESS_CHECK(cell == 4 && wifi == 5);
+    SGLosslessLowerQuality(YES);
+    HARNESS_CHECK(SGPickConnectionQuality(0, YES) == 0 && cell == 1 && wifi == 1);
+    SGLosslessLowerQuality(NO);
+    HARNESS_CHECK(SGHoldStreamQuality() && cell == 0 && wifi == 5);
+
+    // Settled pick superseded by an external Spotify change survives relaunch without clobbering the other connection.
+    HARNESS_CHECK(SGPickConnectionQuality(2, YES) == 2 && SGPickConnectionQuality(3, NO) == 3);
+    drain();
+    now += 7;
+    wifi = 0;
+    SGExternalStreamQualityChanged(0, NO);
+    HARNESS_CHECK(![defaults objectForKey:SGKeyPickedWifiQuality] && [[defaults objectForKey:SGKeyPickedCellularQuality] isEqual:@2]);
+    // Simulate process relaunch (fresh PickRestored state) before any track/foreground event.
+    sg_pickState[Cellular] = sg_pickState[Wifi] = PickRestored;
+    sg_pickedAt[Cellular] = sg_pickedAt[Wifi] = 0;
+    cell = 0;
+    HARNESS_CHECK(SGHoldStreamQuality() && cell == 2 && wifi == 0);
+    // Once a relaunched pick already matches, a prompt external change forgets it immediately.
+    sg_pickState[Cellular] = PickRestored;
+    sg_pickedAt[Cellular] = 0;
+    HARNESS_CHECK(SGHoldStreamQuality() && cell == 2);
+    now += 1;
+    cell = 4;
+    SGExternalStreamQualityChanged(4, YES);
+    HARNESS_CHECK(![defaults objectForKey:SGKeyPickedCellularQuality]);
+
+    // While lowered, if Spotify's own settings change Wi-Fi away from Low, badge picks (High, Automatic, Low) survive restoration even past settlement.
+    cell = 3; wifi = 5;
+    SGLosslessLowerQuality(YES);
+    HARNESS_CHECK(cell == 1 && wifi == 1 && SGStreamQualityLowered());
+    wifi = 2;
+    SGExternalStreamQualityChanged(2, NO);
+    HARNESS_CHECK(SGPickConnectionQuality(3, NO) == 3 && wifi == 3 && cell == 1);
+    drain();
+    now += 7;
+    SGLosslessLowerQuality(NO);
+    HARNESS_CHECK(!SGStreamQualityLowered() && cell == 3 && wifi == 3 && SGHoldStreamQuality());
+
+    SGLosslessLowerQuality(YES);
+    HARNESS_CHECK(cell == 1 && wifi == 1);
+    wifi = 2;
+    HARNESS_CHECK(SGPickConnectionQuality(0, NO) == 0 && wifi == 0 && cell == 1);
+    now += 7;
+    SGLosslessLowerQuality(NO);
+    HARNESS_CHECK(!SGStreamQualityLowered() && cell == 3 && wifi == 0 && ![defaults objectForKey:SGKeyPickedWifiQuality]);
+
+    cell = 3; wifi = 5;
+    SGLosslessLowerQuality(YES);
+    wifi = 2;
+    HARNESS_CHECK(SGPickConnectionQuality(1, NO) == 1 && wifi == 1 && cell == 1);
+    now += 7;
+    SGLosslessLowerQuality(NO);
+    HARNESS_CHECK(!SGStreamQualityLowered() && cell == 3 && wifi == 1);
+
+    SGForgetStreamQualityPick();
+    cell = 3; wifi = 5;
 }
 
 static void restoreQuality(void) {
@@ -1192,6 +1339,8 @@ int main(int argc, char **argv) {
         HARNESS_CHECK(!retryTimer && !reconcileTimer && !workers.count);
         now += 3; staleTimer.block(staleTimer); drain(); HARNESS_CHECK(!workers.count);
         restoreQuality();
+        pickedQuality();
+        connectionQuality();
         formatPolicy(next, [@(argv[0]) stringByDeletingLastPathComponent]);
         generationPolicy(next, [@(argv[0]) stringByDeletingLastPathComponent]);
         metadataAndMembership(next);

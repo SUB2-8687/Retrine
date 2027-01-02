@@ -84,6 +84,7 @@
 #import "Shared/TrackColors/TrackColors.h"
 #import "Shared/ContextMenu/MenuLayout.h"
 #import "Shared/Gestures/TapActions.h"
+#import "Shared/Lossless/LosslessQuality.h"
 #import "Shared/Player/AudioQuality.h"
 #import "Shared/Player/DJQueue.h"
 #import "Shared/Player/EpisodeStep.h"
@@ -137,7 +138,7 @@ static BOOL isSetting(NSString *key) {
                               @"spotifyglass.webRemote.", @"spotifyglass.musicRecognition.",
                               @"spotifyglass.signing.", @"spotifyglass.onboarding.", @"spotifyglass.navbar.stock",
                               @"spotifyglass.redesign.navbar.stock", SGKeyAutoMixSaved, @"spotifyglass.automix.pairs",
-                              @"spotifyglass.lossless.savedQuality", @"spotifyglass.liveActivity.startedAt",
+                              SGKeyLosslessSavedQuality, @"spotifyglass.liveActivity.startedAt",
                               @"spotifyglass.font.file", @"spotifyglass.font.name", @"spotifyglass.font.retired", @"spotifyglass.localFiles.",
                               @"spotifyglass.localfiles.imported", SGKeyDSPUserPresets, SGKeyDSPOutputs, SGKeyDSPTrackBaseline]) {
         if ([key hasPrefix:local]) return NO;
@@ -522,6 +523,8 @@ static BOOL validParticleRange(id value, SGParticleRange range) {
 
 static BOOL importable(NSString *key, id value, NSDictionary *registered, NSDictionary *catalog) {
     if (!isSetting(key)) return NO;
+    if ([key isEqual:SGKeyPickedQuality] || [key isEqual:SGKeyPickedCellularQuality] || [key isEqual:SGKeyPickedWifiQuality])
+        return SGValidPickedQuality(value);
     if ([key isEqual:SGKeyImageFraming]) return SGImageFramingValid(value);
     if ([key isEqual:SGKeySingModel]) return SGStageValidNumber(value, SGSingModelFull, SGSingModelSix, YES);
     if ([key isEqual:SGKeySingGuitar] || [key isEqual:SGKeySingPiano]) return SGStageValidNumber(value, 0, 1, NO);

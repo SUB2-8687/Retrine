@@ -884,10 +884,13 @@
 
 "player.audio_quality.about_kbps" = "약 %ldkbps";
 "player.audio_quality.accessibility" = "오디오 품질, %@";
+"player.audio_quality.approx_kbps" = "≈%ldkbps";
 "player.audio_quality.badge.high" = "높은 음질";
 "player.audio_quality.badge.low" = "낮은 음질";
 "player.audio_quality.badge.normal" = "보통 음질";
 "player.audio_quality.badge.very_high" = "최고 음질";
+"player.audio_quality.bitrate" = "비트레이트";
+"player.audio_quality.bits" = "%ld비트";
 "player.audio_quality.bits_rate" = "%ld비트/%@";
 "player.audio_quality.footnote" = "지금 재생 중인 곡 · Spotify %@";
 "player.audio_quality.hardware_rate" = "출력";
@@ -915,6 +918,11 @@
 "player.audio_quality.tier.normal" = "보통";
 "player.audio_quality.tier.very_high" = "매우 높음";
 "player.audio_quality.title" = "오디오 품질";
+"player.audio_quality.toast.changed.cellular" = "Spotify 설정의 셀룰러 스트리밍 음질이 이제 %@입니다.";
+"player.audio_quality.toast.changed.wifi" = "Spotify 설정의 Wi-Fi 스트리밍 음질이 이제 %@입니다.";
+"player.audio_quality.toast.kept.cellular" = "셀룰러 스트리밍이 %@(으)로 유지됩니다.";
+"player.audio_quality.toast.kept.title" = "Spotify가 기존 음질을 유지했어요";
+"player.audio_quality.toast.kept.wifi" = "Wi-Fi 스트리밍이 %@(으)로 유지됩니다.";
 "player.audio_quality.yes" = "예";
 "player.automix.crossfading" = "크로스페이드 중";
 "player.automix.crossfading.accessibility" = "다음 곡으로 크로스페이드 중입니다";

@@ -42,6 +42,8 @@ NSString *SGAudioTierBadgeName(SGAudioTier tier);
 // The redesign's details. The rate: "About 160 kbps" at Spotify's published rate for a lossy tier, a lossless one's bit
 // depth over `playingHz` (44.1 kHz, Spotify's lossless rate, while it is not reported); nil for None.
 NSString *SGAudioTierRateText(SGAudioTier tier, long long playingHz);
+NSString *SGAudioTierBitrateText(SGAudioTier tier);
+NSString *SGAudioTierShownRateText(SGAudioTier tier, long long playingHz);
 // What the tier is, in a sentence; nil for None.
 NSString *SGAudioTierSummary(SGAudioTier tier);
 // The footnote under it: the song playing and Spotify's own name of the tier; nil for None.

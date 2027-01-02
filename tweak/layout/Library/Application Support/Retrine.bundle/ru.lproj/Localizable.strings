@@ -882,10 +882,13 @@
 
 "player.audio_quality.about_kbps" = "Около %ld кбит/с";
 "player.audio_quality.accessibility" = "Качество звука, %@";
+"player.audio_quality.approx_kbps" = "≈%ld кбит/с";
 "player.audio_quality.badge.high" = "Высокое качество";
 "player.audio_quality.badge.low" = "Низкое качество";
 "player.audio_quality.badge.normal" = "Обычное качество";
 "player.audio_quality.badge.very_high" = "Наивысшее качество";
+"player.audio_quality.bitrate" = "Битрейт";
+"player.audio_quality.bits" = "%ld бит";
 "player.audio_quality.bits_rate" = "%ld бит/%@";
 "player.audio_quality.footnote" = "Сейчас играет · Spotify %@";
 "player.audio_quality.hardware_rate" = "Выход";
@@ -913,6 +916,11 @@
 "player.audio_quality.tier.normal" = "Обычное";
 "player.audio_quality.tier.very_high" = "Очень высокое";
 "player.audio_quality.title" = "Качество звука";
+"player.audio_quality.toast.changed.cellular" = "Качество стриминга по сотовой сети в настройках Spotify теперь %@.";
+"player.audio_quality.toast.changed.wifi" = "Качество стриминга по Wi-Fi в настройках Spotify теперь %@.";
+"player.audio_quality.toast.kept.cellular" = "Стриминг по сотовой сети остаётся на уровне %@.";
+"player.audio_quality.toast.kept.title" = "Spotify сохранил прежнее качество";
+"player.audio_quality.toast.kept.wifi" = "Стриминг по Wi-Fi остаётся на уровне %@.";
 "player.audio_quality.yes" = "Да";
 "player.automix.crossfading" = "Кроссфейд";
 "player.automix.crossfading.accessibility" = "Кроссфейд со следующим треком";

@@ -48,6 +48,7 @@ static void resetAll(void) {
     // Restore Spotify's settings while the keys that hold them are still there.
     SGAutoMixApply(NO);
     SGLosslessLowerQuality(NO);
+    SGForgetStreamQualityPick();
     SGRestartSpotifyAfter(^{ sweepSettings(); });
 }
 

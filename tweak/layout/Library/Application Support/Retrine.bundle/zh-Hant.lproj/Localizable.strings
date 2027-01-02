@@ -560,10 +560,13 @@
 
 "player.audio_quality.about_kbps" = "約 %ld kbps";
 "player.audio_quality.accessibility" = "音質，%@";
+"player.audio_quality.approx_kbps" = "約%ld kbps";
 "player.audio_quality.badge.high" = "高音質";
 "player.audio_quality.badge.low" = "低音質";
 "player.audio_quality.badge.normal" = "標準音質";
 "player.audio_quality.badge.very_high" = "最高音質";
+"player.audio_quality.bitrate" = "位元率";
+"player.audio_quality.bits" = "%ld 位";
 "player.audio_quality.bits_rate" = "%ld 位/%@";
 "player.audio_quality.footnote" = "正在播放 · Spotify %@";
 "player.audio_quality.hardware_rate" = "輸出";
@@ -591,6 +594,11 @@
 "player.audio_quality.tier.normal" = "普通";
 "player.audio_quality.tier.very_high" = "超高";
 "player.audio_quality.title" = "音質";
+"player.audio_quality.toast.changed.cellular" = "Spotify 設定中的行動網路串流音質現已設為 %@。";
+"player.audio_quality.toast.changed.wifi" = "Spotify 設定中的 Wi-Fi 串流音質現已設為 %@。";
+"player.audio_quality.toast.kept.cellular" = "行動網路串流音質維持為 %@。";
+"player.audio_quality.toast.kept.title" = "Spotify 保留了原有音質";
+"player.audio_quality.toast.kept.wifi" = "Wi-Fi 串流音質維持為 %@。";
 "player.audio_quality.yes" = "是";
 
 "player.automix.crossfading" = "交叉淡入淡出";

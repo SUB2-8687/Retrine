@@ -20,6 +20,8 @@
 @end
 
 UIViewController *SGRFolderCoverManager(void) { return nil; }
+void SGForgetStreamQualityPick(void) {}
+void SGLosslessLowerQuality(BOOL lower) {}
 SGModRow *SGPageRow(NSString *title, UIViewController *(^page)(void)) {
     SGModRow *row = [SGModRow new];
     row.title = title;

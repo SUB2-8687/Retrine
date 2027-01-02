@@ -4,7 +4,9 @@
 #import <Network/Network.h>
 #import <objc/runtime.h>
 #import "Core/SGCore.h"
+#import "Settings/SGPageStyle.h"
 #import "Shared/AutoMix/AutoMix.h"
+#import "Shared/Lossless/LosslessQuality.h"
 #import "Shared/Navigation/Links.h"
 #import "Shared/Player/AudioQuality.h"
 #import "Shared/Player/PlayerState.h"
@@ -26,7 +28,7 @@ static BOOL sg_again;            // the song playing is to be loaded again for i
 static BOOL sg_replays;          // it is being loaded again
 static NSString *sg_from;        // the playback that was loaded again
 static BOOL sg_during;           // the pick came before what that brings, and is for it
-static BOOL sg_offline;          // the network went after the pick
+static SGRQualityConnection sg_connection;
 static NSString *sg_pickedIn;    // the playback it was picked in
 
 static id qualityValue(NSString *key) {
@@ -44,7 +46,6 @@ static NSString *currentPlayback(void) {
 static void setNext(NSInteger setting) {
     sg_next = SGRQualitySettingName(setting) ? setting : -1;
     if (sg_next < 0) sg_again = sg_during = NO;
-    SGRQualityWatchConnection(sg_next >= 0, sg_nextCellular);
 }
 
 NSString *SGRQualityNextText(void) {
@@ -54,7 +55,7 @@ NSString *SGRQualityNextText(void) {
 }
 
 void SGRQualityPicked(NSInteger setting, BOOL cellular) {
-    sg_again = sg_offline = NO;
+    sg_again = NO;
     sg_nextCellular = cellular;
     sg_pickedIn = currentPlayback();
     sg_during = sg_from && [sg_from isEqualToString:sg_pickedIn];
@@ -74,12 +75,11 @@ void SGRQualityForgetPick(void) {
     SGAudioQualityRefresh();
 }
 
-void SGRQualityWaitForNext(void) { sg_offline = YES; }
-
 // Once the song plays: a paused one would start by it.
 static void loadAgain(void) {
     SPTPlayerState *state = SGPlayerState();
-    if (!sg_again || sg_during || sg_replays || sg_offline || !state.isPlaying || state.isPaused) return;
+    if (!sg_again || sg_during || sg_replays || !state.isPlaying || state.isPaused ||
+        !SGRQualityUsesConnection(sg_connection, sg_nextCellular)) return;
     sg_again = NO;
     SGAudioTier tier = SGAudioQualityCurrentTier();
     if (tier == SGAudioTierNone || ![currentPlayback() isEqualToString:sg_pickedIn]) return;
@@ -146,37 +146,75 @@ static void askConnection(void (^answer)(BOOL cellular, BOOL online)) {
     nw_path_monitor_start(monitor);
 }
 
-void SGRQualityWatchConnection(BOOL on, BOOL cellular) {
-    static nw_path_monitor_t watch;   // main thread
-    if (watch) nw_path_monitor_cancel(watch);
-    watch = nil;
-    if (!on) return;
-    nw_path_monitor_t monitor = watch = nw_path_monitor_create();
+static NSInteger sg_cellularLevel, sg_wifiLevel;
+static BOOL sg_reading;
+
+static void setLevels(NSInteger cellular, NSInteger wifi) {
+    if (cellular == sg_cellularLevel && wifi == sg_wifiLevel) return;
+    sg_cellularLevel = cellular;
+    sg_wifiLevel = wifi;
+    SGAudioQualityRefresh();
+}
+
+static NSInteger unmaskedLevel(NSInteger level, BOOL cellular, NSArray<NSNumber *> *saved) {
+    return level == 1 && saved.count == 2 ? saved[cellular ? 0 : 1].integerValue : level;
+}
+
+static void readLevels(void) {
+    if (sg_reading) return;
+    sg_reading = YES;
+    dispatch_async(SGSpotifyPreferencesQueue(), ^{
+        SPTPreferences *preferences = SGSpotifyPreferences();
+        BOOL known = [preferences respondsToSelector:@selector(audioPlayBitrate)] &&
+                     [preferences respondsToSelector:@selector(audioPlayBitrateNonMetered)];
+        NSInteger cellular = known ? preferences.audioPlayBitrate : 0;
+        NSInteger wifi = known ? preferences.audioPlayBitrateNonMetered : 0;
+        dispatch_async(dispatch_get_main_queue(), ^{
+            sg_reading = NO;
+            if (!known) return;
+            NSArray *saved = [NSUserDefaults.standardUserDefaults arrayForKey:SGKeyLosslessSavedQuality];
+            setLevels(unmaskedLevel(cellular, YES, saved), unmaskedLevel(wifi, NO, saved));
+        });
+    });
+}
+
+static void followConnection(void) {
+    static nw_path_monitor_t monitor;
+    monitor = nw_path_monitor_create();
     nw_path_monitor_set_queue(monitor, dispatch_get_main_queue());
     nw_path_monitor_set_update_handler(monitor, ^(nw_path_t path) {
-        if (nw_path_get_status(path) != nw_path_status_satisfied) SGRQualityWaitForNext();
-        else if (nw_path_uses_interface_type(path, nw_interface_type_cellular) != cellular) SGRQualityForgetPick();
+        sg_connection = (SGRQualityConnection){YES, nw_path_get_status(path) == nw_path_status_satisfied,
+            nw_path_uses_interface_type(path, nw_interface_type_cellular)};
+        if (sg_next >= 0 && !SGRQualityUsesConnection(sg_connection, sg_nextCellular)) SGRQualityForgetPick();
+        else SGAudioQualityRefresh();
     });
     nw_path_monitor_start(monitor);
 }
 
-static BOOL sg_storing;   // on SGSpotifyPreferencesQueue
+static void showConfirmation(NSInteger kept, BOOL cellular, BOOL changed) {
+    NSString *name = SGRQualitySettingName(kept);
+    if (!name) return;
+    NSString *format;
+    if (changed) {
+        format = cellular ? SGL(@"player.audio_quality.toast.changed.cellular", @"Cellular streaming quality in Spotify's settings is now %@.")
+                          : SGL(@"player.audio_quality.toast.changed.wifi", @"Wi-Fi streaming quality in Spotify's settings is now %@.");
+    } else {
+        format = cellular ? SGL(@"player.audio_quality.toast.kept.cellular", @"Cellular streaming stays at %@.")
+                          : SGL(@"player.audio_quality.toast.kept.wifi", @"Wi-Fi streaming stays at %@.");
+    }
+    SGShowToast(changed ? name : SGL(@"player.audio_quality.toast.kept.title", @"Spotify kept its quality"),
+                [NSString stringWithFormat:format, name]);
+}
 
-static void store(NSInteger setting, BOOL cellular, BOOL online) {
-    dispatch_async(SGSpotifyPreferencesQueue(), ^{
-        SPTPreferences *preferences = SGSpotifyPreferences();
-        SEL setter = cellular ? @selector(setAudioPlayBitrate:) : @selector(setAudioPlayBitrateNonMetered:);
-        SEL getter = cellular ? @selector(audioPlayBitrate) : @selector(audioPlayBitrateNonMetered);
-        if (!preferences || ![preferences respondsToSelector:setter] || ![preferences respondsToSelector:getter]) return;
-        sg_storing = YES;
-        if (cellular) preferences.audioPlayBitrate = setting;
-        else preferences.audioPlayBitrateNonMetered = setting;
-        sg_storing = NO;
-        NSInteger kept = cellular ? preferences.audioPlayBitrate : preferences.audioPlayBitrateNonMetered;
-        SGLog(@"redesign player: streaming quality on %@ picked %ld, stored %ld", cellular ? @"cellular" : @"Wi-Fi", (long)setting, (long)kept);
-        // Without a network the song could not be loaded again.
-        if (kept == setting && online) dispatch_async(dispatch_get_main_queue(), ^{ SGRQualityTakenUp(setting); });
-    });
+static void store(NSInteger setting, NSInteger stored, BOOL cellular) {
+    NSInteger kept = SGPickConnectionQuality(setting, cellular);
+    if (kept < 0) return;
+    SGAudioQualityNotePicked();
+    setLevels(cellular ? kept : sg_cellularLevel, cellular ? sg_wifiLevel : kept);
+    showConfirmation(kept, cellular, kept == setting);
+    if (kept != setting || setting == stored || !SGRQualityUsesConnection(sg_connection, cellular)) return;
+    SGRQualityPicked(setting, cellular);
+    if (!SGStreamQualityLowered()) SGRQualityTakenUp(setting);
 }
 
 static UIMenu *section(NSString *title, NSArray<UIMenuElement *> *rows) {
@@ -190,10 +228,9 @@ static UIMenu *levels(NSInteger stored, BOOL cellular, BOOL online) {
         NSString *label = SGRQualitySettingName(setting);
         if (!label) continue;
         UIAction *row = [UIAction actionWithTitle:label image:nil identifier:nil handler:^(__unused UIAction *action) {
-            if (setting == stored) return;
-            SGRQualityPicked(setting, cellular);
-            store(setting, cellular, online);
+            store(setting, stored, cellular);
         }];
+        if (setting >= 1 && setting <= 4) row.subtitle = SGAudioTierBitrateText(SGAudioTierForBitrateLevel(setting));
         if (setting == stored) row.state = UIMenuElementStateOn;
         [rows addObject:row];
     }
@@ -229,7 +266,8 @@ void SGRQualityOffer(void (^answer)(NSArray<UIMenuElement *> *)) {
         if (preferences && ![preferences respondsToSelector:getter]) preferences = nil;
         NSInteger stored = preferences ? (cellular ? preferences.audioPlayBitrate : preferences.audioPlayBitrateNonMetered) : 0;
         dispatch_async(dispatch_get_main_queue(), ^{
-            if (preferences) answer(@[levels(stored, cellular, online), page(nil)]);
+            NSArray *saved = [NSUserDefaults.standardUserDefaults arrayForKey:SGKeyLosslessSavedQuality];
+            if (preferences) answer(@[levels(unmaskedLevel(stored, cellular, saved), cellular, online), page(nil)]);
             else answer(@[page(held ? SGL(@"player.audio_quality.menu.data_saver", @"Data Saver is on") : nil)]);
         });
     });
@@ -253,6 +291,12 @@ UIMenu *SGRQualityMenu(void) {
 - (void)playerStateDidReport:(SPTPlayerState *)state {
     dropNext();
     loadAgain();
+    static NSTimeInterval lastRead;
+    static const NSTimeInterval kReadInterval = 2;
+    NSTimeInterval now = NSProcessInfo.processInfo.systemUptime;
+    if (lastRead && now - lastRead < kReadInterval) return;
+    lastRead = now;
+    readLevels();
 }
 @end
 
@@ -267,8 +311,13 @@ UIMenu *SGRQualityMenu(void) {
 %end
 
 static void storedExternally(NSInteger setting, BOOL cellular) {
-    if (sg_storing) return;   // the menu knows; one of the page's in that moment is lost, and only the chip's text with it
-    dispatch_async(dispatch_get_main_queue(), ^{ SGRQualityStored(setting, cellular); });
+    if (SGStreamQualityWriting()) return;
+    dispatch_async(dispatch_get_main_queue(), ^{
+        SGExternalStreamQualityChanged(setting, cellular);
+        NSArray *saved = [NSUserDefaults.standardUserDefaults arrayForKey:SGKeyLosslessSavedQuality];
+        SGRQualityStored(unmaskedLevel(setting, cellular, saved), cellular);
+        readLevels();
+    });
 }
 
 %group SGRQualityPrefsHook
@@ -300,4 +349,5 @@ static SGRQualityMenuWatcher *sg_menuWatcher;
     }
     sg_menuWatcher = [SGRQualityMenuWatcher new];
     SGAddPlayerStateObserver(sg_menuWatcher);
+    followConnection();
 }

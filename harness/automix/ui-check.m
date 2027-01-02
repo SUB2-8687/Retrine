@@ -10,6 +10,7 @@ static BOOL reduced;
 @property (nonatomic) SGTransitionPhase phase;
 @property (nonatomic, copy) NSString *URI;
 @property (nonatomic, strong) NSNumber *bitrateLevel;
+@property (nonatomic, strong) NSNumber *playingSampleRateHz;
 @end
 @implementation Fixture
 - (id)track { return self; }
@@ -38,6 +39,7 @@ BOOL SGFlag(NSString *key, BOOL fallback) {
 SGTransitionActivity *SGAutoMixCurrentActivity(void) { return (id)fixture; }
 BOOL SGPlayerPlaybackIsLocal(void) { return YES; }
 BOOL SGPlayerPlaybackIsRemote(void) { return NO; }
+BOOL SGHoldStreamQuality(void) { return NO; }
 SPTPlayerState *SGPlayerState(void) { return (id)fixture; }
 NSString *SGURIString(id value) { return value; }
 void SGAddPlayerStateObserver(id<SGPlayerStateObserver> watcher) { observer = watcher; }
@@ -200,7 +202,7 @@ static void checkBadge(void) {
         phase(SGTransitionIdle);
         REQUIRE([badge.text isEqual:@"Dolby Atmos"] && badge.dolbyAtmos);
         stageTo(NO, redesigned);
-        REQUIRE([badge.text isEqual:@"High Quality"] && !badge.dolbyAtmos && badge.tap.enabled && badge.accessibilityTraits == UIAccessibilityTraitButton);
+        REQUIRE([badge.text isEqual:@"≈160 kbps"] && !badge.dolbyAtmos && badge.tap.enabled && badge.accessibilityTraits == UIAccessibilityTraitButton);
         REQUIRE([badge.accessibilityHint isEqual:@"Shows the details"]);
         dispatch_block_t dismissed = ^{
             REQUIRE(!presenter.presentedViewController);
@@ -211,7 +213,13 @@ static void checkBadge(void) {
         if (![transition animateAlongsideTransition:nil completion:^(id context) { dispatch_async(dispatch_get_main_queue(), dismissed); }])
             dispatch_async(dispatch_get_main_queue(), dismissed);
     };
-    REQUIRE([badge.text isEqual:@"Lossless"] && badge.accessibilityActivate);
+    REQUIRE([badge.text isEqual:@"16-bit/44.1 kHz"]);
+    CGFloat width = badge.bounds.size.width;
+    fixture.playingSampleRateHz = @48000;
+    [observer playerStateDidReport:SGPlayerState()];
+    [redesigned layoutIfNeeded];
+    REQUIRE([badge.accessibilityLabel isEqual:@"Audio quality, 16-bit/48 kHz"] && badge.bounds.size.width < width);
+    REQUIRE(badge.accessibilityActivate);
 }
 
 @interface TransitionScene : UIResponder <UIWindowSceneDelegate>
