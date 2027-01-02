@@ -1231,6 +1231,8 @@ static void checkBackupSize(NSString *path) {
     owner.last = nil;
 }
 
+#import "../discover/backup.inc"
+
 static void runChecks(UIWindowScene *scene) {
     @autoreleasepool {
         NSUserDefaults *defaults = NSUserDefaults.standardUserDefaults;
@@ -1269,7 +1271,9 @@ static void runChecks(UIWindowScene *scene) {
         id save = [NSNotificationCenter.defaultCenter addObserverForName:SGWillRestartNotification object:nil queue:nil usingBlock:^(NSNotification *note) {
             [defaults setObject:@{@"track":@"pending"} forKey:@"spotifyglass.lastTrack"];
         }];
+        checkDiscoverBackup(defaults);
         resetAll();
+        checkDiscoverReset(defaults);
         [NSNotificationCenter.defaultCenter removeObserver:save];
         HARNESS_CHECK(restartCount == 1 && ![defaults objectForKey:@"spotifyglass.lastTrack"]);
         HARNESS_CHECK(![defaults objectForKey:SGKeyPickedCellularQuality] && ![defaults objectForKey:SGKeyPickedWifiQuality]);

@@ -125,7 +125,7 @@ static NSString *tapPlaceOf(UIView *source) {
     NSString *ident = SGBarTabID(source);
     if (ident) return ident;
     NSDictionary *entry = SGRTabPresentation(source);
-    return [entry[SGRNavbarID] isEqualToString:SGRRadioTabID] ? SGRRadioTabID : nil;
+    return SGRNavbarPageID(entry[SGRNavbarID]) ? entry[SGRNavbarID] : nil;
 }
 
 @implementation SGRTabItemViews
@@ -2357,7 +2357,7 @@ static void itemDidLayOut(UIView *item) {
     SGRSystemTabBar *current = objc_getAssociatedObject(sg_stockBar, &kBarKey);
     if (current.selectedPage != controller) {
         current.launchSelection = nil;
-        if ([SGRTabPresentation(SGRNavbarConfirmedTab())[SGRNavbarID] isEqual:SGRRadioTabID]) SGRNavbarForgetTab();
+        if (SGRNavbarPageID(SGRTabPresentation(SGRNavbarConfirmedTab())[SGRNavbarID])) SGRNavbarForgetTab();
     }
     current.selectedPage = controller;
     %orig;

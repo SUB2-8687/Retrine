@@ -48,6 +48,7 @@ SGFlagCatalog SGGetFlagCatalog(void) {
 #import "Redesigned/Kit/SGRLayout.h"
 #import "Redesigned/Kit/SGRAccent.h"
 #import "Redesigned/Home/Home.h"
+#import "Redesigned/Discover/DiscoverFeed.h"
 #import "Redesigned/Search/SearchKeyboard.h"
 #import "Redesigned/Home/SGRPageAmbient.h"
 #import "Redesigned/Kit/SGRGlass.h"
@@ -227,6 +228,8 @@ static NSUInteger searchPlacesChecks(void) {
         while (index.running) [index step];
         NSArray<SGSettingsHit *> *hits = [index hitsForQuery:SGL(@"settings.main.appearance.title", @"Appearance")];
         check(hits.count > 0 && hits.firstObject.place != nil, @"the main page's rows have places");
+        NSArray *discover = [[index hitsForQuery:SGL(@"discover.title", @"Discover")] valueForKey:@"place"];
+        check([discover containsObject:@[SGRKeyDiscover]] == look.boolValue, @"Discover is indexed only under the redesigned look");
         BOOL titled = NO;
         for (SGSettingsHit *hit in [index hitsForQuery:SGL(@"settings.main.player.title", @"Player")]) {
             if (hit.place.count == 1 && [hit.place.firstObject isEqual:hit.title]) titled = YES;
@@ -771,13 +774,15 @@ static void rowChecks(SGModPage *root) {
     }];
     HARNESS_CHECK(look != NSNotFound);
     NSArray<SGModRow *> *rows = root.sections[look].rows;
-    HARNESS_CHECK(rows.count == 7);
-    SGModRow *power = nil;
+    HARNESS_CHECK(rows.count == 8);
+    SGModRow *power = nil, *discover = nil;
     for (SGModRow *row in rows) {
         HARNESS_CHECK([row.tint isEqual:UIColor.systemIndigoColor]);
         if ([row.key isEqual:SGKeyOptimizeLowPower]) power = row;
+        if ([row.key isEqual:SGRKeyDiscover]) discover = row;
     }
     HARNESS_CHECK([power.symbol isEqual:@"battery.75percent"]);
+    HARNESS_CHECK(discover && !discover.defaultOn && discover.visible() == SGRedesignedUIStored());
     UIListContentConfiguration *optimized = nil;
     for (NSInteger i = 0; i < [root.tableView numberOfRowsInSection:look]; i++) {
         NSIndexPath *path = [NSIndexPath indexPathForRow:i inSection:look];

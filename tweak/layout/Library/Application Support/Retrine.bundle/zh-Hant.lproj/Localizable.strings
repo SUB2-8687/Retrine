@@ -290,6 +290,20 @@
 
 "common.save" = "儲存";
 
+"discover.alternative" = "另類";
+"discover.auto" = "自動捲動";
+"discover.busy" = "請先暫停播放，然後點一下封面試聽。";
+"discover.country" = "鄉村";
+"discover.dance" = "舞曲";
+"discover.detail" = "新增可上下滑動試聽歌曲的分頁。";
+"discover.drop" = "不感興趣";
+"discover.exclude" = "不顯示此藝人";
+"discover.for_you" = "為你推薦";
+"discover.latin" = "拉丁";
+"discover.rnb" = "節奏藍調";
+"discover.title" = "探索";
+"discover.unavailable" = "無法試聽";
+"discover.whole" = "播放完整歌曲";
 "dj.change_failed" = "無法切換 DJ 段落";
 
 "dj.changing" = "正在更改…";
@@ -3571,8 +3585,8 @@
 "settings.mod.licenses.stems.subtitle" = "SCNet · MIT License";
 "settings.mod.licenses.stems.title" = "Karaoke 的樂器模型";
 "settings.mod.licenses.title" = "授權條款";
-"settings.mod.licenses.uxvify.note" = "改編自 .uxvi 在 Retrine Discord 的 #themes-presets 頻道分享的 uxvify：在低於 26 的 iOS 版本上為列表與網格儲存格提供半透明玻璃效果、更流暢的分頁列轉場以及更大的返回按鈕點擊區域。";
-"settings.mod.licenses.uxvify.subtitle" = "舊版玻璃與導覽 · GNU GPL v3.0";
+"settings.mod.licenses.uxvify.note" = "改編自 .uxvi 在 Retrine Discord 的 #themes-presets 頻道分享的 uxvify：在低於 26 的 iOS 版本上為列表與網格儲存格提供半透明玻璃效果、更流暢的分頁列轉場、更大的返回按鈕點擊區域，以及「探索」試聽動態。";
+"settings.mod.licenses.uxvify.subtitle" = "舊版玻璃、導覽與探索 · GNU GPL v3.0";
 "settings.mod.licenses.vitrine.subtitle" = "GNU General Public License v3.0";
 "settings.mod.licenses.voice_model.subtitle" = "Mel-Band RoFormer · MIT License";
 "settings.mod.licenses.voice_model.title" = "Karaoke 的人聲模型";

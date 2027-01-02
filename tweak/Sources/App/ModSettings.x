@@ -31,6 +31,7 @@
 #import "Redesigned/Player/PlayerBackgroundSheet.h"
 #import "Redesigned/Player/PlayerTrackMotion.h"
 #import "Redesigned/Navbar/Navbar.h"
+#import "Redesigned/Discover/DiscoverFeed.h"
 #import "Redesigned/Navbar/BarTint.h"
 #import "Redesigned/NowPlayingBar/NowPlayingBar.h"
 #import "Redesigned/NowPlayingBar/BarFluid.h"
@@ -336,6 +337,14 @@ static SGRootSettingsPage *modSettingsPage(BOOL searchAll) {
         SGKeyOptimizeLowPower);
     power.changed = ^(BOOL on) { refreshOptimizedMode(); };
     SGWithTile(power, @"battery.75percent", look);
+    SGModRow *discover = SGHideRow(SGL(@"discover.title", @"Discover"),
+        SGL(@"discover.detail", @"Add a tab for swiping through song previews."), SGRKeyDiscover);
+    discover.visible = ^BOOL { return SGRedesignedUIStored(); };
+    discover.changed = ^(BOOL on) {
+        SGRRefreshTabBar();
+        [NSNotificationCenter.defaultCenter postNotificationName:SGRDiscoverChanged object:nil];
+    };
+    SGWithTile(discover, @"sparkles", look);
     [sections addObject:SGNotedSection(SGL(@"settings.main.look.header", @"Look & navigation"), @[
         SGRedesignedUIRow(),
         SGMusicPresetRow(),
@@ -349,6 +358,7 @@ static SGRootSettingsPage *modSettingsPage(BOOL searchAll) {
                    SGL(@"settings.appicon.title", @"App icon")] componentsJoinedByString:@" "]),
         foundByLook(looked, pageRow(SGL(@"settings.tabbar.combined", @"Tab bar & mini player"), @"rectangle.bottomthird.inset.filled", look, ^UIViewController *{ return SGNavbarPage(); }),
                 @"tabbar", [tabs componentsJoinedByString:@" "]),
+        SGAppliesAtOnce(discover),
         SGAppliesAtOnce(power),
     ], SGRestartNote)];
 

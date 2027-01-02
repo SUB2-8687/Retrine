@@ -370,6 +370,20 @@
 
 "common.save" = "Salva";
 
+"discover.alternative" = "Alternativa";
+"discover.auto" = "Scorrimento automatico";
+"discover.busy" = "Metti in pausa e tocca la copertina per ascoltare un'anteprima.";
+"discover.country" = "Country";
+"discover.dance" = "Dance";
+"discover.detail" = "Aggiungi una scheda per scorrere le anteprime dei brani.";
+"discover.drop" = "Non mi interessa";
+"discover.exclude" = "Non mostrare questo artista";
+"discover.for_you" = "Per te";
+"discover.latin" = "Latina";
+"discover.rnb" = "R&B";
+"discover.title" = "Scopri";
+"discover.unavailable" = "Anteprima non disponibile";
+"discover.whole" = "Riproduci il brano intero";
 "dj.change_failed" = "Impossibile cambiare set DJ";
 
 "dj.changing" = "Cambio in corso…";
@@ -3605,8 +3619,8 @@
 "settings.mod.licenses.stems.subtitle" = "SCNet · Licenza MIT";
 "settings.mod.licenses.stems.title" = "Modello strumenti del Karaoke";
 "settings.mod.licenses.title" = "Licenze";
-"settings.mod.licenses.uxvify.note" = "Adattato da uxvify di .uxvi, condiviso in #themes-presets sul Discord di Retrine: vetro traslucido nelle celle di liste e griglie, transizioni più fluide della barra dei pannelli e aree di tocco più ampie per il pulsante Indietro su versioni di iOS precedenti alla 26.";
-"settings.mod.licenses.uxvify.subtitle" = "Vetro e navigazione legacy · GNU GPL v3.0";
+"settings.mod.licenses.uxvify.note" = "Adattato da uxvify di .uxvi, condiviso in #themes-presets sul Discord di Retrine: vetro traslucido nelle celle di liste e griglie, transizioni più fluide della barra dei pannelli e aree di tocco più ampie per il pulsante Indietro su versioni di iOS precedenti alla 26, e il feed di anteprime Scopri.";
+"settings.mod.licenses.uxvify.subtitle" = "Vetro legacy, navigazione e Scopri · GNU GPL v3.0";
 "settings.mod.licenses.vitrine.subtitle" = "GNU General Public License v3.0";
 "settings.mod.licenses.voice_model.subtitle" = "Mel-Band RoFormer · Licenza MIT";
 "settings.mod.licenses.voice_model.title" = "Modello voce del Karaoke";

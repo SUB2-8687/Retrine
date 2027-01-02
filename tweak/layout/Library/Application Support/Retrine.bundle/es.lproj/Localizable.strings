@@ -734,6 +734,20 @@
 
 "common.save" = "Guardar";
 
+"discover.alternative" = "Alternativa";
+"discover.auto" = "Desplazamiento automático";
+"discover.busy" = "Pausa la reproducción y toca la portada para escuchar un fragmento.";
+"discover.country" = "Country";
+"discover.dance" = "Dance";
+"discover.detail" = "Añade una pestaña para escuchar fragmentos de canciones deslizando el dedo.";
+"discover.drop" = "No me interesa";
+"discover.exclude" = "No mostrar este artista";
+"discover.for_you" = "Para ti";
+"discover.latin" = "Latina";
+"discover.rnb" = "R&B";
+"discover.title" = "Descubrir";
+"discover.unavailable" = "Fragmento no disponible";
+"discover.whole" = "Reproducir canción completa";
 "dj.change_failed" = "No se pudo cambiar el set del DJ";
 
 "dj.changing" = "Cambiando…";
@@ -3389,8 +3403,8 @@ Portado de él, en la página Premium, anuncios y privacidad: Ocultar anuncios (
 "settings.mod.licenses.light_voice_model.subtitle" = "Mini-BS-RoFormer-18M · Licencia MIT";
 "settings.mod.licenses.light_voice_model.title" = "Modelo de voz ligero de Karaoke";
 "settings.mod.licenses.title" = "Licencias";
-"settings.mod.licenses.uxvify.note" = "Adaptado de uxvify por .uxvi, compartido en #themes-presets en el Discord de Retrine: cristal translúcido en celdas de lista y cuadrícula, transiciones más fluidas en la barra de pestañas y áreas táctiles más grandes para el botón atrás en versiones de iOS anteriores a 26.";
-"settings.mod.licenses.uxvify.subtitle" = "Cristal y navegación heredados · GNU GPL v3.0";
+"settings.mod.licenses.uxvify.note" = "Adaptado de uxvify por .uxvi, compartido en #themes-presets en el Discord de Retrine: cristal translúcido en celdas de lista y cuadrícula, transiciones más fluidas en la barra de pestañas y áreas táctiles más grandes para el botón atrás en versiones de iOS anteriores a 26, además del feed de avances Descubrir.";
+"settings.mod.licenses.uxvify.subtitle" = "Cristal heredado, navegación y Descubrir · GNU GPL v3.0";
 "settings.mod.licenses.vitrine.subtitle" = "Licencia Pública General de GNU v3.0";
 "settings.mod.licenses.voice_model.subtitle" = "Mel-Band RoFormer · Licencia MIT";
 "settings.mod.licenses.voice_model.title" = "Modelo de voz de Karaoke";

@@ -66,7 +66,7 @@ UIViewController *SGLicensesPage(void) {
     SGModRow *wdl = SGLinkRow(@"WDL", SGL(@"settings.mod.licenses.wdl.subtitle", @"Liveprog's EEL2 · zlib License"), @"https://github.com/justinfrankel/WDL");
     // EeveeSpotify's repo was taken down, so the row opens the license both projects are under.
     SGModRow *eevee = SGLinkRow(@"EeveeSpotify", SGL(@"settings.mod.licenses.eevee.subtitle", @"Ads, offers, Spoof Premium · GNU GPL v3.0"), @"https://www.gnu.org/licenses/gpl-3.0.html");
-    SGModRow *uxvify = SGLinkRow(@"uxvify", SGL(@"settings.mod.licenses.uxvify.subtitle", @"Legacy glass and navigation · GNU GPL v3.0"), @"https://www.gnu.org/licenses/gpl-3.0.html");
+    SGModRow *uxvify = SGLinkRow(@"uxvify", SGL(@"settings.mod.licenses.uxvify.subtitle", @"Legacy glass, navigation and Discover · GNU GPL v3.0"), @"https://www.gnu.org/licenses/gpl-3.0.html");
     // Not shipped: the Headphones page downloads its results when asked, but they are AutoEq's work all the same.
     SGModRow *autoEq = SGLinkRow(@"AutoEq", SGL(@"settings.mod.licenses.autoeq.subtitle", @"Headphone corrections · MIT License"), @"https://github.com/jaakkopasanen/AutoEq");
     SGModRow *oxify = SGLinkRow(@"Oxify", SGL(@"settings.mod.licenses.oxify.subtitle", @"AutoMix · MIT License"), @"https://github.com/Cynredox/oxify");
@@ -85,7 +85,7 @@ UIViewController *SGLicensesPage(void) {
                                       @"ad components taken out of Home and Search, ad sections out of the feeds, ad requests answered empty), "
                                       @"Hide Premium offers (the Premium pop-ups, and the ad and offer flags it turns off) and Spoof Premium "
                                       @"(the account attributes and flag rules it rewrites, and crossfade under it).")),
-        SGNotedSection(nil, @[uxvify], SGL(@"settings.mod.licenses.uxvify.note", @"Adapted from uxvify by .uxvi, shared in #themes-presets on the Retrine Discord: translucent glass in list and grid cells, smoother tab bar transitions and larger back button tap targets on iOS versions before 26.")),
+        SGNotedSection(nil, @[uxvify], SGL(@"settings.mod.licenses.uxvify.note", @"Adapted from uxvify by .uxvi, shared in #themes-presets on the Retrine Discord: translucent glass in list and grid cells, smoother tab bar transitions and larger back button tap targets on iOS versions before 26, and the Discover preview feed.")),
         SGNotedSection(nil, @[bs2b], [@"Copyright (c) 2005 Boris Mikhaylov\n\n" stringByAppendingString:kMIT]),
         SGNotedSection(nil, @[wdl], [@"Copyright (C) 2004-2013 Cockos Incorporated\nCopyright (C) 1999-2003 Nullsoft, Inc.\n\n"
                                      stringByAppendingString:kZlib]),

@@ -4,6 +4,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 SRC=$(cd "$HERE/../../tweak/Sources" && pwd)
 BUILD=$(mktemp -d "${TMPDIR:-/tmp}/retrine-backup.XXXXXX")
 device=
+compile=${2:-}
 trap 'if [ -n "$device" ]; then python3 "$HERE/../sim-pool.py" release "$device"; fi; rm -rf "$BUILD"' EXIT
 APP="$BUILD/Backup.app"
 if [ "${1:-}" = --catalyst ]; then
@@ -42,6 +43,7 @@ xcrun clang -target "$(uname -m)-apple-ios17.0-$target" "$@" -fobjc-arc -Os -Wl,
     "$SRC/Shared/ContextMenu/MenuLayout.m" \
     "$SRC/Shared/AudioEffects/AudioEffectsPresets.m" "$SRC/Shared/AudioEffects/AudioEffectsSettings.m" \
     -framework UIKit -framework Foundation -framework OSLog -framework UniformTypeIdentifiers -o "$binary"
+if [ "$compile" = --compile-only ]; then exit 0; fi
 cat > "$contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0"><dict>

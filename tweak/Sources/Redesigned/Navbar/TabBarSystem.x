@@ -6,6 +6,7 @@
 #import "TabBarLegacy.h"
 #import "CollapsedBar.h"
 #import "Redesigned/Radio/RadioBrowser.h"
+#import "Redesigned/Discover/DiscoverPage.h"
 #import "Settings/SGPage.h"
 #import "Shared/Gestures/TapActions.h"
 #import "Shared/Navigation/BarTabs.h"
@@ -149,6 +150,7 @@ static void styleSelection(UITabBarAppearance *appearance, UIColor *color) {
     UITab *tab = self.added[ident];
     if (!tab) tab = [[UITab alloc] initWithTitle:@"" image:nil identifier:ident viewControllerProvider:^UIViewController *(UITab *made) {
         if ([made.identifier isEqual:SGRRadioTabID]) return [SGRRadioBrowser new];
+        if ([made.identifier isEqual:SGRDiscoverTabID] && SGRDiscoverEnabled()) return [SGRDiscoverPage new];
         return [UIViewController new];
     }];
     NSDictionary *old = objc_getAssociatedObject(tab, &kEntry);
@@ -181,8 +183,8 @@ static void styleSelection(UITabBarAppearance *appearance, UIColor *color) {
     self.applying = YES;
     NSArray *stock = SGRCurrentNavbarStock(NO);
     NSArray *groups = SGRVisibleNavbarGroups(SGRReadNavbarGroups(NSUserDefaults.standardUserDefaults, stock), stock, SGEnabled(SGRKeyNavbar), NULL);
-    NSDictionary *radio = nil;
-    groups = SGRSystemTabGroups(SGRNavbarWithRadio(groups, &radio));
+    NSDictionary *radio = nil, *discover = nil;
+    groups = SGRSystemTabGroups(SGRNavbarWithPages(groups, &radio, &discover));
     NSMutableArray<UITab *> *tabs = [NSMutableArray array];
     NSMutableDictionary *added = [NSMutableDictionary dictionary];
     NSDictionary *trailing = SGRUIKitTabBarOn() && [groups[0] count] + [groups[1] count] > 1
@@ -193,7 +195,7 @@ static void styleSelection(UITabBarAppearance *appearance, UIColor *color) {
     for (NSArray *group in groups) for (NSDictionary *entry in group) {
         NSString *ident = entry[SGRNavbarID];
         UITab *tab;
-        if (entry[SGRNavbarURI] || entry == radio) {
+        if (entry[SGRNavbarURI] || entry == radio || entry == discover) {
             tab = [self addedTab:entry];
             added[ident] = tab;
         } else tab = stockNamed(ident);
@@ -210,7 +212,7 @@ static void styleSelection(UITabBarAppearance *appearance, UIColor *color) {
     self.leaving = self.started && pageTab(open) && [self.stock containsObject:open] && ![tabs containsObject:open];
     if (self.leaving) [tabs addObject:open];
     self.started = YES;
-    if ([open.identifier isEqual:SGRRadioTabID] && ![tabs containsObject:open] && first)
+    if ((SGRNavbarPageID(open.identifier) || [open.identifier isEqual:SGRDiscoverTabID]) && ![tabs containsObject:open] && first)
         container.selectedTab = [tabs containsObject:self.lastStock] ? self.lastStock : first;
     if (first && ![container.tabs isEqualToArray:tabs]) {
         if (container.view.window && [[NSSet setWithArray:container.tabs] isEqualToSet:[NSSet setWithArray:tabs]]) {
@@ -222,7 +224,7 @@ static void styleSelection(UITabBarAppearance *appearance, UIColor *color) {
         }
         container.tabs = tabs;
     }
-    if ([open.identifier isEqual:SGRRadioTabID] && [tabs containsObject:open]) container.selectedTab = open;
+    if (SGRNavbarPageID(open.identifier) && [tabs containsObject:open]) container.selectedTab = open;
     else if (first && (![tabs containsObject:container.selectedTab] || !pageTab(container.selectedTab))) container.selectedTab = first;
     SGRUpdateSystemTabProminence();
     UITabBar *bar = container.tabBar;
@@ -242,17 +244,31 @@ static void styleSelection(UITabBarAppearance *appearance, UIColor *color) {
     self.applying = NO;
 }
 
-- (BOOL)selectRadio:(UITab *)tab tapped:(BOOL)tapped {
-    if (SGRRadioLocation() != SGRRadioTab) return NO;
+- (BOOL)selectPage:(UITab *)tab tapped:(BOOL)tapped {
+    BOOL discover = [tab.identifier isEqual:SGRDiscoverTabID];
+    if (discover ? !SGRDiscoverEnabled() : SGRRadioLocation() != SGRRadioTab) return NO;
     UITab *previous = self.container.selectedTab;
     if (previous == tab) {
-        if (tapped) [(SGRRadioBrowser *)tab.viewController scrollToTop];
+        if (tapped && discover) [(SGRDiscoverPage *)tab.viewController scrollToTop];
+        else if (tapped) [(SGRRadioBrowser *)tab.viewController scrollToTop];
         return NO;
     }
     if (pageTab(previous)) self.lastStock = previous;
     SGRNavbarForgetTab();
     if (tapped) SGRPlayTabSelection();
     return YES;
+}
+
+- (BOOL)returnToStock {
+    SGRNativeContainer *container = self.container;
+    UITab *stock = self.lastStock;
+    if (!pageTab(stock) || ![container.tabs containsObject:stock]) {
+        stock = nil;
+        for (UITab *candidate in container.tabs) if (pageTab(candidate)) { stock = candidate; break; }
+    }
+    if (!stock) return NO;
+    container.selectedTab = stock;
+    return container.selectedTab == stock;
 }
 
 - (void)open:(UITab *)tab tapped:(BOOL)tapped {
@@ -263,17 +279,12 @@ static void styleSelection(UITabBarAppearance *appearance, UIColor *color) {
         UIControl *link = objc_getAssociatedObject(tab, &kLink);
         if (!link) {
             SGRResetSearchVisit(container.viewIfLoaded.window);
-            if ([self selectRadio:tab tapped:tapped]) container.selectedTab = tab;
+            if ([self selectPage:tab tapped:tapped]) container.selectedTab = tab;
         } else {
             BOOL search = tapped && SGRNavbarSamePage(entry[SGRNavbarURI], @"spotify:search");
             BOOL focus = search && (!searchActive(container, tab) || SGRSearchCovered(container.viewIfLoaded.window));
             if (!search || focus) SGRResetSearchVisit(container.viewIfLoaded.window);
-            if ([container.selectedTab.identifier isEqual:SGRRadioTabID]) {
-                UITab *stock = self.lastStock;
-                if (![container.tabs containsObject:stock])
-                    for (UITab *candidate in container.tabs) if (pageTab(candidate)) { stock = candidate; break; }
-                container.selectedTab = stock;
-            }
+            if (SGRNavbarPageID(container.selectedTab.identifier)) [self returnToStock];
             if (tapped && link != SGRNavbarLitTab()) SGRPlayTabSelection();
             [link sendActionsForControlEvents:UIControlEventTouchUpInside];
             if (focus) [self requestSearch:tab];
@@ -427,6 +438,14 @@ static void styleSelection(UITabBarAppearance *appearance, UIColor *color) {
 }
 @end
 
+BOOL SGRDiscoverLeaveForLink(void) {
+    if (!SGRDiscoverEnabled()) return NO;
+    if (SGRSystemTabBarOn() &&
+        (![current.container.selectedTab.identifier isEqual:SGRDiscoverTabID] || ![current returnToStock])) return NO;
+    SGRNavbarForgetTab();
+    return YES;
+}
+
 void SGRRefreshSystemTabBar(void) {
     [current refresh];
 }
@@ -479,15 +498,15 @@ static SGRSystemTabs *state(SGRNativeContainer *container) {
 - (BOOL)tabBarController:(UITabBarController *)controller shouldSelectTab:(UITab *)tab {
     SGRSystemTabs *owner = state(self);
     if (owner.applying) {
-        if (objc_getAssociatedObject(tab, &kEntry)) return [tab.identifier isEqual:SGRRadioTabID];
+        if (objc_getAssociatedObject(tab, &kEntry)) return SGRNavbarPageID(tab.identifier);
         return %orig;
     }
     if (owner.holding) return NO;
     __weak SGRSystemTabs *weakOwner = owner;
     if (SGTapWaits(place(tab), ^{ [weakOwner open:tab tapped:YES]; }, nil)) return NO;
-    if ([tab.identifier isEqual:SGRRadioTabID]) {
+    if (SGRNavbarPageID(tab.identifier)) {
         SGRResetSearchVisit(self.viewIfLoaded.window);
-        return [owner selectRadio:tab tapped:YES];
+        return [owner selectPage:tab tapped:YES];
     }
     if (objc_getAssociatedObject(tab, &kEntry)) {
         [owner open:tab tapped:YES];

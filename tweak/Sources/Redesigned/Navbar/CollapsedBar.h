@@ -30,9 +30,10 @@ static inline NSDictionary *SGRCollapsedTrailingEntry(NSArray *main, NSArray *ap
     return SGRCollapsedTrailing([main arrayByAddingObjectsFromArray:apart], apart, ^BOOL(NSDictionary *entry, NSString *picked) {
         NSString *ident = entry[SGRNavbarID];
         if ([ident isEqualToString:picked]) return YES;
-        if (!ident || entry[SGRNavbarURI] || [ident isEqualToString:SGRRadioTabID]) return NO;
+        if (!ident || entry[SGRNavbarURI] || SGRNavbarPageID(ident)) return NO;
         return [SGBarStockTabID(ident, SGStockNavbarPage(ident)) isEqualToString:picked];
     }, ^SGRCollapsedSearch(NSDictionary *entry) {
+        if (SGRNavbarPageID(entry[SGRNavbarID])) return SGRCollapsedNotSearch;
         NSString *uri = entry[SGRNavbarURI] ?: SGStockNavbarPage(entry[SGRNavbarID]);
         if (![uri isEqualToString:@"spotify:search"] && ![uri isEqualToString:@"spotify:find"]) return SGRCollapsedNotSearch;
         return entry[SGRNavbarURI] ? SGRCollapsedCustomSearch : SGRCollapsedStockSearch;

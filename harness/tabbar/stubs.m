@@ -12,12 +12,18 @@
 #import "Shared/Player/SGLastTrack.h"
 #import "Redesigned/Radio/RadioStream.h"
 #import "Redesigned/Radio/RadioDirectory.h"
+#import "Redesigned/Discover/DiscoverPage.h"
 #import "Redesigned/Kit/SGRRestyle.h"
 #import "Redesigned/NowPlayingBar/BarFluid.h"
 #import "Shared/AppBackground/SGAppBackgroundStore.h"
 #import "../harness-fail.h"
 
 SGAppFont SGAppFontDrawn(void) { return SGAppFontSystem; }
+
+@implementation SGRDiscoverPage
+- (void)scrollToTop {}
+- (void)close {}
+@end
 
 UIColor *sgHarnessAccent;
 UIColor *SGRAccentColor(void) { return sgHarnessAccent; }

@@ -308,6 +308,20 @@
 
 "common.undo" = "Rückgängig";
 
+"discover.alternative" = "Alternative";
+"discover.auto" = "Automatisch scrollen";
+"discover.busy" = "Pausiere die Wiedergabe und tippe zum Reinhören auf das Cover.";
+"discover.country" = "Country";
+"discover.dance" = "Dance";
+"discover.detail" = "Füge einen Tab hinzu, in dem du durch Hörproben wischen kannst.";
+"discover.drop" = "Kein Interesse";
+"discover.exclude" = "Diesen Künstler nicht anzeigen";
+"discover.for_you" = "Für dich";
+"discover.latin" = "Latin";
+"discover.rnb" = "R&B";
+"discover.title" = "Entdecken";
+"discover.unavailable" = "Keine Hörprobe verfügbar";
+"discover.whole" = "Ganzen Song abspielen";
 "dj.change_failed" = "DJ-Set konnte nicht gewechselt werden";
 
 "dj.changing" = "Wechsle…";
@@ -3867,8 +3881,8 @@
 "settings.mod.licenses.stems.subtitle" = "SCNet · MIT-Lizenz";
 "settings.mod.licenses.stems.title" = "Instrumentenmodell für Karaoke";
 "settings.mod.licenses.title" = "Lizenzen";
-"settings.mod.licenses.uxvify.note" = "Adaptiert von uxvify von .uxvi, geteilt in #themes-presets auf dem Retrine-Discord: transluzentes Glas in Listen- und Rasterzellen, flüssigere Tab-Leisten-Übergänge und größere Tippflächen für die Zurück-Taste auf iOS-Versionen vor 26.";
-"settings.mod.licenses.uxvify.subtitle" = "Klassisches Glas und Navigation · GNU GPL v3.0";
+"settings.mod.licenses.uxvify.note" = "Adaptiert von uxvify von .uxvi, geteilt in #themes-presets auf dem Retrine-Discord: transluzentes Glas in Listen- und Rasterzellen, flüssigere Tab-Leisten-Übergänge und größere Tippflächen für die Zurück-Taste auf iOS-Versionen vor 26 sowie der Entdecken-Vorschau-Feed.";
+"settings.mod.licenses.uxvify.subtitle" = "Klassisches Glas, Navigation und Entdecken · GNU GPL v3.0";
 "settings.mod.licenses.vitrine.subtitle" = "GNU General Public License v3.0";
 "settings.mod.licenses.voice_model.subtitle" = "Mel-Band RoFormer · MIT-Lizenz";
 "settings.mod.licenses.voice_model.title" = "Stimmmodell für Karaoke";

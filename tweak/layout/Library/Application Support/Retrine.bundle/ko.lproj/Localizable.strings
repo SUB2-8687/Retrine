@@ -3087,8 +3087,8 @@ Premium, 광고 및 개인정보 페이지에서 포팅된 기능: 광고 숨기
 "settings.mod.licenses.light_voice_model.subtitle" = "Mini-BS-RoFormer-18M · MIT License";
 "settings.mod.licenses.light_voice_model.title" = "노래방 경량 음성 모델";
 "settings.mod.licenses.title" = "라이선스";
-"settings.mod.licenses.uxvify.note" = "Retrine Discord의 #themes-presets에 공유된 .uxvi의 uxvify를 기반으로 적용: iOS 26 미만 버전에서 목록 및 격자 셀의 반투명 유리 효과, 더 부드러운 탭 바 전환, 더 넓은 뒤로 버튼 터치 영역을 제공합니다.";
-"settings.mod.licenses.uxvify.subtitle" = "레거시 유리 및 탐색 · GNU GPL v3.0";
+"settings.mod.licenses.uxvify.note" = "Retrine Discord의 #themes-presets에 공유된 .uxvi의 uxvify를 기반으로 적용: iOS 26 미만 버전에서 목록 및 격자 셀의 반투명 유리 효과, 더 부드러운 탭 바 전환, 더 넓은 뒤로 버튼 터치 영역과 디스커버 미리듣기 피드를 제공합니다.";
+"settings.mod.licenses.uxvify.subtitle" = "레거시 유리, 탐색 및 디스커버 · GNU GPL v3.0";
 "settings.mod.licenses.vitrine.subtitle" = "GNU General Public License v3.0";
 "settings.mod.licenses.voice_model.subtitle" = "Mel-Band RoFormer · MIT License";
 "settings.mod.licenses.voice_model.title" = "노래방 음성 모델";
@@ -5283,6 +5283,20 @@ Premium, 광고 및 개인정보 페이지에서 포팅된 기능: 광고 숨기
 "settings.pixie.library.album_metadata_unavailable" = "앨범 메타데이터를 사용할 수 없습니다";
 "settings.pixie.library.artist_identity_missing" = "아티스트 메타데이터 식별자가 없습니다";
 "settings.pixie.library.artist_metadata_unavailable" = "아티스트 메타데이터를 사용할 수 없습니다";
+"discover.alternative" = "얼터너티브";
+"discover.auto" = "자동 스크롤";
+"discover.busy" = "재생을 일시 정지하고 커버를 눌러 미리 들어보세요.";
+"discover.country" = "컨트리";
+"discover.dance" = "댄스";
+"discover.detail" = "위아래로 쓸어넘기며 곡을 미리 듣는 탭을 추가합니다.";
+"discover.drop" = "관심 없음";
+"discover.exclude" = "이 아티스트 표시 안 함";
+"discover.for_you" = "추천";
+"discover.latin" = "라틴";
+"discover.rnb" = "R&B";
+"discover.title" = "디스커버";
+"discover.unavailable" = "미리 듣기를 사용할 수 없습니다";
+"discover.whole" = "전체 곡 재생";
 "dj.change_failed" = "DJ 세트를 바꾸지 못했어요";
 "dj.changing" = "변경 중…";
 

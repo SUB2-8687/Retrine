@@ -734,6 +734,20 @@
 
 "common.save" = "保存";
 
+"discover.alternative" = "另类";
+"discover.auto" = "自动滚动";
+"discover.busy" = "请先暂停播放，然后轻点封面试听。";
+"discover.country" = "乡村";
+"discover.dance" = "舞曲";
+"discover.detail" = "添加一个可上下滑动试听歌曲的标签页。";
+"discover.drop" = "不感兴趣";
+"discover.exclude" = "不显示此艺人";
+"discover.for_you" = "为你推荐";
+"discover.latin" = "拉丁";
+"discover.rnb" = "节奏蓝调";
+"discover.title" = "发现";
+"discover.unavailable" = "无法试听";
+"discover.whole" = "播放完整歌曲";
 "dj.change_failed" = "无法更换 DJ 歌单";
 
 "dj.changing" = "正在更换…";
@@ -3389,8 +3403,8 @@
 "settings.mod.licenses.light_voice_model.subtitle" = "Mini-BS-RoFormer-18M · MIT 许可证";
 "settings.mod.licenses.light_voice_model.title" = "卡拉 OK 的轻量人声模型";
 "settings.mod.licenses.title" = "许可证";
-"settings.mod.licenses.uxvify.note" = "改编自 .uxvi 在 Retrine Discord 的 #themes-presets 频道分享的 uxvify：在低于 26 的 iOS 版本上为列表和网格单元格提供半透明玻璃效果、更流畅的标签栏过渡以及更大的返回按钮点击区域。";
-"settings.mod.licenses.uxvify.subtitle" = "旧版玻璃与导航 · GNU GPL v3.0";
+"settings.mod.licenses.uxvify.note" = "改编自 .uxvi 在 Retrine Discord 的 #themes-presets 频道分享的 uxvify：在低于 26 的 iOS 版本上为列表和网格单元格提供半透明玻璃效果、更流畅的标签栏过渡、更大的返回按钮点击区域，以及“发现”试听信息流。";
+"settings.mod.licenses.uxvify.subtitle" = "旧版玻璃、导航与发现 · GNU GPL v3.0";
 "settings.mod.licenses.vitrine.subtitle" = "GNU 通用公共许可证 v3.0";
 "settings.mod.licenses.voice_model.subtitle" = "Mel-Band RoFormer · MIT 许可证";
 "settings.mod.licenses.voice_model.title" = "卡拉 OK 的人声模型";

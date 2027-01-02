@@ -56,6 +56,7 @@
 #import "Redesigned/Theme/PlayerSkin.h"
 #import "Redesigned/Navbar/BarTint.h"
 #import "Redesigned/Navbar/Navbar.h"
+#import "Redesigned/Discover/DiscoverFeed.h"
 #import "Redesigned/NowPlayingBar/NowPlayingBar.h"
 #import "Redesigned/NowPlayingBar/BarFluid.h"
 #import "Redesigned/Pages/SongWash.h"
@@ -123,7 +124,7 @@ static BOOL isSetting(NSString *key) {
     if (![key hasPrefix:@"spotifyglass."] && !isRetrineSetting(key)) return NO;
     if ([key isEqual:SGKeyMusicPresetSnapshot] || [key isEqual:SGKeyTrimSilenceSaved] || [key isEqual:@"spotifyglass.home.savedWithoutPreviews"] ||
         [key isEqual:@"spotifyglass.redesign.home.savedWithoutPreviews"] || [key isEqual:@"spotifyglass.redesign.player.menuRows.glyphs"] ||
-        [key isEqual:SGRKeyHomeShelvesSeen] || [key isEqual:SGRKeyLibrarySavedFilter] || [key isEqual:SGKeyLastTrack] ||
+        [key isEqual:SGRKeyDiscoverSeen] || [key isEqual:SGRKeyHomeShelvesSeen] || [key isEqual:SGRKeyLibrarySavedFilter] || [key isEqual:SGKeyLastTrack] ||
         [key isEqual:SGKeyAudioOutputBalance] || [key isEqual:SGKeyHiddenVideos]) return NO;
     // Choosing a paid voice authorizes sending introductions with this install's key.
     if ([key isEqual:SGKeyVitrineDJElevenVoice]) return NO;
@@ -594,6 +595,8 @@ static BOOL importable(NSString *key, id value, NSDictionary *registered, NSDict
     if ([key isEqual:SGRKeyLyricsColors]) return SGRLyricsColorsValid(value);
     if ([key isEqual:SGKeyTrackColors]) return SGTrackColorsValid(value);
     if ([key isEqual:SGRKeyRadioPlacement]) return SGBackgroundValidNumber(value, SGRRadioHome);
+    if ([key isEqual:SGRKeyDiscoverDropped]) return SGRDiscoverHistoryValid(value, YES);
+    if ([key isEqual:SGRKeyDiscover] || [key isEqual:SGRKeyDiscoverRuns]) return [value isEqual:@0] || [value isEqual:@1];
     if ([key isEqual:SGRKeyHomeTopPicksStyle]) return SGBackgroundValidNumber(value, SGRHomeTopPicksStylePoster);
     if ([key isEqual:SGKeyParticles] || [key isEqual:SGKeyParticleCustom]) return [value isEqual:@0] || [value isEqual:@1];
     if ([key isEqual:SGKeyParticlePreset]) return SGBackgroundValidNumber(value, SGParticleCount - 1);

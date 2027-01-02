@@ -65,6 +65,7 @@ NSArray<NSDictionary *> *SGRNavbarShownTabs(void) {
 
 static NSArray<NSDictionary *> *tapActionTabs(void) {
     NSArray<NSDictionary *> *shown = SGRNavbarShownTabs();
+    if (SGRDiscoverEnabled()) shown = [shown arrayByAddingObject:@{SGBarTabKeyID: SGRDiscoverTabID, SGBarTabKeyTitle: SGL(@"discover.title", @"Discover")}];
     if (SGRRadioLocation() != SGRRadioTab) return shown;
     return [shown arrayByAddingObject:@{SGBarTabKeyID: SGRRadioTabID, SGBarTabKeyTitle: SGL(@"radio.title", @"Radio")}];
 }
@@ -847,7 +848,7 @@ static const NSUInteger kMaxUndoDepth = 50;
     _withNames = [[SGRLabelCard alloc] initWithTitle:SGL(@"settings.tabbar.labels.icons_and_names", @"Icons and names") names:YES];
     _iconsOnly = [[SGRLabelCard alloc] initWithTitle:SGL(@"settings.tabbar.labels.icons_only", @"Icons only") names:NO];
     for (SGRLabelCard *card in @[_withNames, _iconsOnly]) [card addTarget:self action:@selector(labelsPicked:) forControlEvents:UIControlEventTouchUpInside];
-    for (NSNotificationName name in @[SGRNavbarStockDidChange, SGRRadioPlacementChanged])
+    for (NSNotificationName name in @[SGRNavbarStockDidChange, SGRRadioPlacementChanged, SGRDiscoverChanged])
         [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(compositionDidChange:) name:name object:nil];
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(defaultsDidChange:) name:NSUserDefaultsDidChangeNotification object:nil];
 }
@@ -990,7 +991,7 @@ static const NSUInteger kMaxUndoDepth = 50;
 - (void)showChoices {
     NSArray *stock = SGRCurrentNavbarStock(YES);
     NSArray *visible = SGRVisibleNavbarGroups(SGRReadNavbarGroups(NSUserDefaults.standardUserDefaults, stock), stock, SGEnabled(SGRKeyNavbar), &_fallback);
-    visible = SGRNavbarWithRadio(visible, NULL);
+    visible = SGRNavbarWithPages(visible, NULL, NULL);
     if (SGRSystemTabBarOn()) visible = SGRSystemTabGroups(visible);
     [_preview showGroups:visible];
     NSArray *shown = [visible[0] arrayByAddingObjectsFromArray:visible[1]];
